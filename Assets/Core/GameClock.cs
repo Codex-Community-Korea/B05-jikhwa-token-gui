@@ -264,6 +264,35 @@ public sealed partial class GameClock : MonoBehaviour
         if (Ended) Progress = 0;
     }
     public static Vector2 Direction(float x,float y) => Vector2.ClampMagnitude(new Vector2(x,y),1);
+    int lesson;
+    bool waitForRelease;
+    void RunPractice(double dt,Vector2 arrows,bool dodge,bool fast){
+        bool right=arrows==Vector2.right && lesson!=7;
+        winding=lesson==6 && fast && right && (cooldown<=0 || trained);
+        KeyboardTick(dt,Vector2.zero,right?Vector2.right:Vector2.zero,false,lesson==7 && dodge,winding,false);
+        TickLesson();
+        if(lesson==8){
+            heard.Add("practice");heard.Add("train");
+            waitForRelease=true;
+            Checkpoint();
+        }
+    }
+    void DrawLesson(){
+        bool intro=lesson<=4;
+        Trim(32,24,270,48,"211E2B");
+        Label(50,34,intro?"프롤로그    /    해뜰 마을":"수련장    /    "+(lesson-4)+"단계",18,"FFE1A1");
+        if(lesson>=4){
+            Trim(638,24,290,48,"211E2B");
+            Label(654,34,$"{Age}세",17,"FFE1A1");
+            Meter(710,41,95,(float)Progress,"BF5B2A","FFCA51");
+            Label(824,34,$"공격 {Attack}",17,"89EFEA");
+        }
+        Trim(32,466,896,118,"191829","C6935A");
+        Label(58,481,intro?IntroSpeaker:"수련 교관",18,"FFCC74");
+        Label(757,482,"Esc   건너뛰기",15,"B9BCCF");
+        Label(58,520,intro?IntroHint:LessonHint,19,"FFF1DC");
+        for(int i=0;i<7;i++)Box(60+i*20,565,15,3,i<lesson?"FFD074":"574153");
+    }
     void Update()
     {
 #if ENABLE_INPUT_SYSTEM
@@ -299,6 +328,19 @@ public sealed partial class GameClock : MonoBehaviour
         if(mute && speaker){
             muted=!muted; speaker.mute=muted;
             PlayerPrefs.SetInt(MuteKey,muted?1:0); PlayerPrefs.Save();
+        }
+        if(waitForRelease){
+            if(!fast && arrows==Vector2.zero)waitForRelease=false;
+            fast=false;arrows=Vector2.zero;winding=false;
+        }
+        if(lesson>=1 && lesson<=7){
+            winding=false;
+            if(back){
+                if(InYard) SwitchHall();
+                lesson=8;trained=false;waitForRelease=true;
+            }else if(lesson<=4) TickIntro(accept,fast,Time.unscaledDeltaTime);
+            else RunPractice(Mathf.Min(.25f,Time.unscaledDeltaTime),arrows,dodge,fast);
+            return;
         }
         if(Journal){
             if(back || journal) Notebook();
@@ -337,6 +379,7 @@ public sealed partial class GameClock : MonoBehaviour
         if(InYard && fast && Vector2.Distance(hero.position,dummy)<=2.1f && heard.Add("practice")){SceneText("practice");return;}
         noticeTime-=Time.unscaledDeltaTime;
         KeyboardTick(Mathf.Min(.25f,Time.unscaledDeltaTime),d,arrows,strike,dodge,fast,slow);
+        if(lesson==8 && (Arena.Room!=1 || InYard || Ended))lesson=0;
         StoryEvents(beforeRoom,beforeTraining);
 
     }
@@ -417,9 +460,14 @@ public sealed partial class GameClock : MonoBehaviour
             Box(a+15,b-3,74,7,"FFFFFF");
             GUI.matrix=board;
         }
-        DrawTalkPrompt();
+        if(lesson==0 || lesson==8)DrawTalkPrompt();
         EndField(view);
         MaskOutside();
+        if(lesson>=1 && lesson<=7){
+            if(lesson<=4)DrawIntro();
+            DrawLesson();
+            GUI.matrix=old;return;
+        }
         DrawStatus();
         Box(40,100,276,58,"211E2BE6");
         Label(48,104,$"{(InYard?"수련장":names[Arena.Room])}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
@@ -435,8 +483,13 @@ public sealed partial class GameClock : MonoBehaviour
             Label(48,164,pending?$"시간 베기  {Arena.StoredHits}타  피해 {Arena.StoredDamage}   E 해제":chain==3?"회전 베기   치명타 ×2":chain>0?$"{chain}타   /   3타 회전 베기":"E 감속 중 공격   /   피해 누적",15,pending?"78F5FF":"FFD37B");
         }
         DrawCompass();
+        if(lesson==8 && !winding){
+            Label(32,518,"해뜰 마을    /    WASD로 걸어가 주민 곁에서 Enter를 눌러 보세요.",17,"FFE29D");
+            Label(32,558,"준비되면 동쪽 다리를 건너 이끼 숲으로 가세요.",16,"D9E9ED");
+        }else{
         Label(32,518,Hint(),17,"FFE29D");
         Label(32,558,"WASD 이동   방향키 공격   J 베기   Space 구르기   Q 감기   E 감속   Enter 대화   F 저장   H 회복   Tab 수첩",15,"D9E9ED");
+        }
         if(BestAge>0 && Arena.Room==1) Label(700,104,$"최연소 {BestAge}세",17,"FFD074");
         if(Age>=Rules.ageLimit-5) Label(48,159,$"{Rules.ageLimit}세에 수명 종료",17,"FFAD84");
         if(Ended) DrawDefeat();

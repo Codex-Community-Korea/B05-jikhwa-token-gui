@@ -158,6 +158,7 @@ public static class HeroCheck {
     g.hero.position=r*3.5f;
     // Exercise the clock's first strike, then isolate defeat and record logic from boss AI.
     g.Tick(.1,z,r,true,false,false,true);
+    g.Tick(.01,z,r,false,false,false,false);
     int hits=Mathf.CeilToInt(1000f/g.Attack);
     for(int n=1;n<hits-1;n++) a.Slash(g.hero.position,r,g.Attack);
     Check(!g.Ended && a.Count(6)==1,"boss survives penultimate hit "+years);
@@ -291,7 +292,7 @@ public static class HeroCheck {
    string oldSnapshot=a.Capture().Replace("\"version\":2","\"version\":0");
    Check(a.Restore(oldSnapshot,0) && a.Count(7)==1,"warden no duplicate");
    string legacy=a.Capture().Replace("\"version\":2","\"version\":0");
-   legacy=System.Text.RegularExpressions.Regex.Replace(legacy,@",\{""room"":7,.*?""flash"":[^}]+\}","");
+   legacy=System.Text.RegularExpressions.Regex.Replace(legacy,@",\{""room"":7,.*?""push"":\{[^}]+\}\}","");
    Check(!legacy.Contains("warden") && a.Restore(legacy,0) && a.Count(7)==1,"legacy cave migration");
    g.hero.position=r*1.55f; g.Tick(3.2,z,r,true,false,false,false);
    Check(g.Crystal && g.Kills==1 && g.Attack==25 && g.Gold==28 && a.Count(7)==0,"crystal reward");
@@ -319,9 +320,3 @@ public static class HeroCheck {
   }
  }
 }
-
-
-
-
-
-

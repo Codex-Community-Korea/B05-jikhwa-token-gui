@@ -59,13 +59,13 @@ public sealed partial class GameClock {
         letters=Mathf.Min(LineLength,letters+seconds*32f);
     }
     bool pendingTrade;
-    void ClearStory(){lastPortrait=-1;pendingTrade=false;speech.Clear(); heard.Clear(); automatic=0;}
+    void ClearStory(){lesson=0;waitForRelease=false;lastPortrait=-1;pendingTrade=false;speech.Clear(); heard.Clear(); automatic=0;}
     void Say(string line){if(speech.Count==0)letters=0;speech.Enqueue(line);}
     void SceneText(string id){
         foreach(var line in scriptLines[id].Split('|')) Say(line);
     }
     void OnceText(string id){if(heard.Add(id)) SceneText(id);}
-    void BeginStory(){Restart();SceneText("intro");automatic=3;}
+    void BeginStory(){Restart();lesson=1;}
     bool Reading(bool enter,bool escape){
         if(speech.Count==0) return false;
         if(escape){pendingTrade=false;speech.Clear();}
@@ -233,4 +233,3 @@ public sealed partial class GameClock {
         else if(room==5 && Arena.Count(5)>0) OnceText(Arena.Adult?"adult":Arena.Hatched?"young":"egg");
     }
 }
-
