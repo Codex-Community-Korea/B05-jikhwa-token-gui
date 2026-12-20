@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 
 public sealed partial class GameClock {
@@ -59,13 +59,13 @@ public sealed partial class GameClock {
         letters=Mathf.Min(LineLength,letters+seconds*32f);
     }
     bool pendingTrade;
-    void ClearStory(){lastPortrait=-1;pendingTrade=false;speech.Clear(); heard.Clear(); automatic=0;}
+    void ClearStory(){lesson=0;waitForRelease=false;lastPortrait=-1;pendingTrade=false;speech.Clear(); heard.Clear(); automatic=0;}
     void Say(string line){if(speech.Count==0)letters=0;speech.Enqueue(line);}
     void SceneText(string id){
         foreach(var line in scriptLines[id].Split('|')) Say(line);
     }
     void OnceText(string id){if(heard.Add(id)) SceneText(id);}
-    void BeginStory(){Restart();SceneText("intro");automatic=3;}
+    void BeginStory(){Restart();lesson=1;}
     bool Reading(bool enter,bool escape){
         if(speech.Count==0) return false;
         if(escape){pendingTrade=false;speech.Clear();}
@@ -147,16 +147,11 @@ public sealed partial class GameClock {
     bool AtGuard()=>Arena.Room==4 && SideOpen && Near(sideGuard);
     void DrawTalkPrompt(){
         if(Inside || InYard || Ended || Journal || Slots.Open || speech.Count>0)return;
-        Vector2 target;
         int door=Entrance();
-        if(AtGuard())target=sideGuard;
-        else if(door>0)target=EntrancePoint(door);
-        else if(Arena.Room==1 && Near(child))target=child;
-        else return;
-        int x=Mathf.RoundToInt(480+target.x*50);
-        int y=Mathf.RoundToInt(300-target.y*50)-88;
-        Trim(x-59,y,118,32,"171E30","FFD074");
-        Label(x-48,y+3,door>0?"Enter   입장":"Enter   대화",16,"FFE29D");
+        bool talk=AtGuard() || AtKnight || AtHerb || (Arena.Room==1 && Near(child));
+        if(!talk && door==0)return;
+        Trim(392,551,176,39,"171E30","FFD074");
+        Label(407,557,door>0?"[Enter]  입장하기":AtHerb?"[Enter]  채집하기":"[Enter]  대화하기",16,"FFE29D");
     }
     void StoryTalk(){
         if(InYard || Ended || Slots.Open || Journal || speech.Count>0)return;
@@ -209,4 +204,3 @@ public sealed partial class GameClock {
         else if(room==5 && Arena.Count(5)>0) OnceText(Arena.Adult?"adult":Arena.Hatched?"young":"egg");
     }
 }
-

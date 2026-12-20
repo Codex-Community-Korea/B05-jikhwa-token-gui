@@ -6,6 +6,9 @@ public static class ReleaseHero {
         BadgeCheck.Run();
         AchievementCheck.All();
         FeedbackCheck.Run();
+        BuildStory();
+    }
+    public static void BuildStory(){
         StoryCheck.Run();
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
         PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
