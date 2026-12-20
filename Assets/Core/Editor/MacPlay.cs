@@ -8,7 +8,6 @@ public static class MacPlay{
   var art=AssetDatabase.LoadAssetAtPath<WorldArt>("Assets/Core/Resources/HeroWorld.asset");
   art.images=Directory.GetFiles("Assets/World/Art","*.png").OrderBy(f=>f).Select(f=>AssetDatabase.LoadAssetAtPath<Texture2D>(f)).ToArray();
   EditorUtility.SetDirty(art);AssetDatabase.SaveAssets();
-  VillageGround.Bake();
   BadgeCheck.Run();
   AchievementCheck.All();
   StoryCheck.Run();

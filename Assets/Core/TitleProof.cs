@@ -8,7 +8,16 @@ public class TitleProof : MonoBehaviour{
  static bool PlayNow => System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-playNow")>=0;
  IEnumerator Start(){
   yield return null;
-  if(PlayNow) FindFirstObjectByType<GameClock>().Restart();
+  if(PlayNow){
+   var g=FindAnyObjectByType<GameClock>();g.Restart();
+   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-walkGrass")>=0){
+    for(int i=0;i<30;i++){
+     g.KeyboardTick(2.1f/(30*g.MoveSpeed),Vector2.right,Vector2.zero,false,false,false,false);
+     yield return null;
+    }
+    Debug.Log("GRASS_WALK "+g.hero.position);
+   }
+  }
   yield return new WaitForSecondsRealtime(1);
   yield return new WaitForEndOfFrame();
   var screen=ScreenCapture.CaptureScreenshotAsTexture();

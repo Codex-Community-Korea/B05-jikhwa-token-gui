@@ -67,7 +67,20 @@ public static class HeroCheck {
     Check(reachable.Contains(Vector2Int.RoundToInt(target*25)),"walk from plaza to "+target);
   foreach(var grass in new[]{new Vector2Int(42,-36),new Vector2Int(-135,-36),new Vector2Int(60,140)})
     Check(reachable.Contains(grass),"walk from plaza onto grass "+grass);
-  Check(!GameClock.OnRoad(new Vector2(-1.72f,.8f)) && !GameClock.OnRoad(new Vector2(9,2)),"block fountain and water");
+  foreach(var pt in new[]{new Vector2Int(506,373),new Vector2Int(616,401),new Vector2Int(549,401),new Vector2Int(133,44),new Vector2Int(637,437)})
+    Check(!GameClock.OnRoad(new Vector2(pt.x-549,389-pt.y)/25),"solid village landmark "+pt);
+  Check(GameClock.OnRoad(new Vector2(9,2)),"no ground color restriction");
+  void WalkStraight(Vector2 start,Vector2 dir,float distance){
+    g.hero.position=start;
+    g.KeyboardTick(distance/g.MoveSpeed,dir,Vector2.zero,false,false,false,false);
+    Check(Vector2.Distance(g.hero.position,start+dir*distance)<.01f,"straight walk "+start+" -> "+g.hero.position);
+  }
+  WalkStraight(Vector2.zero,Vector2.right,2.1f);
+  var grassSave=g.CapturePlayer();g.Restart();g.RestorePlayer(grassSave);
+  Check(Vector2.Distance(g.hero.position,new Vector2(2.1f,0))<.01f,"restore on grass");
+  WalkStraight(new Vector2(2.1f,0),Vector2.left,2.1f);
+  WalkStraight(new Vector2(-1,-1.68f),Vector2.right,2.6f);
+  WalkStraight(new Vector2(-1,-1.68f),Vector2.left,4.3f);
   g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
   Check(g.InYard,"enter hall");
   var indoor=g.CapturePlayer();g.Restart();g.RestorePlayer(indoor);
