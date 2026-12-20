@@ -96,7 +96,7 @@ public sealed partial class GameClock {
         int split=line.IndexOf('　');
         string who=split<0?"이야기":line.Substring(0,split);
         string words=line.Substring(split+1);
-        int face=who=="용사" && Age>=60?11:System.Array.IndexOf(faceNames,who);
+        int face=who=="용사" && Age>=58?11:System.Array.IndexOf(faceNames,who);
         const int left=68;
         Box(32,94,896,355,"0B0A205C");
         if(lastPortrait!=face){
@@ -161,6 +161,7 @@ public sealed partial class GameClock {
     }
     void StoryTalk(){
         if(InYard || Ended || Slots.Open || Journal || speech.Count>0)return;
+        if(KnightAction()){Say(notice);noticeTime=0;return;}
         if(AtGuard()){
             Say("경비병　약속대로 옆문을 열어 뒀어요. 제 왼쪽 문으로 들어가세요.");
             SceneText(Years>=50?"elder":"gate");
@@ -175,7 +176,7 @@ public sealed partial class GameClock {
                 if(Crystal && !Reward)Say("약사　수정 동굴을 구하셨군요! 보상을 받으시겠어요?");
                 else{
                     OnceText("shop");
-                    Say("약사　회복약 한 병에 금화 6개예요. 한 병 사시겠어요?");
+                    Say("약사　회복약 한 병에 금화 "+Price+"개예요. 한 병 사시겠어요?");
                 }
             }
             pendingTrade=true;
@@ -202,7 +203,7 @@ public sealed partial class GameClock {
                 Say("용사　20년이나요?");
                 SceneText("order");
             }else if(SinceForge>=40){
-                SceneText("letter");SceneText(Blade?"kept":"missed");SceneText("chair");
+                Say("용사　대장장이가 세상을 떠났구나. 편지만 남아 있어.");SceneText("letter");SceneText(Blade?"kept":"missed");SceneText("chair");
             }else if(!got && Blade) SceneText("blade");
             else if(!got && SinceForge>=10) SceneText("handle");
             else if(got) Say("대장장이　검은 손에 잘 맞나? 자루가 헐거워지면 언제든 가져오게.");

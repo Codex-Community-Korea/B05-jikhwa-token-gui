@@ -22,6 +22,7 @@ public sealed partial class GameClock
     public void Interact(){
         if(Ended || Slots.Open || Journal || title)return;
         if(InYard || FindDoor(out _) || (Arena.Room==1 && Near(HallDoor)))return;
+        if(KnightAction())return;
         if(Arena.Room!=1)return;
         if(VisitMarket()) return;
         if(Near(child)){
@@ -47,17 +48,19 @@ public sealed partial class GameClock
         if(Arena.Room==1 && Near(HallDoor))return "문에 다가가면 수련장으로 이동합니다.";
         if(FindDoor(out var door))return Locked(door)?door.label+" 잠김    "+LockHint(door):door.label+"   가까이 가면 자동 이동";
         if(noticeTime>0) return notice;
+        if(AtKnight)return Ally?"기사 동행 중":"Enter   기사 돕기    /    숲 서쪽 약초 또는 10년의 회복";
+        if(AtHerb)return "Enter   치유초 채집";
         switch(Arena.Room){
             case 1:
                 if(Near(banker)) return Deposit<0?"Enter   금화 10개 예금    /    10년마다 이자 5개":$"Enter   예금 찾기    /    현재 {Balance}개";
-                if(Near(medic)) return Crystal&&!Reward?"Enter   수정 동굴 보상 받기":"Enter   회복약 구입   금화 6개    /    의뢰   수정 수호자 처치";
+                if(Near(medic)) return Crystal&&!Reward?"Enter   수정 동굴 보상 받기":"Enter   회복약 구입   금화 "+Price+"개    /    의뢰   수정 수호자 처치";
                 if(Near(smith)) return ForgeYear>=0 && SinceForge>=40?"Enter   대장장이의 편지":Blade?$"명검 장착 중   +{Rules.bladeBonus}":ForgeYear<0?"Enter   검 맡기기    /    20년 후 수령":SinceForge>=40?"문을 닫은 대장간":SinceForge>=20?$"Enter   명검 받기    /    {40-SinceForge}년 뒤 소멸":$"명검 완성까지 {20-SinceForge}년";
                 if(Near(child)) return HelpYear<0 && Years<20?"Enter   꼬마의 열쇠 찾아주기":"Enter   대화하기";
-                return "북쪽 은행    남서쪽 대장간    서쪽 수련장    남동쪽 약사    동쪽 끝 → 숲";
+                return "광장 동쪽 기사 · 북동쪽 돌다리 · 남서쪽 대장간 · 동쪽 끝 숲 · 남동쪽 약사";
             case 7: return Crystal?"별빛 수정 획득! 마을 약사에게 보상을 받으세요.":"수호자가 빛나면 고리 모양 탄막을 피하세요. 왼쪽은 이끼 숲입니다.";
             case 2: return $"슬라임은 {Rules.splitEvery}년마다 분열합니다. 동쪽 동굴은 수정 동굴, 북동쪽 아치는 용의 둥지입니다.";
             case 5: return $"알은 {Rules.startAge+Rules.hatchYear}세에 부화하고 {Rules.startAge+Rules.adultYear}세에 성체가 됩니다. 북동쪽 아치에서 성으로 이동하세요.";
-            case 4: return "왼쪽 계단은 외벽, 중앙 성문은 정문, 오른쪽 작은 문은 약속의 옆문입니다.";
+            case 4: return Arena.Collapsed?"골렘이 세월을 견디지 못하고 무너졌습니다. 정문으로 들어가세요.":"왼쪽 계단은 외벽, 중앙 성문은 정문, 오른쪽 작은 문은 약속의 옆문입니다.";
             case 3: return "궁수를 쓰러뜨리거나 화살을 피해 오른쪽 성문으로 가세요.";
             default: return "붉은 돌진 경로를 피하고 탄막이 끝나면 공격하세요. E를 누르면 적이 느려집니다.";
         }

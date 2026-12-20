@@ -1,11 +1,13 @@
 using UnityEngine;
 public sealed partial class GameClock {
-    static Texture2D dusk,dawn,portrait;
+    static Texture2D dusk,dawn;
     void DrawBookend(bool won){
         if(!dusk) dusk=Resources.Load<Texture2D>("HeroUI/Dusk");
         if(!dawn) dawn=Resources.Load<Texture2D>("HeroUI/Dawn");
-        if(!portrait) portrait=WorldArt.Get("Hero");
+        var portrait=WorldArt.Get(won?HeroLook("Hero"):"Hero");
+
         GUI.DrawTexture(new Rect(0,0,960,600),won?dawn:dusk);
+        if(won)WorldArt.Center("DemonKingFallen",842,386,109);
         Box(699,447,76,6,"100E1B");
         GUI.DrawTexture(new Rect(655,294,160,160),won?WorldArt.Get(VictoryAge>=75?"HeroAge75":VictoryAge>=58?"HeroAge58":VictoryAge>=38?"HeroAge38":"Hero"):portrait);
         if(won) WorldArt.Center("DemonKingFallen",781,433,130);

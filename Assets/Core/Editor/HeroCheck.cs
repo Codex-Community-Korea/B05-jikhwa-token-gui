@@ -180,6 +180,7 @@ public static class HeroCheck {
     g.hero.position=r*3.5f;
     // Exercise the clock's first strike, then isolate defeat and record logic from boss AI.
     g.Tick(.1,z,r,true,false,false,true);
+    g.Tick(.01,z,r,false,false,false,false);
     int hits=Mathf.CeilToInt(1000f/g.Attack);
     for(int n=1;n<hits-1;n++) a.Slash(g.hero.position,r,g.Attack);
     Check(!g.Ended && a.Count(6)==1,"boss survives penultimate hit "+years);
@@ -326,7 +327,7 @@ public static class HeroCheck {
    var oldPlayer=new GameClock.PlayerState{years=10,hp=80};
    g.RestorePlayer(oldPlayer);Check(g.Gold==12 && g.Potions==1 && !g.Reward,"legacy inventory");
    g.Restart();
-   Check(g.NextChange().Contains("10년 후"),"first change");
+   Check(g.NextChange().Contains("5년 후"),"first change");
    Npc(-2);Npc(-5);g.Advance(9.5);
    Check(g.NextChange().Contains("1년 후") && g.NextChange().Contains("명검 완성") && g.NextChange().Contains("옆문"),"simultaneous deadlines");
    g.Advance(21);
