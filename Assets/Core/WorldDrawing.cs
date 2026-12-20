@@ -27,7 +27,7 @@ public sealed partial class GameClock {
         bool gone=ForgeYear>=0 && SinceForge>=40;
         var forge=Pixel(smith);var kid=Pixel(child);
         if(!gone) Center("NpcBlacksmith",forge.x+27,forge.y-12,58);
-        if(Years<20)Center("NpcChild",kid.x,kid.y-9,Years<10?43:50);
+        if(Years<20)Center("NpcChild",kid.x,kid.y-(Years<10?1:4),Years<10?45:50);
         else AgeSprite("NpcGuard",Years>=50?2:0,kid.x,kid.y-9,56);
         Board(forge+new Vector2(-42,12),gone?"빈 대장간":"대장간",(int)ItemArt.Sword);
         Board(kid+new Vector2(-60,13),Years<20?"꼬마":Years>=50?"노경비병":"성문지기");

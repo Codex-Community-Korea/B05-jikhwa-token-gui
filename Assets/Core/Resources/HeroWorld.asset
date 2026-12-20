@@ -70,6 +70,7 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 9cce6f816af344d9b898b767353e90a2, type: 3}
   - {fileID: 2800000, guid: 5e5856256d6b24c5ca1de9230c0c14cf, type: 3}
   - {fileID: 2800000, guid: 67c3f76f310764dcfb9dfadf19039fd8, type: 3}
+  - {fileID: 2800000, guid: e58d02d8e36f45138cb6d5f5f6059a1e, type: 3}
   - {fileID: 2800000, guid: ce0137d7692ba4be48ef6cf028cf514e, type: 3}
   - {fileID: 2800000, guid: 143b68c3a93a446c485c0d9d4e1a3459, type: 3}
   - {fileID: 2800000, guid: 28ba97a7e29234a37bfc423682168dbb, type: 3}
