@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 #endif
 
@@ -17,14 +18,19 @@ namespace FastForwardHero.World
         [SerializeField] private Button startButton;
         [SerializeField] private Button tenYearsButton;
         [SerializeField] private Sprite startIdle, startSelected, tenIdle, tenSelected;
+        [SerializeField] private WorldLabNpcViews npcViews;
         [SerializeField, Range(1, HourglassSaves.SlotCount)] private int saveSlot = 1;
         [SerializeField] private bool overwriteSlot;
         private float slowSeconds;
         private int trainingYears;
         private int health = 100;
+        private WorldLabNavigator navigator;
+        private SpriteRenderer forge;
 
         private void Awake()
         {
+            navigator = FindAnyObjectByType<WorldLabNavigator>();
+            forge = world.transform.Find("Forge")?.GetComponent<SpriteRenderer>();
             if (FindAnyObjectByType<EventSystem>() == null)
             {
                 var events = new GameObject("WorldLab EventSystem", typeof(EventSystem));
@@ -52,7 +58,7 @@ namespace FastForwardHero.World
         private void RenderStats()
         {
             int years = world.Progress.ElapsedYears;
-            hud.Render(18 + years, 20 + trainingYears, 100 - years, slowSeconds);
+            hud.Render(18 + years, 20 + trainingYears + world.Progress.WeaponAttackBonus, 100 - years, slowSeconds);
             startButton.image.sprite = years == 0 ? startSelected : startIdle;
             tenYearsButton.image.sprite = years >= 10 ? tenSelected : tenIdle;
         }
@@ -65,6 +71,56 @@ namespace FastForwardHero.World
 
         [ContextMenu("훈련 없이 · 30년 후")]
         public void ShowThirtyYears() => AdvanceTo(30);
+
+        private void Update()
+        {
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+            bool advance = Keyboard.current?.nKey.wasPressedThisFrame ?? false;
+            bool visitForge = Keyboard.current?.digit8Key.wasPressedThisFrame ?? false;
+            bool interact = Keyboard.current?.fKey.wasPressedThisFrame ?? false;
+#else
+            bool advance = Input.GetKeyDown(KeyCode.N);
+            bool visitForge = Input.GetKeyDown(KeyCode.Alpha8);
+            bool interact = Input.GetKeyDown(KeyCode.F);
+#endif
+            if (advance)
+                AdvanceTo(world.Progress.ElapsedYears + 10);
+            if (!forge || !navigator)
+                return;
+
+            if (interact && npcViews)
+                npcViews.HelpChildNear(navigator.CapturePosition());
+            Bounds building = forge.bounds;
+            Vector2 door = npcViews ? npcViews.BlacksmithPosition + new Vector2(3f, -.75f) :
+                new Vector2(Mathf.Lerp(building.min.x, building.max.x, .76f), building.min.y - .5f);
+            if (visitForge)
+                navigator.RestorePosition(door);
+            Vector2 shop = npcViews ? npcViews.BlacksmithPosition : door;
+            float range = npcViews ? 3.5f : 2f;
+            if (interact && Vector2.Distance(navigator.CapturePosition(), shop) <= range)
+                UseForge();
+        }
+
+        [ContextMenu("대장장이 의뢰 또는 수령 · Play 모드")]
+        private void UseForge()
+        {
+            if (!Application.isPlaying)
+                return;
+
+            var before = world.Progress.BlacksmithOrder;
+            var status = world.InteractWithBlacksmith();
+            RenderStats();
+            string message = status switch
+            {
+                WorldProgress.ForgeStatus.Waiting when before == WorldProgress.ForgeStatus.Available => "검을 맡겼습니다. 20년 뒤에 찾으세요.",
+                WorldProgress.ForgeStatus.Waiting => "명검을 만드는 중입니다.",
+                WorldProgress.ForgeStatus.Claimed when before == WorldProgress.ForgeStatus.Ready => "명검을 받았습니다. 공격력 +10",
+                WorldProgress.ForgeStatus.Claimed => "명검을 이미 받았습니다.",
+                WorldProgress.ForgeStatus.Expired => "40년이 지나 대장간이 비어 있습니다.",
+                _ => "대장간"
+            };
+            Debug.Log($"WorldLab · {message}");
+        }
 
         private void AdvanceTo(int years)
         {
@@ -128,7 +184,7 @@ namespace FastForwardHero.World
             health = snapshot.Health;
             trainingYears = snapshot.TrainingYears;
             slowSeconds = snapshot.SlowSeconds;
-            FindAnyObjectByType<WorldLabNavigator>().RestorePosition(snapshot.PlayerPosition);
+            FindAnyObjectByType<WorldLabNavigator>().RestorePosition(snapshot.PlayerPosition, snapshot.UsesOldMapCoordinates);
             world.Restore(snapshot.World);
             RenderStats();
             LogProgress();

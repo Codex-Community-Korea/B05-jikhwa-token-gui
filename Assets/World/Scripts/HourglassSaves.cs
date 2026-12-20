@@ -7,7 +7,9 @@ namespace FastForwardHero.World
     [Serializable]
     public sealed class HourglassSnapshot
     {
-        public int Version = 1;
+        public const int CurrentVersion = 4;
+        public int Version = CurrentVersion;
+        internal bool UsesOldMapCoordinates;
         public Vector2 PlayerPosition;
         public int Health;
         public int TrainingYears;
@@ -15,7 +17,7 @@ namespace FastForwardHero.World
         public WorldProgress World;
 
         internal bool IsValid() =>
-            Version == 1 && World != null && World.IsValid() &&
+            Version == CurrentVersion && World != null && World.IsValid() &&
             Health >= 0 && TrainingYears >= 0 && TrainingYears <= World.ElapsedYears &&
             float.IsFinite(SlowSeconds) && SlowSeconds >= 0 &&
             float.IsFinite(PlayerPosition.x) && float.IsFinite(PlayerPosition.y);
@@ -88,15 +90,19 @@ namespace FastForwardHero.World
             try
             {
                 using var reader = new BinaryReader(File.OpenRead(path));
-                if (reader.ReadUInt32() != Signature || reader.ReadInt32() != 1)
+                if (reader.ReadUInt32() != Signature)
+                    return Result.Invalid;
+                int version = reader.ReadInt32();
+                if (version < 1 || version > HourglassSnapshot.CurrentVersion)
                     return Result.Invalid;
                 var candidate = new HourglassSnapshot
                 {
+                    UsesOldMapCoordinates = version < 4,
                     PlayerPosition = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
                     Health = reader.ReadInt32(),
                     TrainingYears = reader.ReadInt32(),
                     SlowSeconds = reader.ReadSingle(),
-                    World = WorldProgress.Read(reader)
+                    World = WorldProgress.Read(reader, version)
                 };
                 if (!candidate.IsValid() || reader.BaseStream.Position != reader.BaseStream.Length)
                     return Result.Invalid;

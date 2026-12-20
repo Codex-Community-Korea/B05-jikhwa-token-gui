@@ -11,6 +11,8 @@ namespace FastForwardHero.World
 
         public WorldProgress Progress { get; private set; } = new WorldProgress();
         public event Action ProgressChanged;
+        public event Action ProgressRestored;
+
 
         public void AdvanceYear(int elapsedYears)
         {
@@ -20,6 +22,8 @@ namespace FastForwardHero.World
             else
                 Progress.AdvanceTo(elapsedYears);
             Refresh();
+            if (elapsedYears == 0)
+                ProgressRestored?.Invoke();
         }
 
         public void Restore(WorldProgress saved)
@@ -29,6 +33,7 @@ namespace FastForwardHero.World
 
             Progress = saved.Copy();
             Refresh();
+            ProgressRestored?.Invoke();
         }
 
         public bool RecordDefeat(string enemyId)
@@ -37,6 +42,19 @@ namespace FastForwardHero.World
                 return false;
             Refresh();
             return true;
+        }
+
+        public void HelpGuard()
+        {
+            if (Progress.HelpGuard())
+                Refresh();
+        }
+
+        public WorldProgress.ForgeStatus InteractWithBlacksmith()
+        {
+            if (Progress.InteractWithBlacksmith())
+                Refresh();
+            return Progress.BlacksmithOrder;
         }
 
         private void Refresh()
