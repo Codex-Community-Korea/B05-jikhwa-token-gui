@@ -27,7 +27,7 @@ public static class HeroCheck {
  static void RunBaseline(){
   EditorSceneManager.OpenScene("Assets/Main.unity");
   var g=Object.FindFirstObjectByType<GameClock>();
-  g.SendMessage("Start");
+  typeof(GameClock).GetMethod("Start",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(g,null);
   var z=Vector2.zero; var r=Vector2.right;
   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.Tick(5,z,r,true,false,true,false);
   Check(g.Age==28 && g.Attack==30 && g.Speed==90 && g.Reserve==10,"training");
@@ -63,7 +63,7 @@ public static class HeroCheck {
     if(!GameClock.OnRoad((Vector2)point/25) || !reachable.Add(point))continue;
     foreach(var direction in directions)queue.Enqueue(point+direction);
   }
-  foreach(var target in new[]{GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
+  foreach(var target in new[]{GameClock.HomeDoor,GameClock.KnightSpot,GameClock.Doors[13].point,GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
     Check(reachable.Contains(Vector2Int.RoundToInt(target*25)),"walk from plaza to "+target);
   Check(!GameClock.OnRoad(new Vector2(-1.72f,.8f)) && !GameClock.OnRoad(new Vector2(9,2)),"block fountain and water");
   g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
@@ -158,6 +158,7 @@ public static class HeroCheck {
     g.hero.position=r*3.5f;
     // Exercise the clock's first strike, then isolate defeat and record logic from boss AI.
     g.Tick(.1,z,r,true,false,false,true);
+    g.Tick(.01,z,r,false,false,false,false);
     int hits=Mathf.CeilToInt(1000f/g.Attack);
     for(int n=1;n<hits-1;n++) a.Slash(g.hero.position,r,g.Attack);
     Check(!g.Ended && a.Count(6)==1,"boss survives penultimate hit "+years);
@@ -275,7 +276,7 @@ public static class HeroCheck {
    g.Advance(.5); Check(g.Balance==15,"year ten interest");
    Check(h.Checkpoint(g),"checkpoint");
    Npc(4); Check(g.Gold==17 && g.Balance==0,"withdraw");
-   Npc(6.35f);Check(g.Gold==11 && g.Potions==2,"buy");
+   Npc(6.35f);Check(g.Gold==13 && g.Potions==2,"buy");
    g.UsePotion();Check(g.Potions==2,"full health guard");
    if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8); g.Tick(1.55,z,z,false,false,false,false);
    g.UsePotion();Check(g.Potions==1 && g.HP==100,"heal");
@@ -304,7 +305,7 @@ public static class HeroCheck {
    var oldPlayer=new GameClock.PlayerState{years=10,hp=80};
    g.RestorePlayer(oldPlayer);Check(g.Gold==12 && g.Potions==1 && !g.Reward,"legacy inventory");
    g.Restart();
-   Check(g.NextChange().Contains("10년 후"),"first change");
+   Check(g.NextChange().Contains("5년 후"),"first change");
    Npc(-2);Npc(-5);g.Advance(9.5);
    Check(g.NextChange().Contains("1년 후") && g.NextChange().Contains("명검 완성") && g.NextChange().Contains("옆문"),"simultaneous deadlines");
    g.Advance(21);

@@ -1,11 +1,13 @@
 using UnityEngine;
 public sealed partial class GameClock {
-    static Texture2D dusk,dawn,portrait;
+    static Texture2D dusk,dawn;
     void DrawBookend(bool won){
         if(!dusk) dusk=Resources.Load<Texture2D>("HeroUI/Dusk");
         if(!dawn) dawn=Resources.Load<Texture2D>("HeroUI/Dawn");
-        if(!portrait) portrait=WorldArt.Get("Hero");
+        var portrait=WorldArt.Get(won?HeroLook("Hero"):"Hero");
+
         GUI.DrawTexture(new Rect(0,0,960,600),won?dawn:dusk);
+        if(won)WorldArt.Center("DemonKingFallen",842,386,109);
         Box(699,447,76,6,"100E1B");
         GUI.DrawTexture(new Rect(655,294,160,160),portrait);
         Trim(48,52,526,381,"211E2B");
@@ -16,10 +18,9 @@ public sealed partial class GameClock {
             Label(80,124,"빨리감기 히어로",43,"FFE1A1");
             Label(83,199,$"{Rules.startAge}세의 용사, {Rules.ageLimit}세가 되기 전에 마왕을 물리치세요.",17,"FFF1DC");
             Box(84,241,456,2,"624653");
-            Label(83,259,"Q  시간을 감으면 나이가 들고 이동이 느려져요.",16,"C6E6E4");
-            Label(83,293,$"J + Q  서쪽 수련장 안에서 허수아비를 베면 매년 공격력 +{Rules.attackPerYear}",16,"C6E6E4");
-            Label(83,327,"E  모아 둔 시간으로 적의 움직임을 늦추세요.",16,"C6E6E4");
-            Label(83,377,"마을 서쪽에서 약속을 맺고 동쪽 다리로 떠나세요.",15,"FFE1A1");
+            Label(83,263,"해뜰 마을에 아침이 밝았습니다.",19,"FFE1A1");
+            Label(83,304,"오늘은 마을에서 가장 어린 검사가",17,"C6E6E4");
+            Label(83,334,"처음으로 검을 드는 날입니다.",17,"C6E6E4");
         } else {
             DrawBadge(Achievements.Get("victory"),82,80);
             Label(124,83,Route=="마왕전 체험"?"마왕전 체험 완료":"모험 완료    /    "+Route,17,"FFD074");

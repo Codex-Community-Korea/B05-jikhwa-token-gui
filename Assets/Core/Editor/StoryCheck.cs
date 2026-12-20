@@ -27,11 +27,35 @@ public static class StoryCheck {
         Check(Resources.Load<Texture2D>("TownYears")!=null,"tree sheet");
         foreach(var key in new[]{"Hero","Walk0","Walk1","Walk2","Walk3","NpcGuard","Forge"})
             Check(WorldArt.Get(key).isReadable,"age palette "+key);
+        Call("Start");
         foreach(int year in new[]{0,9,10,29,30,49,50}){
             g.Restart();var snapshot=g.CapturePlayer();snapshot.years=year;
             Check(g.RestorePlayer(snapshot) && g.TreeStage==(year<10?0:year<30?1:year<50?2:3),"restored town "+year);
         }
         Call("BeginStory");
+        Check((int)t.GetField("lesson",flags).GetValue(g)==1 && !g.InYard && g.Arena.Room==1 && q.Count==0,"peaceful village");
+        g.Restart();
+        Call("BeginStory");
+        int Stage()=>(int)t.GetField("lesson",flags).GetValue(g);
+        for(int i=0;i<5;i++)Call("TickIntro",true,false,.02f);
+        Check(Stage()==4 && g.Years==0,"hourglass");
+        Call("TickIntro",false,true,100f);
+        Call("TickIntro",false,true,100f);
+        Check(g.Years==1,"first year capped");
+        Call("TickIntro",true,false,.02f);
+        Check(g.InYard && Stage()==5,"yard");
+        void Frame(Vector2 aim,bool dodge,bool fast)=>Call("RunPractice",.05,aim,dodge,fast);
+        Frame(Vector2.left,false,true);
+        Check(Stage()==5,"wrong input");
+        Frame(Vector2.right,false,false);
+        Check(Stage()==6,"dummy hit");
+        for(int i=0;i<500 && Stage()==6;i++)Frame(Vector2.right,false,true);
+        Check(Stage()==7 && g.Training==1,"trained");
+        Frame(Vector2.zero,true,false);
+        for(int i=0;i<22;i++)Frame(Vector2.zero,false,false);
+        Check(Stage()==8 && !g.InYard,"returned to village");
+        g.Restart();
+        Call("SceneText","intro");
         Check(q.Count==6,"intro");
         Call("RevealText",.1f);
         Check((float)t.GetField("letters",flags).GetValue(g)>0,"progressive text");
@@ -57,7 +81,17 @@ public static class StoryCheck {
         var save=g.CapturePlayer();save.years=20;
         Check(g.RestorePlayer(save)&&g.SideOpen,"child save");
         Call("StoryTalk");Check(string.Join("/",q).Contains("첫 근무"),"guard");
-        g.Restart();g.hero.position=GameClock.SmithSpot;Call("StoryTalk");
+        void Enter(Vector2 door,int id){
+            g.hero.position=door;Call("StoryTalk");
+            Check(g.CapturePlayer().interior==id && GameClock.OnRoad(door),"enter "+id);
+        }
+        void Use(int i){g.hero.position=new Vector2((i-1)*5,.5f);Call("StoryTalk");}
+        void Leave(Vector2 door){
+            g.hero.position=new Vector2(0,-3);Call("StoryTalk");
+            Check(g.CapturePlayer().interior==0 && (Vector2)g.hero.position==door,"return");
+        }
+        
+        g.Restart();Enter(GameClock.SmithSpot,1);Use(0);
         save=g.CapturePlayer();save.years=20;
         g.RestorePlayer(save);Call("StoryTalk");Check(g.Blade,"blade");
         save=g.CapturePlayer();save.years=40;
@@ -65,24 +99,56 @@ public static class StoryCheck {
         save.blade=false;g.RestorePlayer(save);Call("StoryTalk");
         Check(!g.Blade&&string.Join("/",q).Contains("잡아 보기로"),"missed");
         g.Restart();
-        Call("StoryTalk");Check(q.Count==0,"outside range");
-        foreach(float x in new[]{-5f,-2f,4f,6.35f}){
-            g.hero.position=x==-5?GameClock.SmithSpot:x==-2?GameClock.ChildSpot:x==4?GameClock.BankSpot:GameClock.MedicSpot;
-            for(int i=0;i<2;i++){
-                Call("StoryTalk");Check(q.Count>0,"near "+x+" repeat "+i);
-                Call("Reading",false,true);
-            }
-        }
-        Check(g.Gold==12,"cancel transaction");
-        Call("StoryTalk");
+        g.hero.position=Vector2.zero;Call("StoryTalk");Check(q.Count==0,"outside range");
+        Enter(GameClock.SmithSpot,1);
+        int power=g.Attack;Use(1);
+        Check(g.Attack==power+2 && g.Gold==6,"upgrade");
+        save=JsonUtility.FromJson<GameClock.PlayerState>(JsonUtility.ToJson(g.CapturePlayer()));
+        g.Restart();Check(g.RestorePlayer(save) && g.Attack==power+2,"saved upgrade");
+        Leave(GameClock.SmithSpot);
+        g.Restart();Enter(GameClock.BankSpot,3);Use(0);Call("Reading",false,true);
+        Check(g.Gold==12 && g.Deposit<0,"cancel bank");
+        Use(0);Call("Reading",true,false);Call("Reading",true,false);
+        save=g.CapturePlayer();save.years=10;g.RestorePlayer(save);
+        Check(g.Balance==15 && g.Gold==2,"interest");
+        Use(2);Call("Reading",true,false);Call("Reading",true,false);
+        Check(g.Gold==17 && g.Deposit<0,"withdraw");
+        Leave(GameClock.BankSpot);
+        Enter(GameClock.HomeDoor,4);Use(1);Check(q.Count>0,"diary");Call("Reading",false,true);
+        Use(2);Check(q.Count==2,"display");Call("Reading",false,true);
+        Use(0);Check(g.Slots.Open,"save menu");g.ToggleMenu();
+        Leave(GameClock.HomeDoor);
+        g.Restart();Enter(GameClock.MedicSpot,2);Use(2);Call("Reading",false,true);
+        save=g.CapturePlayer();g.RestorePlayer(save);Check(g.CapturePlayer().gel==1,"quest");
+        Use(0);Call("Reading",false,true);Check(g.Gold==12,"cancel transaction");
+        Use(0);
         Call("Reading",true,false);
         Check(q.Count==1 && g.Gold==12 && g.Potions==1,"revealing offer never buys");
         for(int i=0;i<12 && q.Count>0;i++) Call("Reading",true,false);
         Check(g.Gold==6 && g.Potions==2,"confirm once");
+        Leave(GameClock.MedicSpot);
+        g.hero.position=GameClock.ChildSpot;Call("StoryTalk");
         save=g.CapturePlayer();save.years=20;g.RestorePlayer(save);
         g.SelectRoom(4);g.hero.position=GameClock.Doors[10].point+Vector2.right*1.55f;
         Call("StoryTalk");Check(q.Count>0,"side guard");
+        foreach(int year in new[]{10,20,30,40,50,60}){
+            g.Restart();g.hero.position=GameClock.ChildSpot;Call("StoryTalk");
+            var state=g.CapturePlayer();state.years=year;
+            Check(g.RestorePlayer(state),"life restore "+year);
+            Call("StoryTalk");
+            Check(q.Count>0 && (year!=60 || string.Join("/",q).Contains("스승님께")),"life "+year);
+        }
+        Check(GameClock.OnRoad(new Vector2(10.92f,.56f)),"stall road");
+        g.Restart();var late=g.CapturePlayer();late.years=60;late.position=GameClock.ChildSpot;
+        Check(g.RestorePlayer(late),"unmet restore");
+        Call("StoryTalk");Check(!g.SideOpen && string.Join("/",q).Contains("나뭇가지"),"unmet heir");
+        g.Restart();g.SelectRoom(3);var gap=GameClock.Doors[GameClock.Doors.Length-1];
+        g.hero.position=gap.point;Call("Travel");Check(g.Arena.Room==3,"wall intact");
+        g.Advance(40.01/GameClock.Rules.yearsPerSecond);g.hero.position=gap.point;Call("Travel");
+        Check(g.Arena.Room==6 && g.Route=="무너진 틈","wall passage");
         Debug.Log("STORY_OK");
     }
     public static void Build(){Run();ReleaseHero.Build();}
 }
+
+

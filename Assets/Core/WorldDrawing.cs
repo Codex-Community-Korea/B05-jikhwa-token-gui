@@ -2,11 +2,12 @@ using UnityEngine;
 using static WorldArt;
 public sealed partial class GameClock {
     static readonly string[] steps={"Walk0","Walk1","Walk2","Walk3"};
+    string HeroLook(string key)=>key+(Age>=75?"Age75":Age>=58?"Age58":Age>=38?"Age38":"");
     void DrawWorldHero(float x,float y){
         string art=stepTime>0 && roll<=0?steps[(int)(stepTime*10)%4]:"Hero";
         var tint=GUI.color;
         if(hurt>0) GUI.color=new Color(1,.56f,.54f,1);
-        AgeSprite(art,Age>=60?2:Age>=40?1:0,x,y-4,64,(slash>0?slashDir:facing).x<0);
+        Center(HeroLook(art),x,y-4,64,(slash>0?slashDir:facing).x<0);
         GUI.color=tint;
     }
     void VillageArt(){
@@ -18,18 +19,20 @@ public sealed partial class GameClock {
             if(key=="Forge" && ForgeYear>=0 && SinceForge>=40)
                 AgeSprite(key,2,px,py,Mathf.Round(tex.height*.74f));
             else Center(key,px,py,Mathf.Round(tex.height*.74f));
+            if(Years>=10 && key!="GardenTen") Ivy(px-tex.width*.23f,py-tex.height*.19f);
         }
-        TownTrees();
+        TownTrees(); DrawStall();
+        Board(Pixel(HomeDoor)+new Vector2(72,8),"용사의 집");
         Board(Pixel(HallDoor)+new Vector2(82,5),"수련장",(int)ItemArt.Sword);
         bool gone=ForgeYear>=0 && SinceForge>=40;
         var forge=Pixel(smith);var kid=Pixel(child);
         if(!gone) Center("NpcBlacksmith",forge.x+27,forge.y-12,58);
-        if(Years<20)Center("NpcChild",kid.x,kid.y-9,Years<10?43:50);
-        else AgeSprite("NpcGuard",Years>=50?2:0,kid.x,kid.y-9,56);
+        if(Years<10)Center("NpcChild",kid.x,kid.y-9,43);
+        else AgeSprite("NpcGuard",Years>=60?0:Years>=50?2:Years>=40?1:0,kid.x,kid.y-9,56);
         Board(forge+new Vector2(-42,12),gone?"빈 대장간":"대장간",(int)ItemArt.Sword);
-        Board(kid+new Vector2(-60,13),Years<20?"꼬마":Years>=50?"노경비병":"성문지기");
+        Board(kid+new Vector2(-60,13),LifeName);
         Board(Pixel(banker)+new Vector2(54,8),"은행",(int)ItemArt.Coin);
-        Board(Pixel(medic)+new Vector2(58,8),"약사",(int)ItemArt.Potion);
+        Board(Pixel(medic)+new Vector2(58,8),"약국",(int)ItemArt.Potion);
         for(int i=0;i<(Years>=40?5:1);i++){
             int x=110+i*21;
             Box(x,449,15,18,"554557");Box(x+2,446,11,16,"A89EA0");Box(x+6,449,3,10,"685C6D");Box(x+4,452,7,2,"685C6D");
