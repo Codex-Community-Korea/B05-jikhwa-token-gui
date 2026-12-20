@@ -38,6 +38,8 @@ public sealed partial class GameClock {
             new Vector2Int(595,291),new Vector2Int(592,366),new Vector2Int(869,276),
             new Vector2Int(871,362),new Vector2Int(636,531),new Vector2Int(652,88)})
             Barrier(11,tower.x,tower.y-12,tower.x,tower.y);
+        Barrier(8,405,628,460,628);
+        Barrier(9,16,284,16,360);
         // Tree bases, including the two trees that change with age.
         Trunks(505,344,295,360,477,236,627,238,687,290,65,287,87,302,98,298,744,567);
         Barrier(8,607,212,647,225);

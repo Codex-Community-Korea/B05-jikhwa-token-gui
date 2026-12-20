@@ -12,6 +12,7 @@ public sealed partial class GameClock {
     }
     void VillageArt(){
         FieldImage("Kingdom");
+        RoadEnds(-618,-456,2196f/2840,1516f/2048);
         foreach(var house in Current.houses){
             var key=house.key=="Garden" && Years>=10?"GardenTen":house.key;
             var tex=Get(key);
@@ -59,6 +60,7 @@ public sealed partial class GameClock {
         Trim(17,18,769,563,"211E2B");
         const float s=.265625f;
         Draw("Kingdom",24,27,2840*s,2048*s);
+        RoadEnds(24,27,s,s);
         foreach(var p in Current.houses){
             string key=p.key=="Garden" && showFuture?"GardenTen":p.key;
             var tex=Get(key);
