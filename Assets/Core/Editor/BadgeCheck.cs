@@ -38,6 +38,13 @@ public static class BadgeCheck {
             if(!image || image.filterMode!=FilterMode.Point || WorldArt.Get(image.name)!=image)
                 throw new System.Exception("World texture: "+image);
         }
+        foreach(var age in new[]{38,58,75})
+        foreach(var frame in new[]{"Hero","Walk0","Walk1","Walk2","Walk3"}){
+            var tex=WorldArt.Get(frame+"Age"+age);
+            if(!tex.isReadable || tex.GetPixels32().Length!=tex.width*tex.height)
+                throw new System.Exception("AgeSprite read failed "+tex.name);
+            Debug.Log("PASS age pixels "+tex.name);
+        }
         foreach(var site in world.houses) WorldArt.Get(site.key);
         Debug.Log("WORLD_ART_OK 97 / 33");
         int itemCount=0;
