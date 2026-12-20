@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 public sealed partial class GameClock {
     // Kingdom at half display scale. Sample the shadow, 22 screen pixels below the pivot.
     static readonly bool[,] road=new bool[1098,758];
@@ -27,14 +27,14 @@ public sealed partial class GameClock {
         PathStrip(16,550,365,600,349,651,350,725,373,745,374);
         PathStrip(10,668,355,668,316);
         PathStrip(12,736,375,822,375);
-        PathStrip(16,824,375,918,395,984,388,1064,359);
+        PathStrip(16,824,375,918,395,953,365,991,360,1074,359);
         PathStrip(12,965,388,957,327);
         PathStrip(13,913,389,881,303,879,251,912,192,1014,184,1016,155);
         PathStrip(11,917,190,924,148);
         PathStrip(12,799,186,901,186);
         PathStrip(12,927,397,930,445,907,500,1001,485,996,459);
         PathStrip(12,909,498,875,564,878,598,994,589,1061,605);
-        PathStrip(15,1004,593,1054,665,1047,688,1005,697);
+        PathStrip(15,1004,593,1055,598,1054,665,1047,688,1005,697);
         PathStrip(10,932,591,932,576);
         PathStrip(10,922,500,877,517,817,519);
         PathStrip(12,778,596,884,596);

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using static GameClock;
 
 // Temporary practice menu. The shared world can use CapturePlayer/RestorePlayer directly.
@@ -42,6 +42,29 @@ public sealed class Hourglass {
             } catch(System.ArgumentException){}
             if(slots[i]==null) message="저장 데이터를 읽을 수 없습니다. 다른 칸을 선택하세요.";
         }
+    }
+    // The title shows real saves only. Practice samples stay in the in-game menu.
+    Save[] reads=new Save[4];
+    public void InspectSaves(){
+        for(int i=0;i<reads.Length;i++){
+            string key=prefix+(i==0?"auto":(i-1).ToString());
+            reads[i]=null;
+            if(!PlayerPrefs.HasKey(key))continue;
+            try{
+                var s=JsonUtility.FromJson<Save>(PlayerPrefs.GetString(key));
+                if(s!=null && s.version==1 && s.player!=null && s.player.Valid &&
+                    new PracticeArena().Restore(s.arena,s.player.years))reads[i]=s;
+            }catch(System.ArgumentException){}
+        }
+    }
+    public string Describe(int i){
+        var p=reads[i]?.player;
+        return p==null?"비어 있음":$"{Rules.startAge+p.years}세    체력 {p.hp}    금화 {p.gold}";
+    }
+    public bool ReadSlot(GameClock g,int i){
+        if(Open || i<0 || i>=reads.Length || !g.hero)return false;
+        var s=reads[i];
+        return s!=null && s.player.Valid && g.Arena.Restore(s.arena,s.player.years) && g.RestorePlayer(s.player);
     }
     public bool Checkpoint(GameClock g){
         if(g.Ended || Open || g.title || g.Route=="마왕전 체험") return false;
@@ -139,6 +162,3 @@ public sealed class Hourglass {
         Choice(554,450,284,DemoText(2),row==3 && column==1);
     }
 }
-
-
-

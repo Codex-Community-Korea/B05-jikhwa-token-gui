@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 // Single project-wide asset. Load only from Unity's main thread, never from a MonoBehaviour initializer.
 [CreateAssetMenu(menuName="Fast Forward Hero/Balance", fileName="FastForwardBalance")]
@@ -41,7 +41,7 @@ public sealed class HeroBalance : ScriptableObject
     [Min(1)] public int archerHP=60, archerDamage=12;
     [Min(.01f)] public float archerPeriod=1.5f;
     [Header("Dragon - years from world start")]
-    [Min(1)] public int eggHP=20, hatchYear=20, adultYear=40, youngHP=120, adultHP=240, adultDamage=30;
+    [Min(1)] public int eggHP=20, hatchYear=30, adultYear=40, youngHP=120, adultHP=240, adultDamage=30;
     [Header("Demon king")]
     [Min(1)] public int bossHP=1000, bossBasic=20, bossSpecial=35;
 
@@ -61,4 +61,3 @@ public sealed class HeroBalance : ScriptableObject
         rollCooldown=Mathf.Max(rollDuration,rollCooldown);
     }
 }
-

@@ -27,9 +27,9 @@ public static class HeroCheck {
  static void RunBaseline(){
   EditorSceneManager.OpenScene("Assets/Main.unity");
   var g=Object.FindFirstObjectByType<GameClock>();
-  g.SendMessage("Start");
+  typeof(GameClock).GetMethod("Start",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(g,null);
   var z=Vector2.zero; var r=Vector2.right;
-  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.Tick(5,z,r,true,false,true,false);
+  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.Tick(5,z,r,true,false,true,false);
   Check(g.Age==28 && g.Attack==30 && g.Speed==90 && g.Reserve==10,"training");
   g.TogglePractice();float x=g.ArrowX;
   g.Tick(.5,r,r,false,false,true,true);
@@ -37,16 +37,16 @@ public static class HeroCheck {
   g.Tick(2.5,z,r,false,false,true,true);
   Check(g.Age==28 && Mathf.Abs(g.Reserve-7)<.001,"E priority");
   g.Restart();
-  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.Tick(5,z,-r,true,false,true,false);
+  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.Tick(5,z,-r,true,false,true,false);
   Check(g.Attack==20 && g.Years==10,"miss");
   g.Restart();
-  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
+  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
   g.Tick(1.5,z,r,false,false,false,false);
   Check(g.HP==80,"hit");
   g.Tick(20,z,r,false,false,false,false);
   Check(g.HP==0 && g.Ended,"death");
   g.Restart();
-  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
+  if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
   g.Tick(1.3,z,r,false,false,false,false);
   g.Tick(.22,r,r,false,true,false,false);
   Check(g.HP==100 && g.Invincible && g.hero.position.x>2,"roll");
@@ -63,17 +63,19 @@ public static class HeroCheck {
     if(!GameClock.OnRoad((Vector2)point/25) || !reachable.Add(point))continue;
     foreach(var direction in directions)queue.Enqueue(point+direction);
   }
-  foreach(var target in new[]{GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
+  foreach(var door in GameClock.VisitDoors)Check(reachable.Contains(Vector2Int.RoundToInt(door*25)),"resident door "+door);
+  Check(reachable.Contains(new Vector2Int(-106,-121)),"market road");
+  foreach(var target in new[]{GameClock.HomeDoor,GameClock.KnightSpot,GameClock.Doors[13].point,GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
     Check(reachable.Contains(Vector2Int.RoundToInt(target*25)),"walk from plaza to "+target);
   Check(!GameClock.OnRoad(new Vector2(-1.72f,.8f)) && !GameClock.OnRoad(new Vector2(9,2)),"block fountain and water");
-  g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
+  g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();
   Check(g.InYard,"enter hall");
   var indoor=g.CapturePlayer();g.Restart();g.RestorePlayer(indoor);
   Check(g.InYard,"restore hall");
   g.TogglePractice();g.hero.position=GameClock.HallExit;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
   Check(!g.InYard && !g.ArrowPractice && GameClock.OnRoad(g.hero.position),"leave hall");
   g.Tick(.35,Vector2.up,z,false,true,false,false);
-  Check(g.InYard,"roll enters training hall");
+  Check(!g.InYard,"rolling past hall does not enter");
   g.Restart();g.SelectRoom(4);
   foreach(int gate in new[]{9,10}){
     var point=GameClock.Doors[gate].point;
@@ -151,13 +153,14 @@ public static class HeroCheck {
   Check(g.HP==100,"sidestep");
   foreach(int years in new[]{42,5,42}){
     g.Restart();
-    if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.Tick(years*.5,z,r,true,false,true,false);
+    if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.Tick(years*.5,z,r,true,false,true,false);
     g.SelectRoom(6);
     g.Tick(1.8,z,r,false,false,false,true);
     Check(a.Phase==PracticeArena.Pattern.Watch,"slow pattern");
     g.hero.position=r*3.5f;
     // Exercise the clock's first strike, then isolate defeat and record logic from boss AI.
     g.Tick(.1,z,r,true,false,false,true);
+    g.Tick(.01,z,r,false,false,false,false);
     int hits=Mathf.CeilToInt(1000f/g.Attack);
     for(int n=1;n<hits-1;n++) a.Slash(g.hero.position,r,g.Attack);
     Check(!g.Ended && a.Count(6)==1,"boss survives penultimate hit "+years);
@@ -216,17 +219,17 @@ public static class HeroCheck {
    g.Advance(60); h.Toggle();
    Check(g.Ended && !h.Store(g,0) && h.Load(g,0) && !g.Ended,"death load");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.KeyboardTick(5,z,r,false,false,true,false);
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(5,z,r,false,false,true,false);
    Check(g.Attack==30 && g.Age==28,"arrow attack training");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.KeyboardTick(.5,z,z,true,false,true,false);
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.5,z,z,true,false,true,false);
    Check(g.Attack==21,"J forward attack");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.KeyboardTick(.06,-r,r,false,false,true,false);
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.06,-r,r,false,false,true,false);
    g.KeyboardTick(.45,z,z,false,false,true,false);
    Check(g.Attack==21 && g.hero.position.x<0,"opposite move and strike");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.KeyboardTick(.5,z,GameClock.Direction(1,1),false,false,true,false);
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.5,z,GameClock.Direction(1,1),false,false,true,false);
    Check(g.Attack==21,"diagonal attack");
    g.Restart();
    h.Toggle();
@@ -275,9 +278,9 @@ public static class HeroCheck {
    g.Advance(.5); Check(g.Balance==15,"year ten interest");
    Check(h.Checkpoint(g),"checkpoint");
    Npc(4); Check(g.Gold==17 && g.Balance==0,"withdraw");
-   Npc(6.35f);Check(g.Gold==11 && g.Potions==2,"buy");
+   Npc(6.35f);Check(g.Gold==13 && g.Potions==2,"buy");
    g.UsePotion();Check(g.Potions==2,"full health guard");
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8); g.Tick(1.55,z,z,false,false,false,false);
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8); g.Tick(1.55,z,z,false,false,false,false);
    g.UsePotion();Check(g.Potions==1 && g.HP==100,"heal");
    g.Restart(); Check(h.Continue(g) && g.Gold==2 && g.Balance==15,"checkpoint restore");
    g.Notebook(); g.Advance(3); g.KeyboardTick(.5,r,r,true,false,true,false);
@@ -304,7 +307,7 @@ public static class HeroCheck {
    var oldPlayer=new GameClock.PlayerState{years=10,hp=80};
    g.RestorePlayer(oldPlayer);Check(g.Gold==12 && g.Potions==1 && !g.Reward,"legacy inventory");
    g.Restart();
-   Check(g.NextChange().Contains("10년 후"),"first change");
+   Check(g.NextChange().Contains("5년 후"),"first change");
    Npc(-2);Npc(-5);g.Advance(9.5);
    Check(g.NextChange().Contains("1년 후") && g.NextChange().Contains("명검 완성") && g.NextChange().Contains("옆문"),"simultaneous deadlines");
    g.Advance(21);
@@ -319,9 +322,3 @@ public static class HeroCheck {
   }
  }
 }
-
-
-
-
-
-

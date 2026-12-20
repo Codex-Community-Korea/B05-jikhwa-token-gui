@@ -20,7 +20,7 @@ public sealed partial class GameClock {
         }
     }
     public static readonly Door[] Doors={
-        new Door(1,2,.715f,.49f,"이끼 숲"),
+        new Door(1,2,.5f,.5f,"이끼 숲"){point=new Vector2(FieldLimit(1).x,1.2f)},
         new Door(2,1,.135f,.802f,"해뜰 마을"),
         new Door(2,7,.687f,.655f,"수정 동굴"),
         new Door(2,5,.913f,.217f,"용의 둥지"),
@@ -32,9 +32,14 @@ public sealed partial class GameClock {
         new Door(4,6,.506f,.38f,"정문"),
         new Door(4,6,.842f,.363f,"약속의 옆문"),
         new Door(3,4,.155f,.625f,"무너진 성"),
-        new Door(3,6,.9f,.518f,"마왕의 방")
+        new Door(3,6,.9f,.518f,"마왕의 방"),
+        new Door(1,5,.6084f,.404f,"돌다리 → 둥지"),
+        new Door(2,4,.348f,.536f,"나무길 → 성"),
+        new Door(3,6,.42f,.19f,"무너진 틈")
     };
-    bool Locked(Door d)=>d.room==4 && d.to==6 && (d.label=="정문"?Arena.Count(4)>0:!SideOpen);
+    bool Locked(Door d)=>d.label=="무너진 틈"?Years<40:d.room==1 && d.to==5 ? Years<5 :
+        d.room==2 && d.to==4 ? Years<30 :
+        d.room==4 && d.to==6 && (d.label=="정문"?Arena.Count(4)>0:!SideOpen);
     bool FindDoor(out Door found){
         foreach(var door in Doors)
             if(door.room==Arena.Room && Near(door.point)){found=door;return true;}
@@ -50,14 +55,18 @@ public sealed partial class GameClock {
     }
     Vector2 arrivalInput,arrivalPoint;
     bool AutoTravel(Vector2 move){
+        if(Inside)return false;
         // Holding a direction across a load must not send the player straight back.
         if(arrivalInput!=Vector2.zero && Vector2.Distance(hero.position,arrivalPoint)<2.7f && Vector2.Dot(move.normalized,arrivalInput)>.98f)return false;
         arrivalInput=Vector2.zero;
         Vector2 p=hero.position;
-        if(Arena.Room==1 && Vector2.Distance(p,InYard?HallExit:HallDoor)<.8f){
+        if(InYard && Vector2.Distance(p,HallExit)<.8f){
             SwitchHall();
         }else{
-            if(InYard || !FindDoor(out var d) || Locked(d) || Vector2.Distance(p,d.point)>.85f)return false;
+            if(InYard || !FindDoor(out var d) || Locked(d))return false;
+            if(d.room==1 && d.to==2){
+                if(p.x<d.point.x-.08f || Mathf.Abs(p.y-d.point.y)>.95f)return false;
+            }else if(Vector2.Distance(p,d.point)>.85f)return false;
             Travel();
         }
         arrivalPoint=hero.position;
@@ -65,20 +74,29 @@ public sealed partial class GameClock {
         return true;
     }
     string LockHint(Door door){
-        return door.label=="정문"?(Arena.Cracked?"금이 간 골렘을 한 번 베세요.":$"골렘에 금이 가려면 {Rules.crackYear-Years}년 남았습니다."):
+        if(door.label=="무너진 틈")return $"성벽 붕괴까지 {40-Years}년";
+        if(door.room==1)return $"복구까지 {5-Years}년 · 동쪽 이끼 숲으로 우회 가능";
+        if(door.room==2)return $"성장까지 {30-Years}년 · 북동쪽 용의 둥지로 우회 가능";
+        return door.label=="정문"?(Arena.Cracked?"금이 간 골렘을 베거나 50년째까지 기다리세요.":$"골렘에 금이 가려면 {Rules.crackYear-Years}년 남았습니다."):
             HelpYear<0?"어린 시절 꼬마와 맺은 약속이 필요합니다.":$"약속까지 {20+HelpYear-Years}년 남았습니다.";
     }
     void Travel(){
-        if(InYard || Ended || title || Journal || Slots.Open || !FindDoor(out var door))return;
-        if(door.to==6) Route=door.room==3?"궁수의 외벽":door.label=="정문"?"골렘의 정문":"약속의 옆문";
+        if(InYard || Ended || title || Journal || Slots.Open || !FindDoor(out var door) || Locked(door))return;
+        if(door.to==6) Route=door.label=="무너진 틈"?"무너진 틈":door.room==3?"궁수의 외벽":door.label=="정문"?"골렘의 정문":"약속의 옆문";
+        Discharge();
+        if(Ended)return;
         SelectRoom(door.to);
+        // One-way shortcuts land just inside the ordinary entrance.
+        if(door.room==1 && door.to==5)hero.position=Vector2.MoveTowards(Doors[5].point,Vector2.zero,1.9f);
+        if(door.room==2 && door.to==4)hero.position=Vector2.MoveTowards(Doors[7].point,Vector2.zero,1.9f);
         foreach(var other in Doors){
             if(other.room!=door.to || other.to!=door.room)continue;
             hero.position=Vector2.MoveTowards(other.point,Vector2.zero,1.75f);
             break;
         }
         noticeTime=0;Checkpoint();
-        if(door.to==6 && Route=="약속의 옆문") Notify("약속했잖아요. 제가 열어 드린다고.");
+        if(door.to==6 && Route=="약속의 옆문" && Years>=60 && heard.Add("heirGate"))LifeTalk(true);
+        if(door.to==6 && Route=="약속의 옆문") Notify(Years>=60?"스승님과의 약속을 지켰습니다.":"약속했잖아요. 제가 열어 드린다고.");
     }
     static void Board(Vector2 foot,string text,int icon=-1,bool locked=false){
         float w=32+text.Length*15+(icon>=0?24:0);
@@ -95,10 +113,26 @@ public sealed partial class GameClock {
         foreach(var d in Doors){
             if(d.room!=Arena.Room)continue;
             var p=Pixel(d.point);
+            if(d.room==2 && d.to==4){
+                if(!trees)trees=Resources.Load<Texture2D>("TownYears");
+                int stage=TreeStage;
+                float size=stage<2?75:138;
+                if(trees)GUI.DrawTextureWithTexCoords(new Rect(p.x-size/2,p.y-size,size,size),
+                    trees,new Rect((stage%2)*.5f+.003f,stage<2?.553f:.02f,.494f,stage<2?.445f:.525f));
+            }
+            if(d.room==1 && d.to==5){
+                for(int i=-3;i<=3;i++){
+                    if(Locked(d) && Mathf.Abs(i)<2)continue;
+                    Box(p.x+12*i-6,p.y-14,12,29,"483632");
+                    Box(p.x+12*i-5,p.y-13,10,25,"B4A085");
+                    Box(p.x+12*i-5,p.y-13,10,4,"E9CD99");
+                }
+            }
             float side=d.point.x>0?-1:1;
-            Board(p+new Vector2(side*93,19),d.label,-1,Locked(d));
+            string sign=Locked(d) && d.room==1?$"다리 · {5-Years}년":Locked(d) && d.room==2?$"나무 · {30-Years}년":d.label;
+            Board(p+new Vector2(side*93,d.to==2 && d.room==1?-18:19),sign,-1,Locked(d));
             for(int i=0;i<5;i++)Box(p.x-9+i*4,p.y+18+Mathf.Min(i,4-i)*3,4,4,Locked(d)?"CA7562":"FFE18B");
-            if(d.label=="약속의 옆문" && SideOpen)AgeSprite("NpcGuard",Years>=50?2:0,Pixel(sideGuard).x,p.y-8,54);
+            if(d.label=="약속의 옆문" && SideOpen)AgeSprite("NpcGuard",Years>=40 && Years<50?1:0,Pixel(sideGuard).x,p.y-8,54);
         }
     }
     void TrainingGround(){
@@ -148,6 +182,7 @@ public sealed partial class GameClock {
         Box(x-11,y-36,22,17,"603224");Box(x-9,y-35,18,14,"F9C56D");
         Box(x-6,y-30,3,4,"351D20");Box(x+4,y-30,3,4,"351D20");
         Box(x-17,y-40,34,6,"6C342A");Box(x-10,y-49,20,9,"B66A36");Box(x-14,y-40,28,3,"FFCA64");
+        if(StudentHere)DrawStudent();
         if(ArrowPractice)HeroFX.Draw(HeroFX.Kind.Arrow,new Vector2(480+ArrowX*50,300-Lane*50),64,fxFrame,180);
     }
 }

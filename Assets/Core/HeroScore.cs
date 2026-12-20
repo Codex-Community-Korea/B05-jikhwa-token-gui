@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 // Small original synthesized score. Clips are built once and reused, including on WebGL.
 public static class HeroScore {
@@ -16,11 +16,15 @@ public static class HeroScore {
         new[]{50,57,62,65,62,57,63,62,46,53,58,62,65,62,58,53,48,55,60,63,67,63,60,55,45,52,57,61,64,61,58,52}
     };
     public static AudioClip Music(int track){
+        int era=track/4; track%=4;
         int beat=Mathf.RoundToInt(Rate*new[]{.235f,.205f,.175f,.145f}[track]);
+        beat+=era*420;
         int[] notes=Themes[track];
         var data=new float[beat*64];
         for(int i=0;i<64;i++){
             int note=notes[i%32];
+            if(era==1 && i%4==2)Note(data,i*beat,beat*3,notes[i%32/8*8]+7,.12f);
+            if(era==2){if(i%2==1)continue; note-=12; Note(data,i*beat,beat*4,note+12,.095f);}
             if(i>=32 && i%8==3) note+=12;
             Note(data,i*beat,beat*2,note,i%2==0?.23f:.11f);
             if(i%4==0) Note(data,i*beat,beat*4,notes[i%32/8*8]-12,.30f);
