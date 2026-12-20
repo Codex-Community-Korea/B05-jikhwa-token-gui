@@ -40,7 +40,7 @@ public sealed class HeroFeedback : MonoBehaviour {
         EnterRoom(); hits.Clear(); red=0; roomTime=0; hp=game.HP; room=game.Arena.Room; phase=game.Arena.Phase;
     }
     void LateUpdate(){
-        if(!game || game.title || game.Slots.Open || game.Journal) return;
+        if(!game || game.title || game.PlayingIntro || game.Defeated || game.TimeSelecting || game.Slots.Open || game.Journal) return;
         float dt=Time.unscaledDeltaTime;
         clock+=dt; awardTime-=dt; roomTime-=dt; red-=dt;
         if(awardTime<=0 && awards.Count>0){message=awards.Dequeue();awardTime=2;}
@@ -54,10 +54,10 @@ public sealed class HeroFeedback : MonoBehaviour {
             if(clock-vanishing[i].born>=.42f) vanishing.RemoveAt(i);
         for(int i=hits.Count-1;i>=0;i--) if(clock-hits[i].born>.55f) hits.RemoveAt(i);
     }
-    public void DrawOverlay(){
-        if(!game || game.title || !game.showDebug || game.Journal || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
+    void OnGUI(){
+        if(!game || game.title || game.PlayingIntro || game.Defeated || game.TimeSelecting || game.ReadingDialogue || !game.showDebug || game.Journal || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
         var old=GUI.matrix; int depth=GUI.depth;
-
+        GUI.depth=-12;
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         var view=GUI.matrix;
@@ -71,7 +71,7 @@ public sealed class HeroFeedback : MonoBehaviour {
             EndField(view);
             if(red>0 || game.Slowing || roomTime>0){
                 string c=red>0?"FF715F":game.Slowing?"63DFEB":"FFE0A4";
-                GameClock.ScreenRim(0,3,c);
+                ScreenRim(0,3,c);
             }
             game.BeginField();
             foreach(var h in hits){
@@ -99,8 +99,7 @@ public sealed class HeroFeedback : MonoBehaviour {
         EndField(view);
         if(awardTime>0){
             float x=628+315*Mathf.Clamp01(1-awardTime*6);
-            var player=game.HeroPoint-game.Scroll;
-            float y=game.VictoryAge>0?26:player.y<110?328:player.x>580 && player.y>396?226:435;
+            float y=game.VictoryAge>0 ? 26 : 451;
             Box(x,y,294,48,"211E2B");Box(x,y,4,48,"F6CA73");
             DrawBadge(message,x+11,y+8);
             Label(x+51,y+10,"업적   "+message.Name,16,"FFDA88");

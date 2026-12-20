@@ -7,7 +7,11 @@ public sealed partial class GameClock {
         string art=stepTime>0 && roll<=0?steps[(int)(stepTime*10)%4]:"Hero";
         var tint=GUI.color;
         if(hurt>0) GUI.color=new Color(1,.56f,.54f,1);
-        Center(HeroLook(art),x,y-4,64,(slash>0?slashDir:facing).x<0);
+        bool flip=(slash>0?slashDir:facing).x<0;
+        if(roll<=0 && (Arena.Room==2 || Arena.Room==5)){
+            var rect=DotRect(new Rect(x-32,y-36,64,64),40,40);
+            GUI.DrawTextureWithTexCoords(rect,Get(HeroLook(art)),flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));
+        }else Center(HeroLook(art),x,y-4,64,flip);
         GUI.color=tint;
     }
     void VillageArt(){
@@ -19,18 +23,20 @@ public sealed partial class GameClock {
             float px=-618+house.x*2196f/2840, py=-456+house.y*1516f/2048;
             if(key=="Forge" && ForgeYear>=0 && SinceForge>=40)
                 AgeSprite(key,2,px,py,Mathf.Round(tex.height*.74f));
-            else Center(key,px,py,Mathf.Round(tex.height*.74f));
+            else {
+                float h=Mathf.Round(tex.height*.74f),w=Mathf.Round(h*tex.width/tex.height);
+                GUI.DrawTexture(new Rect(Mathf.Round(px-w/2),Mathf.Round(py-h/2),w,h),MapImage(key));
+            }
+            if(Season!=3 && Years>=10 && key!="GardenTen") Ivy(px-tex.width*.23f,py-tex.height*.19f);
             ShopSign(key,px,py);
-            if(Years>=10 && key!="GardenTen") Ivy(px-tex.width*.23f,py-tex.height*.19f);
         }
         TownTrees(); DrawStall();
         bool gone=ForgeYear>=0 && SinceForge>=40;
         var forge=Pixel(smith);var kid=Pixel(child);
-        if(!gone) Center("NpcBlacksmith",forge.x-43,forge.y-6,58);
-        if(Years<10)Center("NpcChild",kid.x,kid.y-1,50);
+        if(!gone) Center("NpcBlacksmith",forge.x+27,forge.y-12,58);
+        if(Years<10)Center("NpcChild",kid.x,kid.y-1,45);
         else if(StudentHere)GUI.DrawTexture(new Rect(kid.x-26,kid.y-39,60,Decade==4?62:58),ActorFrame(Decade==4?3:2));
         else AgeSprite("NpcGuard",Years>=60?0:Years>=50?2:Years>=40?1:0,kid.x,kid.y-9,56);
-        Board(kid+new Vector2(-60,13),LifeName);
         for(int i=0;i<(Years>=40?5:1);i++){
             int x=110+i*21;
             Box(x,449,15,18,"554557");Box(x+2,446,11,16,"A89EA0");Box(x+6,449,3,10,"685C6D");Box(x+4,452,7,2,"685C6D");
@@ -74,8 +80,8 @@ public sealed partial class GameClock {
             case 2: FieldImage("ForestMap");break;
             case 3: FieldImage("RuinsApproach",.005f,.08f,.55f,.54f);Rampart();break;
             case 4: FieldImage("RuinsApproach");break;
-            case 5: FieldImage("ForestMap",.38f,.03f,.62f,.66f);break;
-            case 6: if(!drawingMini)break;Field("RuinsApproach",.26f,.37f,.48f,.396f);Box(32,94,896,416,"25102E94");break;
+            case 5: FieldImage("DragonRoost");break;
+            case 6: if(!drawingMini)break;GUI.DrawTextureWithTexCoords(new Rect(32,94,896,416),MapImage("RuinsApproach"),new Rect(.26f,.234f,.48f,.396f));Box(32,94,896,416,"25102E94");break;
         }
     }
     bool mapOpen,showFuture;
@@ -86,12 +92,12 @@ public sealed partial class GameClock {
         Box(0,0,960,600,"100E1BF8");
         Trim(17,18,769,563,"211E2B");
         const float s=.265625f;
-        Draw("Kingdom",24,27,2840*s,2048*s);
+        GUI.DrawTexture(new Rect(24,27,2840*s,2048*s),MapImage("Kingdom"));
         RoadEnds(24,27,s,s);
         foreach(var p in Current.houses){
             string key=p.key=="Garden" && showFuture?"GardenTen":p.key;
             var tex=Get(key);
-            Draw(key,24+(p.x-tex.width/2f)*s,27+(p.y-tex.height/2f)*s,tex.width*s,tex.height*s);
+            GUI.DrawTexture(new Rect(24+(p.x-tex.width/2f)*s,27+(p.y-tex.height/2f)*s,tex.width*s,tex.height*s),MapImage(key));
             ShopSign(key,24+p.x*s,27+p.y*s,s/.74f);
         }
         var pt=pins[district]*s+new Vector2(24,27);
@@ -106,7 +112,7 @@ public sealed partial class GameClock {
         Draw(showFuture?"TenSelected":"TenIdle",813,336,112,39);
         Label(807,398,"상하   장소 이동",14,"FFE1A1");
         Label(807,430,"좌우   시점 비교",14,"FFE1A1");
-        Label(807,462,"Enter   수첩",14,"FFE1A1");
+        Label(807,462,"Z   수첩",14,"FFE1A1");
         Label(807,494,"Tab   닫기",14,"FFE1A1");
         Label(807,536,"미리보기 전용",14,"9FE3E2");
     }

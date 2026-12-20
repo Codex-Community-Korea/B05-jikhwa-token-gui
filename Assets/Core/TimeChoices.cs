@@ -302,13 +302,13 @@ public sealed partial class GameClock {
         }else if(Arena.Room==1){
             var p=Pixel(KnightSpot);
             WorldArt.Center("NpcWoundedKnight",p.x,p.y-2,51);
-            if(!AtKnight)Board(p+new Vector2(-79,-5),"부상 기사");
+
         }else if(Arena.Room==2 && !Herb){
             var p=Pixel(HerbSpot);
             DrawHerb(p.x,p.y+14,3);
             float glow=p.y-41+Mathf.Round(Mathf.Sin(fxClock*3)*3);
             Box(p.x-5,glow,11,3,"FFDE6D");Box(p.x-1,glow-4,3,11,"FFFFCC");
-            if(!AtHerb)ShopSign((int)p.x,(int)p.y-94,false,"치유초");
+
 
         }
     }

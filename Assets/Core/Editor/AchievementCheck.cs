@@ -64,7 +64,7 @@ public static class AchievementCheck {
             Check(m.TotalClears==1 && Got("victory") && m.Get("first_step").FirstUnlockedUtc==first,"reopen prefs");
             h.Toggle(); Check(h.Load(g,0),"reopen old save"); Win();
             Check(m.TotalClears==1 && counts["victory"]==1 && !Got("untouched"),"same victory deduplicated");
-            h.Toggle(); Check(h.Load(g,1,true),"demo load"); Win();
+            Check(HeroCheck.LoadBattleFixture(g,23),"demo load"); Win();
             Check(m.TotalClears==1 && m.RunsStarted==2,"demo excluded");
             var legacy=new GameClock.PlayerState{hp=100,years=20,training=15,blade=true,helpStamp=1};
             g.Arena.Reset();g.RestorePlayer(legacy);Tick();Win();

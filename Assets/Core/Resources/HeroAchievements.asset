@@ -23,7 +23,7 @@ MonoBehaviour:
     grade: 0
     hidden: 0
     hint: "\uB9C8\uC744\uC5D0\uC11C \uC2DC\uC791\uD558\uC138\uC694"
-    extraHint: "\uD0C0\uC774\uD2C0\uC5D0\uC11C Enter\uB97C \uB204\uB974\uC138\uC694"
+    extraHint: "\uD0C0\uC774\uD2C0\uC5D0\uC11C Z\uB97C \uB204\uB974\uC138\uC694"
   - id: decade
     name: "\uC2DC\uAC04 \uC5EC\uD589\uC790"
     description: "28\uC138\uC5D0 \uB3C4\uB2EC\uD55C\uB2E4"

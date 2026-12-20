@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Reflection;
 using System.Collections.Generic;
 using UnityEditor.SceneManagement;
@@ -32,32 +32,65 @@ public static class StoryCheck {
             g.Restart();var snapshot=g.CapturePlayer();snapshot.years=year;
             Check(g.RestorePlayer(snapshot) && g.TreeStage==(year<10?0:year<30?1:year<50?2:3),"restored town "+year);
         }
+        foreach(var dir in new[]{Vector2.left,Vector2.up,Vector2.down,Vector2.right,
+                GameClock.Direction(1,1),GameClock.Direction(-1,1),GameClock.Direction(-1,-1),GameClock.Direction(1,-1)}){
+            g.Restart();
+            Call("PlayField",.03,dir,false,false,false,false,false);
+            Call("PlayField",.03,Vector2.zero,false,false,false,false,false);
+            Check(g.CapturePlayer().facing==dir.normalized && g.CapturePlayer().cooldown<=0,"release "+dir);
+            Call("PlayField",.01,Vector2.zero,true,false,false,false,false);
+            Check((Vector2)t.GetField("slashDir",flags).GetValue(g)==dir.normalized && g.CapturePlayer().cooldown>0,"Z "+dir);
+        }
+        g.Restart();
+        g.hero.position=GameClock.HomeDoor;
+        Call("PlayField",.01,Vector2.zero,true,false,false,false,false);
+        Check(g.CapturePlayer().interior==4 && g.CapturePlayer().cooldown<=0,"Z interacts before attacking");
+        g.Restart();
+        Call("OpenJump");Call("PickTime",2,5,false,true);
+        Check(g.Years==0 && g.Progress==0,"cancel time choice");
+        for(int i=1;i<=4;i++){
+            Call("OpenJump");Call("PickTime",1,-1,true,false);
+            Call("StepJump",.4f);Call("StepJump",.016f);Call("StepJump",.5f);
+            Check(g.Years==i/4 && g.Season==i%4,"season "+i);
+        }
+        Call("OpenJump");Call("PickTime",2,8,true,false);
+        Call("StepJump",.4f);Call("StepJump",.016f);Call("StepJump",.5f);
+        Check(g.Years==10 && g.Season==2 && g.Reserve==10,"annual events during jump");
+        g.Restart();
         Call("BeginStory");
         Check((int)t.GetField("lesson",flags).GetValue(g)==1 && !g.InYard && g.Arena.Room==1 && q.Count==0,"peaceful village");
         g.Restart();
         Call("BeginStory");
         int Stage()=>(int)t.GetField("lesson",flags).GetValue(g);
-        Call("TickIntro",false,false,4.6f);Check(Stage()==2,"film confrontation");
-        Call("TickIntro",false,false,11.5f);Check(Stage()==3,"film discovery");
-        Call("TickIntro",false,false,5f);Check(Stage()==4 && g.Years==0,"automatic film");
+        Call("TickIntro",false,4.6f);Check(Stage()==2,"film confrontation");
+        Call("TickIntro",false,11.5f);Check(Stage()==3,"film discovery");
+        Call("TickIntro",false,5f);Check(Stage()==4 && g.Years==0,"automatic film");
         Call("BeginStory");Call("SeekIntro",5);Check(Stage()==4 && g.Years==0,"skip film");
         Call("BeginStory");
-        for(int i=0;i<5;i++)Call("TickIntro",true,false,.02f);
+        for(int i=0;i<5;i++)Call("TickIntro",true,.02f);
         Check(Stage()==4 && g.Years==0,"hourglass");
-        Call("TickIntro",false,true,100f);
-        Call("TickIntro",false,true,100f);
+        void Jump(){
+            int before=g.Years;
+            Call("OpenJump");
+            Call("PickTime",0,10,true,false);
+            Call("StepJump",.4f);
+            Check(g.Years==before,"wait for full black");
+            Call("StepJump",.016f);
+            Call("StepJump",.5f);
+        }
+        Jump();
         Check(g.Years==1,"first year capped");
-        Call("TickIntro",true,false,.02f);
+        Call("TickIntro",true,.02f);
         Check(g.InYard && Stage()==5,"yard");
-        void Frame(Vector2 aim,bool dodge,bool fast)=>Call("RunPractice",.05,aim,dodge,fast);
-        Frame(Vector2.left,false,true);
-        Check(Stage()==5,"wrong input");
-        Frame(Vector2.right,false,false);
+        void Frame(bool strike,bool dodge=false)=>Call("RunPractice",.05,strike,dodge);
+        Frame(false);
+        Check(Stage()==5,"no attack without Z");
+        Frame(true);
         Check(Stage()==6,"dummy hit");
-        for(int i=0;i<500 && Stage()==6;i++)Frame(Vector2.right,false,true);
+        Jump();
         Check(Stage()==7 && g.Training==1,"trained");
-        Frame(Vector2.zero,true,false);
-        for(int i=0;i<22;i++)Frame(Vector2.zero,false,false);
+        Frame(false,true);
+        for(int i=0;i<22;i++)Frame(false);
         Check(Stage()==8 && !g.InYard,"returned to village");
         g.Restart();
         Call("SceneText","intro");
@@ -143,7 +176,7 @@ public static class StoryCheck {
             Call("StoryTalk");
             Check(q.Count>0 && (year!=60 || string.Join("/",q).Contains("스승님께")),"life "+year);
         }
-        Check(GameClock.OnRoad(new Vector2(10.92f,.56f)),"stall road");
+        Check(GameClock.OnRoad(new Vector2(-4.24f,-4.84f)),"stall road");
         g.Restart();var late=g.CapturePlayer();late.years=60;late.position=GameClock.ChildSpot;
         Check(g.RestorePlayer(late),"unmet restore");
         Call("StoryTalk");Check(!g.SideOpen && string.Join("/",q).Contains("나뭇가지"),"unmet heir");
@@ -151,7 +184,26 @@ public static class StoryCheck {
         g.hero.position=gap.point;Call("Travel");Check(g.Arena.Room==3,"wall intact");
         g.Advance(40.01/GameClock.Rules.yearsPerSecond);g.hero.position=gap.point;Call("Travel");
         Check(g.Arena.Room==6 && g.Route=="무너진 틈","wall passage");
+        g.RecordPath(g.Route,g.Age);
+        Check(g.PathRecords().Contains("무너진 틈  58세"),"wall passage record");
+        foreach(int year in new[]{0,30}){
+            g.Restart();var market=g.CapturePlayer();
+            market.years=year;market.hp=70;market.position=new Vector2(-4.24f,-4.84f);
+            Check(g.RestorePlayer(market),"market restore "+year);
+            g.ConfirmInteraction();
+            Check(q.Count>0 && (year==0 ? g.Gold==10 && g.HP==85 : g.Gold==6 && g.Potions==3),"market service "+year);
+        }
+        foreach(int year in new[]{10,40}){
+            g.Restart();var visit=g.CapturePlayer();
+            visit.years=year;visit.position=GameClock.HallDoor;
+            Check(g.RestorePlayer(visit) && !g.InYard,"hall exterior "+year);
+            g.ConfirmInteraction();
+            Check(g.InYard,"hall confirm "+year);
+            g.hero.position=new Vector2(-3,-7.5f);g.ConfirmInteraction();
+            Check(q.Count>0 && q.Peek().StartsWith(year==10?"수련생":"검술 사범"),"training visitor "+year);
+        }
         Debug.Log("STORY_OK");
     }
     public static void Build(){Run();ReleaseHero.Build();}
 }
+

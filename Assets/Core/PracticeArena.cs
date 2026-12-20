@@ -29,7 +29,7 @@ public sealed partial class PracticeArena
         public Vector2 blast;
         public float flash;
         public int stored,marks,kingStage,rush;
-
+        
         [System.NonSerialized] public Vector2 push;
         public Mob(int room,string id,int health,Vector2 pos){
             this.room=room; this.id=id; hp=max=health; p=pos;

@@ -42,7 +42,7 @@ public sealed partial class GameClock {
                 GUI.DrawTexture(new Rect(x-18,ground-h,60,h),ActorFrame(i+3));
             }
         }
-        ShopSign((int)p.x,(int)ground+12,Near(studentSpot),LifeName);
+
     }
     void MarketTalk(){
         bool herbs=Years>=30;
@@ -88,7 +88,7 @@ public sealed partial class GameClock {
     void DrawStall(){
         var p=Pixel(stall);
         bool herbs=Years>=30;
-        Board(p+new Vector2(99,24),herbs?"새잎 약초상":"광장 떡집",herbs?(int)ItemArt.Potion:-1);
+
         if(herbs)DrawHerb(p.x-64,p.y-5,1);
         foreach(var door in VisitDoors){
             if(Vector2.Distance(hero.position,door)>4.5f)continue;
@@ -115,19 +115,11 @@ public sealed partial class GameClock {
         return b;
     }
     void EraField(int room){
-        if((room==2 || room==5) && Decade>0){
-            if(!trees)trees=Resources.Load<Texture2D>("TownYears");
-            // Stagger the canopy in depth, leaving the path and enemy silhouettes open.
-            int count=Decade<3?Decade+2:5;
-            for(int i=0;i<count;i++){
-                int k=(i*3)%5;
-                var p=Pixel(new Vector2(-4.9f+k*1.46f,2.15f+(k%2)*.46f));
-                float h=(Decade<3?65:97)+(k*19%29);
-                int stage=TreeStage;
-                float u=(stage%2)*.5f;
-                WorldArt.Center("Shadow",p.x,p.y,h*.12f);
-                GUI.DrawTextureWithTexCoords(new Rect(p.x-h/2,p.y-h,h,h),trees,
-                    new Rect(u+(k%2==0?.003f:.497f),stage<2?.553f:.02f,k%2==0?.494f:-.494f,stage<2?.445f:.525f));
+        if(room==2 && Decade>0){
+            for(int i=0;i<(Decade<3?Decade+2:5);i++){
+                var p=Pixel(new Vector2(-4.9f+i*1.46f,2.15f+(i%2)*.46f));
+                float h=(Decade<3?65:97)+(i*19%29);
+                SeasonTree(new Rect(p.x-h/2,p.y-h*.74f,h,h),new Rect((TreeStage%2)*.5f+.003f,TreeStage<2?.553f:.02f,.494f,.425f));
             }
         }
         if(room==3){
@@ -138,23 +130,6 @@ public sealed partial class GameClock {
                 Box(x,y,24,13,"302D42");Box(x+1,y+1,22,11,(i+j)%2==0?"80798A":"64657A");Box(x+1,y+1,22,2,"AFA4AC");
             }
             if(Years>=40)for(int i=-3;i<=3;i++)Box(p.x+i*12,p.y+5+(i*i)%7,9,6,"93858A");
-        }
-    }
-    void SkyYears(){
-        float t=fxClock;
-        for(int i=0;i<2;i++){
-            float f=Mathf.Repeat(t*.55f+i*.5f,1);
-            float x=58+840*f,y=206-68*Mathf.Sin(f*Mathf.PI);
-            Box(x-11,y-15,22,30,i==0?"FFDA68":"CEEFFF");Box(x-15,y-11,30,22,i==0?"FFDA68":"CEEFFF");
-            if(i==1)Box(x-5,y-15,20,22,"303855");
-        }
-        for(int i=0;i<5;i++){
-            float x=48+Mathf.Repeat(t*(135+i*32)+i*185,790),y=122+i*17;
-            Box(x,y,76,9,"E0EFFFB0");Box(x+16,y-9,34,9,"E0EFFFB0");
-        }
-        for(int i=0;i<34;i++){
-            float x=46+Mathf.Repeat(i*133+t*213+18*Mathf.Sin(t*6+i),855),y=113+Mathf.Repeat(i*73+t*(120+i*3),375);
-            Box(x,y,8,4,i%2==0?"FFC064":"CF7143");Box(x+5,y-3,5,4,"FFDA86");
         }
     }
 }

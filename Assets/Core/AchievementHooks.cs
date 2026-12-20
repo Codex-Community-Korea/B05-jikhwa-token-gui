@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock {
     AchievementManager achievements;
@@ -49,10 +49,10 @@ public sealed partial class GameClock {
     void OnApplicationPause(bool paused){ if(paused) achievements?.Flush(); }
     void OnApplicationQuit(){ achievements?.Flush(); }
     void OnDestroy(){
+        ClearSeason();
         DisposeSound();
         YearAdvanced.RemoveListener(OnAchievementYear);
         EnemyDefeated.RemoveListener(OnAchievementEnemy);
         achievements?.Flush();
     }
 }
-

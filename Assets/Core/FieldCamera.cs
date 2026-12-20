@@ -21,9 +21,8 @@ public sealed partial class GameClock {
             var viewport=ScreenRect;
             float dx=Mathf.Max(0,lim.x-(viewport.width-96)/100f);
             float dy=Mathf.Max(0,lim.y-(viewport.height-66)/100f);
-            float north=Mathf.Max(0,lim.y-(viewport.height-108)/100f);
             return new Vector2(Mathf.Round(50*Mathf.Clamp(hero.position.x,-dx,dx)),
-                Mathf.Round(-50*Mathf.Clamp(hero.position.y,-dy,north)));
+                Mathf.Round(-50*Mathf.Clamp(hero.position.y,-dy,dy)));
         }
     }
     public bool ArrowPractice {get;private set;}
@@ -66,42 +65,43 @@ public sealed partial class GameClock {
     // Extend the floor past the old fixed room frame. The playable bounds are unchanged.
     void ExtendRoom(){
         var v=ScreenRect;
-        if(InYard || Inside){
-            float offset=InYard?300:0;
-            Box(v.x,v.y+offset,v.width,v.height,"482D31");
-            for(int y=100;y>=v.y-40;y-=34){
-                Box(v.x,y+offset-32,v.width,30,"614039");
-                Box(v.x,y+offset-31,v.width,3,"815244");
+        if(InYard || Inside)return;
+        if(Arena.Room==7){
+            Box(v.x,v.y,v.width,v.height,"282342");
+            for(float x=v.x;x<v.xMax;x+=64){
+                Box(x,v.y,61,65,"3C315C"); Box(x,v.yMax-64,61,65,"3C315C");
             }
-            for(int i=0;i<(int)(v.height/20)+1;i++){
-                float y=offset+v.y+100+i*20;
-                Box(v.x,y,v.width,18,i%2==0?"7B4937":"6F4134");
-                Box(v.x,y,v.width,2,"9F6447");
-                for(float x=v.x+(i%2)*58;x<v.xMax;x+=116)Box(x,y,3,18,"422936");
-            }
-        }else if(Arena.Room==7){
-            if(!crystalFloor)crystalFloor=CaveTiles();
-            GUI.DrawTexture(v,crystalFloor,ScaleMode.ScaleAndCrop);
-            Box(v.x,v.y,v.width,v.height,"151027A6");
         }else if(Arena.Room==6){
             var b=new Rect(v.x-6,v.y-6,v.width+12,v.height+12);
             float w=.48f*b.width/896,h=.396f*b.height/416;
-            GUI.DrawTextureWithTexCoords(b,WorldArt.Get("RuinsApproach"),new Rect(.5f-w/2,.432f-h/2,w,h));
+            GUI.DrawTextureWithTexCoords(b,MapImage("RuinsApproach"),new Rect(.5f-w/2,.432f-h/2,w,h));
             Box(b.x,b.y,b.width,b.height,"25102E94");
         }
+    }
+    // Snap the source grid to physical pixels without moving collision or travel coordinates.
+    internal static Rect DotRect(Rect rect,int cols,int rows){
+        var m=GUI.matrix;
+        float unit=DotSize;
+        float x=(Mathf.Round((rect.center.x*m.m00+m.m03)/unit-cols*.5f)*unit-m.m03)/m.m00;
+        float y=(Mathf.Round((rect.center.y*m.m11+m.m13)/unit-rows*.5f)*unit-m.m13)/m.m11;
+        return new Rect(x,y,cols*unit/m.m00,rows*unit/m.m11);
     }
     void FieldImage(string key,float u=0,float v=0,float w=1,float h=1){
         var lim=Limits;
         float x=(lim.x-8)*50,y=(lim.y-3.5f)*50;
         var rect=new Rect(32-x,94-y,896+2*x,416+2*y);
         var view=ScreenRect;
-        if(!drawingMini && (rect.width<view.width+12 || rect.height<view.height+12 || view.y+Scroll.y<rect.y+6)){
+        if(!drawingMini && (key=="ForestMap" || key=="DragonRoost")){
+            var ground=MapImage(key);
+            rect=DotRect(rect,ground.width,ground.height);
+        }
+        if(!drawingMini && (rect.width<view.width+12 || rect.height<view.height+12)){
             var outer=new Rect(view.x-6+Scroll.x,view.y-6+Scroll.y,view.width+12,view.height+12);
             // Repeat only the outermost terrain when a very wide display exceeds a small map.
-            var tex=WorldArt.Get(key);
+            var tex=MapImage(key);
             GUI.DrawTextureWithTexCoords(outer,tex,new Rect(u+(outer.x-rect.x)*w/rect.width,1-v-(outer.yMax-rect.y)*h/rect.height,w*outer.width/rect.width,h*outer.height/rect.height));
         }
-        GUI.DrawTextureWithTexCoords(rect,WorldArt.Get(key),new Rect(u,1-v-h,w,h));
+        GUI.DrawTextureWithTexCoords(rect,MapImage(key),new Rect(u,1-v-h,w,h));
     }
     bool drawingMini;
     void DrawCompass(){
@@ -112,7 +112,7 @@ public sealed partial class GameClock {
         float scale=Mathf.Min(150/width,90/height);
         float w=width*scale,h=height*scale,x=ScreenRect.xMax-18-w,y=ScreenRect.yMax-17-h;
         var player=HeroPoint-Scroll;
-        if(player.x>x-36 && player.y>y-34)y=ScreenRect.y+104;
+        if(player.x>x-36 && player.y>y-34)x=ScreenRect.x+18;
         Box(x-4,y-4,w+8,h+8,"0D1020");
         Box(x-2,y-2,w+4,h+4,"C69A62");
         var original=GUI.matrix;

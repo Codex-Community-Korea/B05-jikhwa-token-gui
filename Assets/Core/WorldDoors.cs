@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public sealed partial class GameClock {
-    // Points are measured on the displayed art. The same anchor drives interaction, map and sign.
+    // Points are measured on the displayed art. The same anchor drives interaction and the map.
     public static readonly Vector2 Yard=new Vector2(0,-6);
     public static readonly Vector2 SmithSpot=new Vector2(-7.84f,-4.45f);
     public static readonly Vector2 BankSpot=new Vector2(-1.7f,3.1f);
@@ -23,10 +23,10 @@ public sealed partial class GameClock {
         new Door(1,2,.5f,.5f,"이끼 숲"){point=new Vector2(FieldLimit(1).x,1.2f)},
         new Door(2,1,.135f,.802f,"해뜰 마을"),
         new Door(2,7,.687f,.655f,"수정 동굴"),
-        new Door(2,5,.913f,.217f,"용의 둥지"),
+        new Door(2,5,.919f,.201f,"용의 둥지"),
         new Door(7,2,.053f,.50f,"이끼 숲"),
-        new Door(5,2,.432f,.686f,"이끼 숲"),
-        new Door(5,4,.86f,.29f,"무너진 성"),
+        new Door(5,2,.134f,.784f,"이끼 숲"),
+        new Door(5,4,.859f,.231f,"무너진 성"),
         new Door(4,5,.5f,.86f,"용의 둥지"),
         new Door(4,3,.09f,.406f,"성채 외벽"),
         new Door(4,6,.506f,.38f,"정문"),
@@ -67,6 +67,12 @@ public sealed partial class GameClock {
             if(d.room==1 && d.to==2){
                 if(p.x<d.point.x-.08f || Mathf.Abs(p.y-d.point.y)>.95f)return false;
             }else if(Vector2.Distance(p,d.point)>.85f)return false;
+            if(Application.isPlaying && (d.room==2 && d.to==5 || d.room==5 && d.to==2)){
+                jump=JumpMode.CrossOut;
+                darkness=0;
+                arrivalInput=move.normalized;
+                return true;
+            }
             Travel();
         }
         arrivalPoint=hero.position;
@@ -87,38 +93,30 @@ public sealed partial class GameClock {
         if(Ended)return;
         SelectRoom(door.to);
         // One-way shortcuts land just inside the ordinary entrance.
-        if(door.room==1 && door.to==5)hero.position=Vector2.MoveTowards(Doors[5].point,Vector2.zero,1.9f);
+        if(door.room==1 && door.to==5)hero.position=Doors[5].point+new Vector2(1.72f,1.13f);
         if(door.room==2 && door.to==4)hero.position=Vector2.MoveTowards(Doors[7].point,Vector2.zero,1.9f);
         foreach(var other in Doors){
             if(other.room!=door.to || other.to!=door.room)continue;
-            hero.position=Vector2.MoveTowards(other.point,Vector2.zero,1.75f);
+            // Offsets follow the bends in each road, measured from the arch to the landing.
+            if(other.room==5 && other.to==2)hero.position=other.point+new Vector2(1.72f,1.13f);
+            else if(other.room==2 && other.to==5)hero.position=other.point+new Vector2(-.52f,-1.58f);
+            else if(other.room==5 && other.to==4)hero.position=other.point+new Vector2(-1.37f,-1.18f);
+            else hero.position=Vector2.MoveTowards(other.point,Vector2.zero,1.75f);
             break;
         }
         noticeTime=0;Checkpoint();
         if(door.to==6 && Route=="약속의 옆문" && Years>=60 && heard.Add("heirGate"))LifeTalk(true);
         if(door.to==6 && Route=="약속의 옆문") Notify(Years>=60?"스승님과의 약속을 지켰습니다.":"약속했잖아요. 제가 열어 드린다고.");
     }
-    static void Board(Vector2 foot,string text,int icon=-1,bool locked=false){
-        float w=32+text.Length*15+(icon>=0?24:0);
-        float x=Mathf.Round(foot.x-w/2), y=Mathf.Round(foot.y-43);
-        Box(foot.x-6,y+17,12,28,"251621");Box(foot.x-4,y+19,8,24,"85442D");Box(foot.x-3,y+22,2,19,"CA8854");
-        Box(x+3,y-2,w-6,35,"20131C");Box(x,y+1,w,29,"20131C");
-        Box(x+2,y+3,w-4,25,"8C4932");Box(x+4,y,w-8,4,"EBB771");
-        Box(x+4,y+5,w-8,21,"593027");Box(x+4,y+26,w-8,3,"A45E39");
-        for(int i=0;i<2;i++){float u=i==0?x+6:x+w-10;Box(u,y+13,4,5,"211622");Box(u,y+13,3,3,"E7AF66");}
-        if(icon>=0) DrawItem((ItemArt)icon,(int)x+12,(int)y+4,23);
-        Label(x+(icon>=0?37:14),y+3,text,14,locked?"FF9781":"FFF0BB");
-    }
-    void Signs(){
+    void DrawPassages(){
         foreach(var d in Doors){
             if(d.room!=Arena.Room)continue;
             var p=Pixel(d.point);
             if(d.room==2 && d.to==4){
-                if(!trees)trees=Resources.Load<Texture2D>("TownYears");
                 int stage=TreeStage;
                 float size=stage<2?75:138;
-                if(trees)GUI.DrawTextureWithTexCoords(new Rect(p.x-size/2,p.y-size,size,size),
-                    trees,new Rect((stage%2)*.5f+.003f,stage<2?.553f:.02f,.494f,stage<2?.445f:.525f));
+                SeasonTree(new Rect(p.x-size/2,p.y-size,size,size),
+                    new Rect((stage%2)*.5f+.003f,stage<2?.553f:.02f,.494f,stage<2?.445f:.525f));
             }
             if(d.room==1 && d.to==5){
                 for(int i=-3;i<=3;i++){
@@ -128,52 +126,14 @@ public sealed partial class GameClock {
                     Box(p.x+12*i-5,p.y-13,10,4,"E9CD99");
                 }
             }
-            float side=d.point.x>0?-1:1;
-            string sign=Locked(d) && d.room==1?$"다리 · {5-Years}년":Locked(d) && d.room==2?$"나무 · {30-Years}년":d.label;
-            Board(p+new Vector2(side*93,d.to==2 && d.room==1?-18:19),sign,-1,Locked(d));
-            for(int i=0;i<5;i++)Box(p.x-9+i*4,p.y+18+Mathf.Min(i,4-i)*3,4,4,Locked(d)?"CA7562":"FFE18B");
             if(d.label=="약속의 옆문" && SideOpen)AgeSprite("NpcGuard",Years>=40 && Years<50?1:0,Pixel(sideGuard).x,p.y-8,54);
         }
     }
     void TrainingGround(){
-        // A fixed room, using the same combat coordinates as the practice lane.
-        Box(32,394,896,416,"231927");
-        for(int row=0;row<16;row++){
-            for(int i=0;i<9;i++){
-                int px=37+i*112-(row%2)*56,py=491+row*20;
-                Box(px,py,110,19,(row+i)%3==0?"915338":"844831");
-                Box(px,py,110,2,"AB6944");Box(px+8,py+9,33,2,"703827");
-                Box(px+84,py+6,12,2,"713925");
-            }
-        }
-        Box(32,394,896,94,"392233");
-        for(int i=0;i<14;i++){
-            int u=32+i*64;
-            Box(u+3,396,60,82,"68352C");Box(u+5,396,4,80,"93523B");
-            Box(u+32,399,2,74,"502930");
-        }
-        Box(32,477,896,13,"291927");Box(32,479,896,4,"BF7643");
-        foreach(int u in new[]{42,234,702,894}){
-            Box(u,394,26,110,"251829");Box(u+4,394,18,105,"984634");Box(u+6,394,4,105,"D37D47");
-            Box(u,481,26,6,"DCAC61");
-        }
-        foreach(int u in new[]{320,640}){
-            Box(u-22,395,44,87,"4B2028");Box(u-18,395,36,82,"AD3534");
-            Box(u-16,462,32,4,"F3BE61");DrawItem(ItemArt.Sword,u-16,427,32);
-        }
-        Board(new Vector2(480,482),"수련장",(int)ItemArt.Sword);
-        Box(347,531,327,133,"452333");Box(351,535,319,125,"A03F36");
-        Box(357,541,307,113,"EBAD5D");Box(361,545,299,105,"863032");
-        Box(80,511,101,135,"321C28");Box(87,518,87,119,"160F21");
-        Box(80,641,101,7,"DEA15F");Board(new Vector2(130,553),"나가기");
-        for(int i=0;i<3;i++)Box(99+i*5,590-i*5,5,6+i*10,"FFCE73");
-        for(int i=0;i<2;i++){
-            int u=790+i*51;
-            Box(u,534,9,89,"3B2124");Box(u+2,534,4,86,"CA8041");
-        }
-        for(int i=0;i<3;i++){
-            Box(781,542+i*24,79,7,"38202B");Box(786,541+i*24,63,3,"D6E3D7");Box(834,537+i*24,4,13,"FFC760");
-        }
+        if(!trainingRoom)trainingRoom=Resources.Load<Texture2D>("HeroUI/TrainingRoom");
+        DrawRoomBase(80,380,800,452);
+        GUI.DrawTexture(new Rect(80,380,800,451.2f),trainingRoom);
+        for(int i=0;i<3;i++) Box(119+i*5,627-i*5,5,6+i*10,"FFCE73");
         int x=558,y=600;
         Box(x-21,y+19,42,7,"65402D");Box(x-5,y-33,10,57,"45242B");Box(x-2,y-29,5,52,"BA7042");
         Box(x-32,y-15,64,8,"4B2A28");Box(x-30,y-14,60,4,"C68847");

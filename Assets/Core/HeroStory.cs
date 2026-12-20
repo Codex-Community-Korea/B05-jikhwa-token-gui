@@ -47,6 +47,7 @@ public sealed partial class GameClock {
         {"boss4", "마왕　아직도 포기하지 않았군. 네게 남은 시간이 얼마나 된다고 생각하지?|용사　마지막 순간까지 내가 선택할 수 있어.|마왕　내가 이 자리에서 조금만 더 시간을 끌면……|용사　그래서 아까부터 말이 길었군."},
     };
     readonly Queue<string> speech=new Queue<string>();
+    internal bool ReadingDialogue => speech.Count>0;
     readonly HashSet<string> heard=new HashSet<string>();
     float automatic,letters;
     int LineLength {
@@ -122,7 +123,7 @@ public sealed partial class GameClock {
         bool typing=letters<words.Length;
         Box(601,410,314,34,"100F20E6");
         string action=typing?"전체 보기":pendingTrade && speech.Count==1?"확인":"다음";
-        Label(615,414,"Enter   "+action+(pendingTrade?"       Esc   취소":"       Esc   건너뛰기"),15,"BFE6DD");
+        Label(615,414,"Z   "+action+(pendingTrade?"       Esc   취소":"       Esc   건너뛰기"),15,"BFE6DD");
         Trim(tagX,446,896,138,"19192C","D69E57");
         var style=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,fontStyle=FontStyle.Bold};
         if(korean)style.font=korean;
@@ -145,27 +146,81 @@ public sealed partial class GameClock {
     }
     static Vector2 sideGuard=>Doors[10].point+Vector2.right*1.55f;
     bool AtGuard()=>Arena.Room==4 && SideOpen && Near(sideGuard);
-    bool AtTrainingDoor=>!Inside && !InYard && Arena.Room==1 && Near(HallDoor);
-    public void ConfirmInteraction(){StoryTalk();}
-    void DrawTalkPrompt(){
-        if(Inside || InYard || Ended || Journal || Slots.Open || speech.Count>0 || winding || noticeTime>0)return;
-        int door=Entrance();
-        if(AtTrainingDoor || door>0){
-            string name=AtTrainingDoor?"수련장":door==1 && ForgeClosed?"빈 대장간":buildings[door];
-            ShopSign(480,534,true,name+"    Enter 입장");
-        }else if(AtGuard() || (Arena.Room==1 && Near(child)))ShopSign(480,534,true,"Enter   대화하기");
-        else if(Arena.Room==1 && !AtKnight && !Near(stall) && VisitIndex()<0 && !FindDoor(out _)){
-            string label=NearbyFacade();
-            if(label!=null)ShopSign(480,534,false,label);
+    bool AtStall => Arena.Room==1 && !Inside && !InYard && Near(stall);
+    bool AtStudent => InYard && StudentHere && Near(studentSpot);
+    bool AtTrainingDoor => !Inside && !InYard && Arena.Room==1 && Near(HallDoor);
+    bool CanInteract => Inside ? Station()>=0 : InYard ? AtStudent :
+        VisitIndex()>=0 || AtTrainingDoor || AtStall || AtKnight || AtHerb || AtGuard() ||
+        (Arena.Room==1 && (Entrance()>0 || Near(child)));
+    public void ConfirmInteraction(){ StoryTalk(); }
+    // Use the interaction radius and the current generation's name.
+    string NearbyName(out Vector2 anchor){
+        anchor=Vector2.zero;
+        if(Inside)return null;
+        if(InYard){
+            if(!AtStudent)return null;
+            anchor=Pixel(studentSpot)+Vector2.up*49;
+            return LifeName;
         }
+        if(AtGuard()){
+            anchor=Pixel(sideGuard)+Vector2.up*55;
+            return Years>=30?LifeName:"성문지기";
+        }
+        if(AtHerb){anchor=Pixel(HerbSpot)+Vector2.up*43;return "치유초";}
+        if(Arena.Room!=1)return null;
+        if(AtKnight){anchor=Pixel(KnightSpot)+Vector2.up*48;return "부상 기사";}
+        if(AtStall){anchor=Pixel(stall)+Vector2.up*100;return Years>=30?"약초상":"떡집 주인";}
+        if(Near(child)){anchor=Pixel(child)+Vector2.up*51;return LifeName;}
+        if(!ForgeClosed && Near(smith)){
+            anchor=Pixel(smith)+new Vector2(27,-61);
+            return "대장장이";
+        }
+        return null;
+    }
+    void DrawNearbyName(){
+        string name=NearbyName(out var p);
+        if(name==null)return;
+        p-=Scroll;
+        if(Mathf.Abs(p.x-(HeroPoint-Scroll).x)<65)
+            p.y=Mathf.Min(p.y,(HeroPoint-Scroll).y-49);
+        for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
+            if(i!=0 || j!=0)CenterText(p.x+i*2,p.y+j*2,name,17,"1C1522");
+        CenterText(p.x,p.y,name,17,"FFF1BD");
+    }
+    void DrawTalkPrompt(){
+        int visit=VisitIndex();
+        if(visit>=0){ShopSign(389,534,true,"Z   "+residents[visit]+" · 문 두드리기");return;}
+        DrawNearbyName();
+        if(Inside || InYard || AtStall || Ended || Journal || Slots.Open || speech.Count>0)return;
+        int door=Entrance();
+        bool talk=AtGuard() || AtKnight || AtHerb || (Arena.Room==1 && Near(child));
+        if(AtTrainingDoor || door>0){
+            string name=AtTrainingDoor?"수련장":buildings[door];
+            Trim(342,531,276,48,"211E2BF5","D6A05C");
+            CenterText(424,554,name,19,"FFE1A1");
+            CenterText(543,554,"Z  입장",15,"FFF1DC");
+            return;
+        }
+        if(!talk){
+            if(Arena.Room==1 && noticeTime<=0 && !FindDoor(out _)){
+                var label=NearbyFacade();
+                if(label!=null){
+                    Trim(398,535,164,42,"211E2BF5","D6A05C");
+                    CenterText(480,555,label,17,"FFE1A1");
+                }
+            }
+            return;
+        }
+        Trim(392,551,176,39,"171E30","FFD074");
+        Label(407,557,AtHerb?"[Z]  채집하기":"[Z]  대화하기",16,"FFE29D");
     }
     void StoryTalk(){
         if(Ended || Slots.Open || Journal || speech.Count>0)return;
         if(AtTrainingDoor){SwitchHall();return;}
-        if(InYard){if(StudentHere && Near(studentSpot)) LifeTalk();return;}
+        if(InYard){if(AtStudent) LifeTalk();return;}
         int visit=VisitIndex();
         if(visit>=0){Say("주민　"+VisitLine(visit));return;}
-        if(!Inside && Arena.Room==1 && Near(stall)){MarketTalk();return;}
+        if(AtStall){MarketTalk();return;}
         if(KnightAction()){
             Say(Ally?"기사　이제 제가 곁에서 검을 보태겠습니다. 공격력이 5 올랐습니다.":Herb?"용사　치유초를 찾았다. 광장 동쪽 기사에게 가져가자.":notice);
             noticeTime=0;return;
@@ -207,9 +262,9 @@ public sealed partial class GameClock {
             Say("에필로그　"+endingsText[n]);SceneText("end"+n);
             if(HelpYear>=0 && Years>=60) Say("에필로그　성문 옆에 나무 검 두 자루가 기대어 있다. 작은 검의 손잡이에는 낯익은 매듭이 묶여 있다.");
             Say("모험 기록　"+Years+"년 경과    남은 수명 "+(Rules.ageLimit-VictoryAge)+"년    공격 "+Attack+"    속도 "+Speed+"%    처치 "+Kills);
-        }else if(Ended)SceneText(HP<=0?"lost":"old");
+        }else if(Ended){ClearStory();OpenFront(0);}
         else if(room==6 && from!=6){
-
+            
             Say("마왕　드디어 왔구나, 용사여. 그런데…… 네게 남은 시간이 얼마나 되지?");
             if(Route=="약속의 옆문" && Years>=60) Say("용사　한 사람이 내게 열어 준 문을, 오늘은 그 제자가 열어 줬어.");
             SceneText("boss"+(Age<28?0:Age==28?1:Age<50?2:Age<70?3:4));

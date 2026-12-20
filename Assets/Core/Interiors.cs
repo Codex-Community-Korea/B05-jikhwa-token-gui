@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public sealed partial class GameClock {
     int interior;
@@ -11,7 +11,19 @@ public sealed partial class GameClock {
             for(int i=1;i<=4;i++)if(Near(EntrancePoint(i)))return i;
         return 0;
     }
-    static Vector2 IndoorFloor(Vector2 p)=>new Vector2(Mathf.Clamp(p.x,-7,7),Mathf.Clamp(p.y,-3,0.65f));
+    Vector2 IndoorFloor(Vector2 p){
+        p.x=Mathf.Clamp(p.x,-7,7);
+        float x=480+p.x*50;
+        // Keep feet clear of the beds, writing chairs, forge and marble counters.
+        float limit=interior switch{
+            1=>x<220 || x>755?328:315,
+            2=>x<210?342:x>725?326:318,
+            3=>x<405 || x>560?326:305,
+            _=>x<255 || Mathf.Abs(x-540)<38?328:310
+        };
+        p.y=Mathf.Clamp(p.y,-3.42f,(322-limit)/50);
+        return p;
+    }
     void ChangeInterior(int id){
         hero.position=id==0?EntrancePoint(interior):new Vector2(0,-1.85f);
         interior=id;
@@ -22,16 +34,16 @@ public sealed partial class GameClock {
     }
     int Station(){
         Vector2 p=hero.position;
-        if(p.y<=-2.35f && Mathf.Abs(p.x)<1.6f)return 3;
-        for(int i=0;i<3;i++)if(Near(new Vector2((i-1)*5,1)))return i;
+        if(p.y<=-2.76f && Mathf.Abs(p.x)<1.32f)return 3;
+        if(p.y>=-1.05f)for(int i=0;i<3;i++)if(Mathf.Abs(p.x*50+480-ServiceX(i))<76)return i;
         return -1;
     }
     string IndoorHint(){
         if(noticeTime>0)return notice;
         int i=Station();
-        if(i<0)return "위쪽 세 곳에 다가가 Enter로 이용하세요.    /    아래쪽 문에서 Enter로 마을로 돌아갑니다.";
-        if(i==3)return "Enter   마을로 나가기";
-        return "Enter   "+(interior==1?SmithLabel(i):interior==2?MedicLabel(i):interior==3?BankLabel(i):places[4,i]);
+        if(i<0)return "위쪽 표시 앞에서 Z로 이용하세요.    /    아래쪽 문에서 Z로 나가기";
+        if(i==3)return "Z   마을로 나가기";
+        return "Z   "+(interior==1?SmithLabel(i):interior==2?MedicLabel(i):interior==3?BankLabel(i):places[4,i]);
     }
     void UseInterior(){
         int i=Station();
@@ -62,7 +74,17 @@ public sealed partial class GameClock {
         }
     }
     static readonly string[,] places={{"","",""},{"대장장이","모루 · 강화","추억"},{"회복약","약사","재료 의뢰"},{"예금","은행원 · 통장","출금"},{"저장 · 불러오기","일기","수집품"}};
-    static readonly string[] rugs={"","A44532","267363","314E83","804764"};
+    // One sheet of rooms, in reading order: home, forge, pharmacy, bank.
+    static Texture2D rooms,trainingRoom;
+    static readonly int[] tiles={0,1,2,3,0};
+    static readonly int[,] counters={{0,0,0},{235,452,674},{248,476,747},{287,480,670},{188,524,798}};
+    int ServiceX(int i)=>counters[interior,i];
+    static void DrawRoomBase(int x,int y,int w,int h){
+        var r=ScreenRect;
+        Box(r.x,r.y+y-80,r.width,r.height+24,"201925");
+        Box(x-10,y-7,w+20,h+20,"100D18");
+        Box(x-5,y-4,w+10,h+10,"513744");
+    }
     // Each row is one pixel high. The counter hides the lower body.
     static readonly string[] herbalist={
         "        #######",
@@ -120,7 +142,7 @@ public sealed partial class GameClock {
                 end=k+1;
                 while(end<row.Length && row[end]==row[k])end++;
                 int index="#twplsfrgybdn".IndexOf(row[k]);
-                if(index>=0)Box(x-33+3*k,175+3*j,3*(end-k),3,clerkColors[index]);
+                if(index>=0)Box(x-33+3*k,239+3*j,3*(end-k),3,clerkColors[index]);
             }
         }
     }
@@ -137,56 +159,27 @@ public sealed partial class GameClock {
         GUI.Label(new Rect(x-half,y,half*2,36),text,style);
     }
     void DrawInterior(){
-        string rug=rugs[interior];
+        if(!rooms)rooms=Resources.Load<Texture2D>("HeroUI/Rooms");
+        int tile=tiles[interior];
+        DrawRoomBase(80,80,800,452);
+        GUI.DrawTextureWithTexCoords(new Rect(80,80,800,451.2f),rooms,
+            new Rect(tile%2*.5f, tile<2?.5f:0,.5f,.5f));
+        if(interior==1 && !ForgeClosed) WorldArt.Center("NpcBlacksmith",ServiceX(0)+26,295,64);
+        if(interior==2 || interior==3)DrawClerk(ServiceX(1),interior==2);
         int selected=Station();
-        Box(32,94,896,416,"211927");
-        Box(68,106,824,366,"483035");
-        for(int j=0;j<10;j++){
-            int y=242+j*22;
-            Box(70,y,820,20,j%2==0?"966144":"86543F");
-            for(int x=98+j%3*64;x<886;x+=196)Box(x,y,3,20,"593839");
-        }
-        for(int x=72;x<890;x+=41){
-            Box(x,112,38,124,"674040");Box(x,115,3,118,"805047");
-        }
-        Box(68,156,824,9,"382535");
-        Trim(164,312,632,117,rug,"E3AC66");
-        Box(178,324,604,3,"D69E58");Box(178,414,604,3,"D69E58");
-        for(int x=198;x<=762;x+=47){
-            Box(x,333,6,6,"F6CD83");Box(x,402,6,6,"F6CD83");
-        }
-        foreach(int x in new[]{105,355,605,855}){
-            Box(x-13,169,26,84,"352737");Box(x-9,173,18,78,"965737");
-            Box(x-17,192,34,30,"F0983F");Box(x-12,196,24,22,"FFE09C");
-            Box(x-20,188,40,6,"33202E");Box(x-20,222,40,6,"33202E");
-        }
         for(int i=0;i<3;i++){
-            int x=230+i*250;
-            Trim(x-86,178,172,91,"342538",selected==i?"FFE597":"B98857");
-            Box(x-79,184,158,74,rug);
-            Box(x-89,246,178,22,"523239");Box(x-92,238,184,10,"D49253");
-            Box(x-90,248,180,4,"8B503A");
-            if(interior==1 && i==0 && !ForgeClosed)WorldArt.Center("NpcBlacksmith",x,208,70);
-            else if((interior==2 || interior==3) && i==1){
-                DrawClerk(x,interior==2);
-            }else if(interior==4 && i==2){
-                DrawItem(ItemArt.MasterBlade,x-56,190,44,Blade);DrawItem(ItemArt.StarCrystal,x+10,190,44,Crystal);
-            }else if(interior==3 || interior==2 && i==0){
-                for(int k=-1;k<=1;k++)DrawItem(interior==3?ItemArt.Coin:ItemArt.Potion,x-18+k*38,195+Mathf.Abs(k)*5,36);
-            }else if(interior==1 && i==1){
-                Box(x-25,220,50,15,"313042");Box(x-12,202,24,22,"686378");
-                Box(x-44,194,88,15,"A6AEC0");DrawItem(CurrentSword,x-24,176,48);
-            }else{
-                Box(x-41,191,82,44,"562C33");
-                for(int d=-1;d<=1;d+=2){
-                    Box(x+(d<0?-37:2),187,35,42,"FFE4AB");
-                    for(int n=0;n<4;n++)Box(x+(d<0?-32:7),196+n*7,23,2,"AF7850");
-                }
+            int x=ServiceX(i);
+            if(selected==i){
+                string label=interior==1 && i==0 && ForgeClosed?"편지":places[interior,i];
+                Tag(x,interior==1 && i==0?187:207,label);
             }
-            ShopSign(x,118,selected==i,interior==1 && i==0 && ForgeClosed?"편지":places[interior,i]);
-            if(selected==i)Box(x-70,266,140,4,"FFDF77");
+            int y=interior==1 && i==0?225:(interior==2 || interior==3) && i==1?226:selected==i?246:267;
+            for(int j=0;j<3;j++){
+                int w=14-j*4;
+                Box(x-w/2-2,y+j*3-1,w+4,6,"352431");
+                Box(x-w/2,y+j*3,w,3,selected==i?"FFDD7B":"F2E4B2");
+            }
         }
-        Trim(396,446,168,60,rug,selected==3?"FFE597":"BA875A");
-        ShopSign(657,461,selected==3,"◀  마을로 나가기");
     }
 }
+

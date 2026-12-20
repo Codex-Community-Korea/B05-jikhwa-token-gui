@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using static WorldArt;
 
 public sealed partial class GameClock {
@@ -128,10 +128,11 @@ public sealed partial class GameClock {
         if(t<4.1f){
             CenterText(480,34,"해 뜰   마 을",20,"FFEDB4");
         }
-        if(controls)Label(756,22,"Enter   다음     Esc   건너뛰기",13,"CBBCD2");
+        if(controls)Label(756,22,"Z   다음     Esc   건너뛰기",13,"CBBCD2");
         if(t>.35f && t<20.65f){
             CenterText(480,514,shot==0?"프롤로그":IntroSpeaker,16,shot==2?"FF929E":"FFCB72");
-            CenterText(480,551,IntroHint.Replace("   [Enter]",""),22,"FFF5E0");
+            CenterText(480,551,IntroHint.Replace("   [Z]",""),22,"FFF5E0");
         }
     }
 }
+

@@ -41,23 +41,30 @@ public sealed partial class PracticeArena {
             if(m.room!=Room)continue;
             var d=m.p-pos;
             if(d.magnitude>(spin?2.45f:2.1f) || (!spin && d.magnitude>=.25f && Vector2.Dot(d.normalized,dir)<.42f))continue;
-            if(Room==4 && GolemImmune){BurstAt(m.p-dir*.65f,"96E8FF","",39);Struck?.Invoke(m.p,0);continue;}
-            hit=true;
-            int damage=spin?2*power:power;
-            if(store){
-                m.stored+=damage;m.marks++;m.flash=.12f;
-                StoredDamage+=damage;StoredHits++;
-            }else{
-                if(Room!=4 && Room!=6){
-                    float force=spin?.82f:.21f;
-                    if(Room==5 || Room==7)force*=.30f;
-                    m.push=(d.sqrMagnitude<.001f?dir:d.normalized)*force;
-                }
-                Damage(i,damage,spin?HitKind.Critical:HitKind.Normal);
-            }
+            var dirToMob=d.sqrMagnitude<.001f?dir:d.normalized;
+            hit|=ApplyBlade(i,spin?2*power:power,store,spin?HitKind.Critical:HitKind.Normal,dirToMob,spin?.82f:.21f);
         }
         ChainSlimes();
         return hit;
+    }
+    bool ApplyBlade(int index,int damage,bool store,HitKind kind,Vector2 direction,float force){
+        var m=mobs[index];
+        if(Room==4 && GolemImmune){
+            BurstAt(m.p-direction.normalized*.65f,"96E8FF","",39);
+            Struck?.Invoke(m.p,0);
+            return false;
+        }
+        if(store){
+            m.stored+=damage;m.marks++;m.flash=.12f;
+            StoredDamage+=damage;StoredHits++;
+        }else{
+            if(Room!=4 && Room!=6 && force>0){
+                if(Room==5 || Room==7)force*=.30f;
+                m.push=direction*force;
+            }
+            Damage(index,damage,kind);
+        }
+        return true;
     }
     public bool ReleaseEcho(Vector2 origin){
         if(StoredHits==0)return false;

@@ -2,6 +2,12 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 public static class HeroCheck {
  static void Check(bool ok,string msg){if(!ok)throw new System.Exception(msg);Debug.Log("PASS "+msg);}
+ public static bool LoadBattleFixture(GameClock g,int age){
+  int years=age-GameClock.Rules.startAge;
+  g.Arena.Reset();g.Arena.AdvanceYear(years);g.Arena.Enter(6);
+  return g.RestorePlayer(new GameClock.PlayerState{route="마왕전 체험",years=years,training=years,
+      reserve=years*GameClock.Rules.secondsPerYear,hp=GameClock.Rules.maxHP,arrow=8.5f,facing=Vector2.right});
+ }
  public static void Run(){
   var active=HeroBalance.Current;
   BalanceCheck.Profile(active);
@@ -27,7 +33,7 @@ public static class HeroCheck {
  static void RunBaseline(){
   EditorSceneManager.OpenScene("Assets/Main.unity");
   var g=Object.FindFirstObjectByType<GameClock>();
-  typeof(GameClock).GetMethod("Start",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(g,null);
+  g.SendMessage("Start");
   var z=Vector2.zero; var r=Vector2.right;
   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.Tick(5,z,r,true,false,true,false);
   Check(g.Age==28 && g.Attack==30 && g.Speed==90 && g.Reserve==10,"training");
@@ -67,15 +73,35 @@ public static class HeroCheck {
   Check(reachable.Contains(new Vector2Int(-106,-121)),"market road");
   foreach(var target in new[]{GameClock.HomeDoor,GameClock.KnightSpot,GameClock.Doors[13].point,GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
     Check(reachable.Contains(Vector2Int.RoundToInt(target*25)),"walk from plaza to "+target);
-  Check(!GameClock.OnRoad(new Vector2(-1.72f,.8f)) && !GameClock.OnRoad(new Vector2(9,2)),"block fountain and water");
+  foreach(var grass in new[]{new Vector2Int(42,-36),new Vector2Int(-135,-36),new Vector2Int(60,140)})
+    Check(reachable.Contains(grass),"walk from plaza onto grass "+grass);
+  foreach(var pt in new[]{new Vector2Int(506,373),new Vector2Int(616,401),new Vector2Int(549,401),new Vector2Int(133,44),new Vector2Int(637,437)})
+    Check(!GameClock.OnRoad(new Vector2(pt.x-549,389-pt.y)/25),"solid village landmark "+pt);
+  Check(GameClock.OnRoad(new Vector2(9,2)),"no ground color restriction");
+  void WalkStraight(Vector2 start,Vector2 dir,float distance){
+    g.hero.position=start;
+    g.KeyboardTick(distance/g.MoveSpeed,dir,false,false,false);
+    Check(Vector2.Distance(g.hero.position,start+dir*distance)<.01f,"straight walk "+start+" -> "+g.hero.position);
+  }
+  WalkStraight(Vector2.zero,Vector2.right,2.1f);
+  var grassSave=g.CapturePlayer();g.Restart();g.RestorePlayer(grassSave);
+  Check(Vector2.Distance(g.hero.position,new Vector2(2.1f,0))<.01f,"restore on grass");
+  WalkStraight(new Vector2(2.1f,0),Vector2.left,2.1f);
+  WalkStraight(new Vector2(-1,-1.68f),Vector2.right,2.6f);
+  WalkStraight(new Vector2(-1,-1.68f),Vector2.left,4.3f);
   g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();
-  Check(g.InYard,"enter hall");
+  Check(g.InYard,"Z opens training hall");
   var indoor=g.CapturePlayer();g.Restart();g.RestorePlayer(indoor);
   Check(g.InYard,"restore hall");
   g.TogglePractice();g.hero.position=GameClock.HallExit;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
   Check(!g.InYard && !g.ArrowPractice && GameClock.OnRoad(g.hero.position),"leave hall");
   g.Tick(.35,Vector2.up,z,false,true,false,false);
   Check(!g.InYard,"rolling past hall does not enter");
+  g.hero.position=GameClock.HallDoor;
+  g.Tick(.25,z,z,false,false,false,false);
+  Check(!g.InYard,"standing at hall does not enter");
+  g.ConfirmInteraction();
+  Check(g.InYard,"confirm at training hall");
   g.Restart();g.SelectRoom(4);
   foreach(int gate in new[]{9,10}){
     var point=GameClock.Doors[gate].point;
@@ -83,11 +109,18 @@ public static class HeroCheck {
     g.Tick(2,Vector2.up,z,false,true,false,false);
     Check(a.Room==4 && Mathf.Abs(g.hero.position.y-point.y)<.05f,"locked castle threshold "+gate);
   }
-  g.Restart();g.hero.position=GameClock.Doors[0].point+Vector2.left*1.4f;
-  g.Tick(.4,r,z,false,false,false,false);
-  Check(a.Room==2,"bridge automatic travel");
+  g.Restart();
+  WalkStraight(new Vector2(7.5f,.3f),r,4);
+  Check(a.Room==1,"east bridge remains in village");
+  WalkStraight(new Vector2(18.5f,1.2f),r,2.3f);
+  Check(a.Room==1,"stay in town until map edge");
+  g.Tick(.12,r,z,false,false,false,false);
+  Check(a.Room==2,"east edge automatic travel");
   g.Tick(.1,z,z,false,false,false,false);
   Check(a.Room==2,"no return on arrival");
+  g.hero.position=GameClock.Doors[1].point;
+  g.Tick(.01,Vector2.left,z,false,false,false,false);
+  Check(a.Room==1 && g.hero.position.x>19 && GameClock.OnRoad(g.hero.position),"forest returns on east road");
   g.Restart();g.hero.position=new Vector2(0,1);
   g.Tick(6,z,z,false,false,false,false);
   Check(!g.ArrowPractice && g.HP==100,"village safe by default");
@@ -175,9 +208,10 @@ public static class HeroCheck {
   try{
    var h=new Hourglass(prefix);
    h.Toggle();
-   Check(!h.Load(g,0) && h.Load(g,1) && g.Age==23 && g.Attack==25 && g.Reserve==5 && g.Speed==95 && a.Room==6 && g.HP==100,"young demo");
+   Check(!h.Load(g,0) && !h.Load(g,1) && !h.Load(g,2) && h.Open,"no automatic demo entries");
    h.Toggle();
-   Check(h.Load(g,2) && g.Age==60 && g.Speed==58 && g.Attack==62 && g.Reserve==42 && a.Count(2)==8 && a.Cracked && a.Hatched,"older demo");
+   Check(LoadBattleFixture(g,23) && g.Age==23 && g.Attack==25 && g.Reserve==5 && g.Speed==95 && a.Room==6 && g.HP==100,"young demo");
+   Check(LoadBattleFixture(g,60) && g.Age==60 && g.Speed==58 && g.Attack==62 && g.Reserve==42 && a.Count(2)==8 && a.Cracked && a.Hatched,"older demo");
    g.Tick(3,z,r,false,false,false,false);
    g.Tick(.04,z,r,false,false,false,true);
    var saved=a.Capture();
@@ -188,7 +222,7 @@ public static class HeroCheck {
    Check(!g.Slowing && saved==a.Capture() && g.Age==60 && hp==g.HP && a.Projectiles>0,"menu pause");
    g.ToggleMenu();
    h.Toggle();
-   Check(h.Store(g,0) && !h.Store(g,1) && h.Store(g,1),"save and confirmation");
+   Check(h.Store(g,0) && h.Store(g,1) && !h.Store(g,1) && h.Store(g,1),"save and confirmation");
    g.Restart();
    h=new Hourglass(prefix);
    int yearsSent=0,updates=0;
@@ -197,15 +231,18 @@ public static class HeroCheck {
    h.Toggle();
    Check(h.Load(g,0) && saved==a.Capture() && g.Reserve==reserve && g.HP==hp && !g.Slowing,"persisted battle");
    Check(yearsSent==0 && updates==1,"no year replay");
-   h.Toggle();
-   Check(h.Load(g,1,true) && g.Age==23,"original demo");
+   h.InspectSaves();
+   Check(h.Describe(3)=="비어 있음" && !h.ReadSlot(g,3),"title hides practice placeholders");
+   g.Restart();
+   Check(h.ReadSlot(g,1) && a.Capture()==saved,"title loads manual save");
+   Check(LoadBattleFixture(g,23) && g.Age==23,"isolated battle fixture");
    g.Restart();
    g.SelectRoom(5); g.hero.position=r*2.5f;
    g.Tick(.6,z,r,true,false,false,false);
    g.Advance(14.75);
    g.SelectRoom(4); g.hero.position=r*1.5f;
    h.Toggle();
-   Check(h.Store(g,2)==false && h.Store(g,2),"pre-crack save"); h.Toggle();
+   Check(h.Store(g,2) && !h.Store(g,2) && h.Store(g,2),"pre-crack save"); h.Toggle();
    g.Advance(.25); g.Tick(.5,z,r,true,false,false,false);
    Check(a.Count(4)==0 && !a.Hatched,"golem destroyed");
    for(int i=0;i<2;i++){
@@ -219,17 +256,17 @@ public static class HeroCheck {
    g.Advance(60); h.Toggle();
    Check(g.Ended && !h.Store(g,0) && h.Load(g,0) && !g.Ended,"death load");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(5,z,r,false,false,true,false);
-   Check(g.Attack==30 && g.Age==28,"arrow attack training");
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.Tick(5,z,r,true,false,true,false);
+   Check(g.Attack==30 && g.Age==28,"training over time");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.5,z,z,true,false,true,false);
-   Check(g.Attack==21,"J forward attack");
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.1,z,true,false,false);g.Advance(.5);
+   Check(g.Attack==21,"Z forward attack");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.06,-r,r,false,false,true,false);
-   g.KeyboardTick(.45,z,z,false,false,true,false);
-   Check(g.Attack==21 && g.hero.position.x<0,"opposite move and strike");
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.06,-r,false,false,false);
+   g.KeyboardTick(.04,z,true,false,false);g.Advance(.5);
+   Check(g.Attack==20 && g.hero.position.x<0 && g.CapturePlayer().facing==-r,"released left still attacks left");
    g.Restart();
-   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.5,z,GameClock.Direction(1,1),false,false,true,false);
+   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.01,GameClock.Direction(1,1),false,false,false);g.KeyboardTick(.01,z,true,false,false);g.Advance(.5);
    Check(g.Attack==21,"diagonal attack");
    g.Restart();
    h.Toggle();
@@ -242,9 +279,13 @@ public static class HeroCheck {
    g.Advance(2); Nav(1); Nav(enter:true);
    Check(!h.Open && g.Age==18,"keyboard overwrite and load");
    h.Toggle(); Nav(y:-1); Nav(-1); Nav(enter:true);
-   Check(!h.Open && g.Age==23,"keyboard young demo");
-   h.Toggle(); Nav(y:-1); Nav(enter:true);
-   Check(!h.Open && g.Age==60,"keyboard older demo");
+   Check(h.Open && g.Age==18,"empty automatic row cannot start a demo");
+   Nav(y:-1); Nav(enter:true);
+   Check(!h.Open && g.Years==29,"automatic row wraps to last save");
+   h.Toggle(true);Nav(y:1);Nav(enter:true);
+   Check(!h.Open && g.Age==18,"title sees overwrite from pause");
+   h.Toggle(true);Nav(y:1);Nav(y:1);Nav(enter:true);
+   Check(!h.Open && g.Age==60,"title and pause share second save");
    h.Toggle(); Nav(-1); Nav(enter:true); Nav(esc:true);
    Check(h.Open,"escape confirmation");
    Nav(esc:true); Check(!h.Open,"escape menu");
@@ -267,7 +308,7 @@ public static class HeroCheck {
    Check(!g.Blade && !g.SideOpen,"year 40");
    Edge(1);Edge(1);Edge(1);Edge(1,-2);Edge(1);
    Check(a.Room==4,"closed gates");
-   g.hero.position=r*1.5f; g.KeyboardTick(.1,z,r,false,false,false,false); Edge(1);
+   g.hero.position=r*1.5f; g.KeyboardTick(.1,z,true,false,false); Edge(1);
    Check(a.Room==6 && g.Route=="골렘의 정문","main route");
    g.Restart(); Edge(1);Edge(-1); Check(a.Room==1,"round trip");
    g.Advance(2.5);Edge(1);Edge(1);Edge(1);Edge(1,2);Edge(1);
@@ -277,13 +318,15 @@ public static class HeroCheck {
    g.Advance(4.5); Check(g.Balance==10,"no early interest");
    g.Advance(.5); Check(g.Balance==15,"year ten interest");
    Check(h.Checkpoint(g),"checkpoint");
+   h.InspectSaves();
+   Check(h.ReadSlot(g,0) && g.Gold==2 && g.Balance==15,"title loads automatic save");
    Npc(4); Check(g.Gold==17 && g.Balance==0,"withdraw");
-   Npc(6.35f);Check(g.Gold==13 && g.Potions==2,"buy");
+   Npc(6.35f);Check(g.Price==4 && g.Gold==13 && g.Potions==2,"buy at year 10");
    g.UsePotion();Check(g.Potions==2,"full health guard");
    if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8); g.Tick(1.55,z,z,false,false,false,false);
    g.UsePotion();Check(g.Potions==1 && g.HP==100,"heal");
    g.Restart(); Check(h.Continue(g) && g.Gold==2 && g.Balance==15,"checkpoint restore");
-   g.Notebook(); g.Advance(3); g.KeyboardTick(.5,r,r,true,false,true,false);
+   g.Notebook(); g.Advance(3); g.KeyboardTick(.5,r,true,false,false);
    Check(g.Journal && g.Years==10 && (Vector2)g.hero.position==GameClock.BankSpot,"journal pause");
    g.Notebook();
    Edge(1); g.hero.position=GameClock.Doors[2].point;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
@@ -294,16 +337,17 @@ public static class HeroCheck {
    string oldSnapshot=a.Capture().Replace("\"version\":2","\"version\":0");
    Check(a.Restore(oldSnapshot,0) && a.Count(7)==1,"warden no duplicate");
    string legacy=a.Capture().Replace("\"version\":2","\"version\":0");
-   legacy=System.Text.RegularExpressions.Regex.Replace(legacy,@",\{""room"":7,.*?""flash"":[^}]+\}","");
+   legacy=System.Text.RegularExpressions.Regex.Replace(legacy,@",\{""room"":7,(?:[^{}]|\{[^{}]*\})*\}","");
    Check(!legacy.Contains("warden") && a.Restore(legacy,0) && a.Count(7)==1,"legacy cave migration");
-   g.hero.position=r*1.55f; g.Tick(3.2,z,r,true,false,false,false);
+   // Isolate the reward from knockback between hits.
+   for(int hit=0;hit<7;hit++) a.Strike(r*1.55f,r,g.Attack,false,false);
    Check(g.Crystal && g.Kills==1 && g.Attack==25 && g.Gold==28 && a.Count(7)==0,"crystal reward");
    Edge(-1); Check(a.Room==2,"cave return");
    Edge(-1); Npc(6.35f); Check(g.Reward && g.Potions==3 && g.Gold==40,"quest reward");
    Check(h.Checkpoint(g),"quest checkpoint");
    g.Restart();h.Continue(g);Npc(6.35f);
    Check(g.Gold==34 && g.Potions==4 && a.Count(7)==0 && g.Crystal,"reward once");
-   h.Toggle();h.Load(g,1,true); Check(!h.Checkpoint(g),"demo protects checkpoint");
+   LoadBattleFixture(g,23); Check(!h.Checkpoint(g),"demo protects checkpoint");
    var oldPlayer=new GameClock.PlayerState{years=10,hp=80};
    g.RestorePlayer(oldPlayer);Check(g.Gold==12 && g.Potions==1 && !g.Reward,"legacy inventory");
    g.Restart();
