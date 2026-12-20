@@ -12,7 +12,7 @@ public sealed partial class GameClock : MonoBehaviour
     public static HeroBalance Rules => HeroBalance.Current;
     public int Age => Rules.startAge + Years;
     public float MoveSpeed => Rules.initialSpeed * Speed / 100f;
-    public int Attack => Rules.Power(Training,Blade,Crystal)+(Ally?5:0);
+    public int Attack => Rules.Power(Training,Blade,Crystal)+EdgeBonus+(Ally?5:0);
     public int Speed => Rules.SpeedPercent(Years);
     double bank;
     public float Reserve => (float)bank;
@@ -55,6 +55,7 @@ public sealed partial class GameClock : MonoBehaviour
     }
     [System.Serializable]
     public class PlayerState {
+        public int interior,edge,gel;
         public int years,training,hp,helpStamp,forgeStamp;
         public bool herb,ally; public int knightStamp;
         public bool blade,crystal,reward;
@@ -73,7 +74,7 @@ public sealed partial class GameClock : MonoBehaviour
     public PlayerState CapturePlayer(){
         return new PlayerState{achievementRun=Achievements.RunToken,schema=2,herb=Herb,ally=Ally,knightStamp=KnightYear+1,gold=Gold,potions=Potions,kills=Kills,depositStamp=Deposit+1,crystal=Crystal,reward=Reward,helpStamp=HelpYear+1,forgeStamp=ForgeYear+1,blade=Blade,route=Route,years=Years,training=Training,hp=HP,reserve=bank,progress=Progress,
             cooldown=cooldown,roll=roll,recovery=recovery,immunity=immunity,trained=trained,
-            insideHall=InYard,position=hero.position,facing=facing,rollDir=rollDir,arrow=ArrowX};
+            interior=interior,edge=edgeLevel,gel=gelQuest,insideHall=InYard,position=hero.position,facing=facing,rollDir=rollDir,arrow=ArrowX};
     }
     public bool RestorePlayer(PlayerState state){
         if(state==null || !state.Valid || !hero) return false;
@@ -88,7 +89,9 @@ public sealed partial class GameClock : MonoBehaviour
         Years=state.years; Training=state.training; HP=state.hp; bank=state.reserve;
         Progress=state.progress; trained=state.trained; Slowing=false;
         ClearCombat();arrivalInput=Vector2.zero;InYard=Arena.Room==1 && state.insideHall;
-        hero.position=Arena.Room==1 && !InYard && !OnRoad(state.position)?spawn:CastleFloor(Arena.Room,state.position); facing=state.facing; rollDir=state.rollDir;
+        edgeLevel=Mathf.Clamp(state.edge,0,3);gelQuest=Mathf.Clamp(state.gel,0,2);
+        interior=Arena.Room==1 && !InYard && state.interior>=1 && state.interior<=4?state.interior:0;
+        hero.position=Inside?IndoorFloor(state.position):Arena.Room==1 && !InYard && !OnRoad(state.position)?spawn:CastleFloor(Arena.Room,state.position); facing=state.facing; rollDir=state.rollDir;
         StopPractice(); cooldown=state.cooldown; roll=state.roll;
         recovery=state.recovery; immunity=state.immunity;
         slash=flash=hurt=0;
@@ -99,7 +102,7 @@ public sealed partial class GameClock : MonoBehaviour
     }
     public void SelectRoom(int room){
         if(Slots.Open || room<1 || room>7 || room==Arena.Room || Ended) return;
-        ClearCombat();arrivalInput=Vector2.zero;InYard=false;StopPractice(); Arena.Enter(room);
+        ClearCombat();arrivalInput=Vector2.zero;interior=0;InYard=false;StopPractice(); Arena.Enter(room);
         hero.position=spawn;
         roll=slash=0;
     }
@@ -186,7 +189,8 @@ public sealed partial class GameClock : MonoBehaviour
             var bounds=Limits;
             pos.x=Mathf.Clamp(pos.x,-bounds.x,bounds.x);
             pos.y=Mathf.Clamp(pos.y,-bounds.y,bounds.y);
-            if(InYard){
+            if(Inside)pos=IndoorFloor(pos);
+            else if(InYard){
                 pos.x=Mathf.Clamp(pos.x,-7.6f,7.6f);
                 pos.y=Mathf.Clamp(pos.y,-9.3f,-4.1f);
             }else if(Arena.Room==1)pos=WalkRoad(hero.position,pos);
@@ -382,7 +386,8 @@ public sealed partial class GameClock : MonoBehaviour
         }
         var view=GUI.matrix;
         BeginField();
-        if(InYard) TrainingGround();
+        if(Inside) DrawInterior();
+        else if(InYard) TrainingGround();
         else {Landscape();if(Arena.Room!=1)Arena.Draw(fxFrame);}
         float a=480+hero.position.x*50,b=300-hero.position.y*50;
         if(!title && !Ended && !Slots.Open && !Journal){
@@ -425,7 +430,7 @@ public sealed partial class GameClock : MonoBehaviour
         MaskOutside();
         DrawStatus();
         Box(40,100,276,58,"211E2BE6");
-        Label(48,104,$"{(InYard?"수련장":names[Arena.Room])}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
+        Label(48,104,$"{(Inside?buildings[interior]:InYard?"수련장":names[Arena.Room])}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
         Label(48,130,Slowing?$"시간 감속   {Rules.slowRate*100:0.#}%":recovery>0?"구르기 대기":"구르기 준비",16,"72EDFA");
         if(InYard){
             Box(330,100,211,35,"211E2BE6");

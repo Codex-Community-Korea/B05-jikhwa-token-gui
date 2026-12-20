@@ -9,8 +9,7 @@ public sealed partial class GameClock {
         GUI.DrawTexture(new Rect(0,0,960,600),won?dawn:dusk);
         if(won)WorldArt.Center("DemonKingFallen",842,386,109);
         Box(699,447,76,6,"100E1B");
-        GUI.DrawTexture(new Rect(655,294,160,160),won?WorldArt.Get(VictoryAge>=75?"HeroAge75":VictoryAge>=58?"HeroAge58":VictoryAge>=38?"HeroAge38":"Hero"):portrait);
-        if(won) WorldArt.Center("DemonKingFallen",781,433,130);
+        GUI.DrawTexture(new Rect(655,294,160,160),portrait);
         Trim(48,52,526,381,"211E2B");
         if(!won){
             Glyph(false,35,23,56,58,82,81,32);

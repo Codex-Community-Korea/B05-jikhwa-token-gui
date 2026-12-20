@@ -1,4 +1,4 @@
-using UnityEditor.SceneManagement;
+﻿using UnityEditor.SceneManagement;
 using UnityEngine;
 public static class HeroCheck {
  static void Check(bool ok,string msg){if(!ok)throw new System.Exception(msg);Debug.Log("PASS "+msg);}
@@ -298,7 +298,7 @@ public static class HeroCheck {
    g.Advance(.5); Check(g.Balance==15,"year ten interest");
    Check(h.Checkpoint(g),"checkpoint");
    Npc(4); Check(g.Gold==17 && g.Balance==0,"withdraw");
-   Npc(6.35f);Check(g.Gold==11 && g.Potions==2,"buy");
+   Npc(6.35f);Check(g.Price==4 && g.Gold==13 && g.Potions==2,"buy at year 10");
    g.UsePotion();Check(g.Potions==2,"full health guard");
    if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8); g.Tick(1.55,z,z,false,false,false,false);
    g.UsePotion();Check(g.Potions==1 && g.HP==100,"heal");
@@ -314,9 +314,10 @@ public static class HeroCheck {
    string oldSnapshot=a.Capture().Replace("\"version\":2","\"version\":0");
    Check(a.Restore(oldSnapshot,0) && a.Count(7)==1,"warden no duplicate");
    string legacy=a.Capture().Replace("\"version\":2","\"version\":0");
-   legacy=System.Text.RegularExpressions.Regex.Replace(legacy,@",\{""room"":7,.*?""flash"":[^}]+\}","");
+   legacy=System.Text.RegularExpressions.Regex.Replace(legacy,@",\{""room"":7,(?:[^{}]|\{[^{}]*\})*\}","");
    Check(!legacy.Contains("warden") && a.Restore(legacy,0) && a.Count(7)==1,"legacy cave migration");
-   g.hero.position=r*1.55f; g.Tick(3.2,z,r,true,false,false,false);
+   // Isolate the reward from knockback between hits.
+   for(int hit=0;hit<7;hit++) a.Strike(r*1.55f,r,g.Attack,false,false);
    Check(g.Crystal && g.Kills==1 && g.Attack==25 && g.Gold==28 && a.Count(7)==0,"crystal reward");
    Edge(-1); Check(a.Room==2,"cave return");
    Edge(-1); Npc(6.35f); Check(g.Reward && g.Potions==3 && g.Gold==40,"quest reward");
@@ -342,9 +343,3 @@ public static class HeroCheck {
   }
  }
 }
-
-
-
-
-
-

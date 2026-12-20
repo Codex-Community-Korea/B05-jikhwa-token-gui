@@ -5,7 +5,6 @@ public sealed partial class GameClock {
     string HeroLook(string key)=>key+(Age>=75?"Age75":Age>=58?"Age58":Age>=38?"Age38":"");
     void DrawWorldHero(float x,float y){
         string art=stepTime>0 && roll<=0?steps[(int)(stepTime*10)%4]:"Hero";
-        art+=Age>=75?"Age75":Age>=58?"Age58":Age>=38?"Age38":"";
         var tint=GUI.color;
         if(hurt>0) GUI.color=new Color(1,.56f,.54f,1);
         Center(HeroLook(art),x,y-4,64,(slash>0?slashDir:facing).x<0);
@@ -23,6 +22,7 @@ public sealed partial class GameClock {
             else Center(key,px,py,Mathf.Round(tex.height*.74f));
         }
         TownTrees();
+        Board(Pixel(HomeDoor)+new Vector2(72,8),"용사의 집");
         Board(Pixel(HallDoor)+new Vector2(82,5),"수련장",(int)ItemArt.Sword);
         bool gone=ForgeYear>=0 && SinceForge>=40;
         var forge=Pixel(smith);var kid=Pixel(child);
@@ -32,7 +32,7 @@ public sealed partial class GameClock {
         Board(forge+new Vector2(-42,12),gone?"빈 대장간":"대장간",(int)ItemArt.Sword);
         Board(kid+new Vector2(-60,13),Years<20?"꼬마":Years>=50?"노경비병":"성문지기");
         Board(Pixel(banker)+new Vector2(54,8),"은행",(int)ItemArt.Coin);
-        Board(Pixel(medic)+new Vector2(58,8),"약사",(int)ItemArt.Potion);
+        Board(Pixel(medic)+new Vector2(58,8),"약국",(int)ItemArt.Potion);
         for(int i=0;i<(Years>=40?5:1);i++){
             int x=110+i*21;
             Box(x,449,15,18,"554557");Box(x+2,446,11,16,"A89EA0");Box(x+6,449,3,10,"685C6D");Box(x+4,452,7,2,"685C6D");

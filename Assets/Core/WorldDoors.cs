@@ -54,6 +54,7 @@ public sealed partial class GameClock {
     }
     Vector2 arrivalInput,arrivalPoint;
     bool AutoTravel(Vector2 move){
+        if(Inside)return false;
         // Holding a direction across a load must not send the player straight back.
         if(arrivalInput!=Vector2.zero && Vector2.Distance(hero.position,arrivalPoint)<2.7f && Vector2.Dot(move.normalized,arrivalInput)>.98f)return false;
         arrivalInput=Vector2.zero;

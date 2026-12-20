@@ -1,10 +1,10 @@
 ## Mac 플레이테스트
 
-[Mac 실행본 다운로드](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-playtest/Releases/HeroMac.zip) · [조작법](Docs/MacPlaytest/PLAY.md) · [타이틀 화면](Docs/MacPlaytest/Title.png) · [변경 기록](Assets/World/PlanAdditions.md)
+[Mac 실행본 다운로드](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-village-integration/Releases/HeroMac.zip) · [조작법](Docs/MacPlaytest/PLAY.md) · [마을 실행 화면](Docs/MacPlaytest/Village.png) · [변경 기록](Assets/World/PlanAdditions.md)
 
 Unity 6000.4.5f1에서 빌드했다. 본편은 Enter로 시작한다. 타이틀에서 F8을 누르면 WorldLab으로 이동하고 다시 F8을 누르면 돌아온다. 기존 Windows 빌드와 저장 위치가 다르다.
 
-이 브랜치는 feature/world-art 762044b에 WorldLab과 Mac 전용 설정을 연결한 테스트 버전이다. 본편의 골렘도 50년에 무너진다. 아래 Windows 배포 정보는 이전 버전 기준이다.
+마을 실내와 시간 선택, 전투, WorldLab을 통합했다. P 또는 F11로 전체화면을 전환한다. 숲으로 가려면 다리를 건너 마을 동쪽 길 끝까지 이동한다. [변경 기록](Assets/World/PlanAdditions.md)을 참고한다. 아래 Windows 배포 정보는 이전 버전 기준이다.
 
 # 직화토큰구이
 

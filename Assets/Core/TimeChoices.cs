@@ -8,7 +8,7 @@ public sealed partial class GameClock {
     string Town=>Price==6?"평온":Price==4?"번영":"쇠퇴";
     public static readonly Vector2 KnightSpot=new Vector2(2,1);
     public static readonly Vector2 HerbSpot=new Vector2(-10,-4);
-    bool AtKnight=>!InYard && Arena.Room==1 && !Ally && Near(KnightSpot);
+    bool AtKnight=>!Inside && !InYard && Arena.Room==1 && !Ally && Near(KnightSpot);
     bool AtHerb=>Arena.Room==2 && !Herb && !Ally && Near(HerbSpot);
     string KnightStatus=>Ally?"기사 동행 · 공격 +5":Herb?"광장 동쪽 기사에게 약초 전달":KnightYear<0?"광장 동쪽 부상 기사":$"숲 서쪽 약초 또는 {10+KnightYear-Years}년";
     void JoinKnight(){
@@ -26,7 +26,7 @@ public sealed partial class GameClock {
         return true;
     }
     void DrawKnight(float x,float y){
-        if(InYard)return;
+        if(InYard || Inside)return;
         if(Ally){
             WorldArt.Center("NpcGuard",x-(facing.x<0?-36:36),y+8,45,facing.x<0);
         }else if(Arena.Room==1){

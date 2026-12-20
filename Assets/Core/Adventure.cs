@@ -16,6 +16,7 @@ public sealed partial class GameClock
     bool muted;
     const string MuteKey="FastForwardHero.Mute";
     void NewRun(){
+        interior=edgeLevel=gelQuest=0;
         KnightYear=-1; Ally=Herb=false; Gold=12; Potions=1; Kills=0; Deposit=-1;
         Reward=Crystal=Journal=false;
     }

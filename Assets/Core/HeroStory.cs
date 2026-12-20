@@ -78,7 +78,9 @@ public sealed partial class GameClock {
             speech.Dequeue();
             if(pendingTrade && speech.Count==0){
                 pendingTrade=false;
-                if(VisitMarket()){Say((Near(banker)?"은행원":"약사")+"　"+notice);noticeTime=0;}
+                if(interior==2)MedicService(0);
+                else if(interior==3)BankService(Station());
+
             }
             if(automatic!=0) automatic=3;
         }
@@ -144,20 +146,17 @@ public sealed partial class GameClock {
     static Vector2 sideGuard=>Doors[10].point+Vector2.right*1.55f;
     bool AtGuard()=>Arena.Room==4 && SideOpen && Near(sideGuard);
     void DrawTalkPrompt(){
-        if(InYard || Ended || Journal || Slots.Open || speech.Count>0)return;
+        if(Inside || InYard || Ended || Journal || Slots.Open || speech.Count>0)return;
         Vector2 target;
-        bool letter=false;
+        int door=Entrance();
         if(AtGuard())target=sideGuard;
-        else if(Arena.Room!=1)return;
-        else if(Near(smith)){target=smith;letter=ForgeYear>=0 && SinceForge>=40;}
-        else if(Near(child))target=child;
-        else if(Near(banker))target=banker;
-        else if(Near(medic))target=medic;
+        else if(door>0)target=EntrancePoint(door);
+        else if(Arena.Room==1 && Near(child))target=child;
         else return;
         int x=Mathf.RoundToInt(480+target.x*50);
         int y=Mathf.RoundToInt(300-target.y*50)-88;
         Trim(x-59,y,118,32,"171E30","FFD074");
-        Label(x-48,y+3,letter?"Enter   편지":"Enter   대화",16,"FFE29D");
+        Label(x-48,y+3,door>0?"Enter   입장":"Enter   대화",16,"FFE29D");
     }
     void StoryTalk(){
         if(InYard || Ended || Slots.Open || Journal || speech.Count>0)return;
@@ -168,23 +167,11 @@ public sealed partial class GameClock {
             return;
         }
         if(Arena.Room!=1)return;
-        if(Near(banker) || Near(medic)){
-            if(Near(banker)){
-                Say(Deposit<0?"은행원　어서 오세요! 금화 10개를 맡기시면 10년마다 5개씩 이자가 붙습니다.":$"은행원　그동안 이자가 붙어서 지금은 금화 {Balance}개가 모였어요.");
-                Say(Deposit<0?"은행원　금화 10개를 맡기시겠어요?":"은행원　원금과 이자를 모두 찾으시겠어요?");
-            }else{
-                if(Crystal && !Reward)Say("약사　수정 동굴을 구하셨군요! 보상을 받으시겠어요?");
-                else{
-                    OnceText("shop");
-                    Say("약사　회복약 한 병에 금화 "+Price+"개예요. 한 병 사시겠어요?");
-                }
-            }
-            pendingTrade=true;
-            return;
-        }
-        if(!Near(child) && !Near(smith))return;
-        int help=HelpYear,forge=ForgeYear;
-        bool got=Blade;
+        if(Inside){UseInterior();return;}
+        int door=Entrance();
+        if(door>0){ChangeInterior(door);return;}
+        if(!Near(child))return;
+        int help=HelpYear;
         Interact();
         if(Arena.Room!=1)return;
         if(Near(child)){
@@ -197,19 +184,7 @@ public sealed partial class GameClock {
             else if(SideOpen) SceneText(Years>=50?"elder":"gate");
             else if(Years-help>=10) SceneText("student");
             else Say((Years<20?"아이":"경비병")+$"　오늘도 연습했어요! 옆문을 열어 드리려면 {20-Years+help}년 더 있어야 해요.");
-        }else if(Near(smith)){
-            if(forge<0){
-                Say("대장장이　최고의 검을 만들어 주지. 다만 20년 정도는 기다려야 할 걸세.");
-                Say("용사　20년이나요?");
-                SceneText("order");
-            }else if(SinceForge>=40){
-                Say("용사　대장장이가 세상을 떠났구나. 편지만 남아 있어.");SceneText("letter");SceneText(Blade?"kept":"missed");SceneText("chair");
-            }else if(!got && Blade) SceneText("blade");
-            else if(!got && SinceForge>=10) SceneText("handle");
-            else if(got) Say("대장장이　검은 손에 잘 맞나? 자루가 헐거워지면 언제든 가져오게.");
-            else Say($"대장장이　아직 담금질 중이네. {20-SinceForge}년 뒤에 다시 오게.");
         }
-        
     }
     static readonly string[] endingsText={"젊은 영웅","황금기의 영웅","세월의 영웅","마지막 모험","마지막 한 해"};
     public static int StoryIndex(int age)=>age<30?0:age<50?1:age<70?2:age<79?3:4;

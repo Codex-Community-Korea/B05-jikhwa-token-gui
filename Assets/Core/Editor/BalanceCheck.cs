@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public static class BalanceCheck {
     static void Check(bool ok,string name){
@@ -33,7 +33,7 @@ public static class BalanceCheck {
         g.Restart(); g.SelectRoom(3); g.hero.position=r*3.5f;
         g.Tick(.5,z,r,true,false,false,false);
         Check(HP("archer")==40,"cooldown");
-        g.Tick(.01,z,r,true,false,false,false);
+        g.Tick(.06,z,r,true,false,false,false);
         Check(HP("archer")==20,"second strike");
         g.Restart();g.SelectRoom(2);g.hero.position=r*4;
         g.Tick(.01,z,r,false,false,false,false);
@@ -50,15 +50,25 @@ public static class BalanceCheck {
         a.Slash(r*2,r,2000);
         Check(HP("golem")==200 && a.GolemImmune && a.Count(2)==2 && a.Stage==PracticeArena.DragonStage.Egg,"year 19");
         a.AdvanceYear(20);
-        Check(HP("dragon")==120 && a.Stage==PracticeArena.DragonStage.Young && a.Count(2)==4,"year 20");
+        Check(HP("egg")==20 && a.Stage==PracticeArena.DragonStage.Egg && a.Count(2)==4,"year 20");
+        var old=new PracticeArena();
+        string prior=a.Capture().Replace("\"hatched\":false","\"hatched\":true").Replace("\"egg\"","\"dragon\"");
+        Check(old.Restore(prior,20) && old.Stage==PracticeArena.DragonStage.Young,"keep legacy hatch");
+        old.Enter(5);old.Slash(3*r,r,20);old.AdvanceYear(30);
+        Check(old.TryGetHealth("dragon",out var savedHP,out _) && savedHP==100,"legacy dragon no second hatch");
         a.AdvanceYear(29); Check(HP("golem")==200 && a.GolemImmune,"year 29");
-        a.AdvanceYear(30); Check(HP("golem")==1 && !a.GolemImmune && a.Count(2)==8,"year 30");
+        a.AdvanceYear(30); Check(a.Stage==PracticeArena.DragonStage.Young,"hatch year 30");Check(HP("golem")==1 && !a.GolemImmune && a.Count(2)==8,"year 30");
         a.AdvanceYear(39); Check(HP("dragon")==120,"year 39");
         a.AdvanceYear(40); Check(a.Adult && HP("dragon")==240 && a.Count(2)==8,"year 40");
+        int kills=g.Kills,coins=g.Gold;
+        a.AdvanceYear(50);
+        Check(a.Collapsed && a.Count(4)==0 && kills==g.Kills && coins==g.Gold,"collapse without kill reward");
+        var loaded=new PracticeArena();
+        Check(loaded.Restore(a.Capture(),50) && loaded.Collapsed && loaded.Count(4)==0,"collapse saved");
         g.Restart();g.Advance(20);g.SelectRoom(5);
         g.Tick(2.4,z,r,false,false,false,false);
         Check(g.HP==70,"adult fire");
-        g.Restart();g.Advance(10);g.SelectRoom(5);
+        g.Restart();g.Advance(15);g.SelectRoom(5);
         a.Slash(3*r,r,120);g.Advance(10);
         Check(a.Stage==PracticeArena.DragonStage.Absent,"no revival");
         g.Restart(); g.SelectRoom(6);
@@ -71,5 +81,32 @@ public static class BalanceCheck {
         if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;
         for(int i=0;i<300;i++) g.Tick(1.0/60,z,r,true,false,true,false);
         Check(g.Training==10 && g.Attack==30 && g.Years==10,"training at 60fps");
+        g.Restart();g.Advance(2);g.SelectRoom(6);g.hero.position=r*3.5f;
+        g.Tick(.02,z,r,true,false,false,true);
+        Check(g.HitStop>0 && HP("demon-king")==1000 && a.StoredDamage==20,"slow holds first hit");
+        g.Tick(1.12,z,r,true,false,false,true);
+        Check(g.Combo==3 && a.StoredHits==3 && a.StoredDamage==80 && HP("demon-king")==1000,"spin banks double damage");
+        var memory=new PracticeArena();
+        Check(memory.Restore(a.Capture(),4) && memory.StoredDamage==80,"echo saved");
+        g.Tick(.01,z,r,false,false,false,false);
+        Check(a.StoredHits==0 && HP("demon-king")==920 && g.HitStop>.06,"release aggregate once");
+        g.Tick(.12,z,r,false,false,false,false);
+        Check(HP("demon-king")==920,"release not repeated");
+        g.Restart();g.Advance(.5);g.SelectRoom(3);g.hero.position=r*3.5f;
+        g.Tick(.1,z,r,true,false,false,true);
+        g.Tick(1.1,z,r,false,false,false,true);
+        Check(HP("archer")==40 && a.StoredHits==0,"reserve exhausted");
+        g.Restart();g.SelectRoom(3);g.hero.position=r*3.5f;
+        g.Tick(1.15,z,r,true,false,false,false);
+        Check(a.Count(3)==0 && a.Falling==1,"finisher and fall");
+        g.Tick(.6,z,r,false,false,false,false);
+        Check(a.Falling==0,"fall expires");
+        foreach(int hit in new[]{500,750}){
+            var boss=new PracticeArena();boss.Enter(6);
+            boss.Slash(r*4,r,hit);
+            for(int n=0;n<480 && boss.Projectiles==0;n++)boss.Step(1f/120,z);
+            Check(boss.Projectiles==(hit==500?12:18),"boss barrage "+hit);
+        }
+        g.Restart();
     }
 }

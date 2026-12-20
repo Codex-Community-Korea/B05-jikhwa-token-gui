@@ -95,7 +95,6 @@ public sealed partial class PracticeArena
     public void AdvanceYear(int elapsed){
         while(year<elapsed){
             year++;
-            if(year==50) mobs.RemoveAll(m=>m.id=="golem");
             if(year%Rules.splitEvery==0) SplitSlimes();
             if(year==Rules.crackYear){
                 Cracked=true;

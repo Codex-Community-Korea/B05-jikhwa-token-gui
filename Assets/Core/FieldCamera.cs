@@ -15,6 +15,7 @@ public sealed partial class GameClock {
     public Vector2 Limits=>FieldLimit(Arena.Room);
     public Vector2 Scroll {
         get {
+            if(Inside)return Vector2.zero;
             if(InYard)return new Vector2(0,300);
             var lim=Limits;
             float dx=Mathf.Max(0,lim.x-8),dy=Mathf.Max(0,lim.y-3.5f);
@@ -55,7 +56,7 @@ public sealed partial class GameClock {
         GUI.DrawTextureWithTexCoords(new Rect(32-x,94-y,896+2*x,416+2*y),WorldArt.Get(key),new Rect(u,1-v-h,w,h));
     }
     void DrawCompass(){
-        if(InYard || Arena.Room>5)return;
+        if(Inside || InYard || Arena.Room>5)return;
         Vector2 lim=Limits;
         Vector2 pos=hero.position;
         const float x=760,y=462,w=152,h=38;
@@ -68,6 +69,7 @@ public sealed partial class GameClock {
         if(Arena.Room==1){
             Pin(smith.x,smith.y,"FFCA51",4);Pin(child.x,child.y,"FFCA51",4);
             Pin(banker.x,banker.y,"FFCA51",4);Pin(medic.x,medic.y,"FFCA51",4);
+            Pin(HomeDoor.x,HomeDoor.y,"71FFE8",6);
             Pin(HallDoor.x,HallDoor.y,"F08D57",6);
         }
         foreach(var d in Doors) if(d.room==Arena.Room)

@@ -11,6 +11,7 @@ public static class MacPlay{
   BadgeCheck.Run();
   AchievementCheck.All();
   StoryCheck.Run();
+  ChoiceCheck.Run();
   FeedbackCheck.Run();
   UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
   PlayerSettings.companyName="HeroTeam";PlayerSettings.productName="Fast Forward Hero Mac";
