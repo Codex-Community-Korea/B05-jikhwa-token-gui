@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock {
     AudioSource speaker;
@@ -17,7 +17,7 @@ public sealed partial class GameClock {
         speaker.volume=.34f;
         effects=new AudioClip[14];
         for(int i=0;i<effects.Length;i++) effects[i]=HeroScore.Effect(i);
-        music=new AudioClip[4]; layers=new AudioSource[4];
+        music=new AudioClip[12]; layers=new AudioSource[12];
         for(int i=0;i<layers.Length;i++){
             var source=layers[i]=gameObject.AddComponent<AudioSource>();
             source.playOnAwake=false; source.loop=true; source.volume=0; source.spatialBlend=0;
@@ -50,6 +50,7 @@ public sealed partial class GameClock {
         menuSound=menu; slowSound=slow; endSound=end;
         int room=Arena.Room;
         int wanted=title?0:end?-1:room==1?0:room==6?3:room==2 || room==7?1:2;
+        if(!title && wanted>=0)wanted+=Years>=50?8:Years>=20?4:0;
         if(active!=wanted){
             active=wanted;
             if(active>=0){

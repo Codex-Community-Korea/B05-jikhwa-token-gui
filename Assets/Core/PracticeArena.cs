@@ -26,15 +26,17 @@ public sealed partial class PracticeArena
         public int room,hp,max;
         public string id;
         public Vector2 p;
+        public Vector2 blast;
         public float flash;
-        public int stored,marks;
-        public Vector2 push;
+        public int stored,marks,kingStage,rush;
+
+        [System.NonSerialized] public Vector2 push;
         public Mob(int room,string id,int health,Vector2 pos){
             this.room=room; this.id=id; hp=max=health; p=pos;
         }
     }
     [System.Serializable]
-    struct Shot { public Vector2 p,v; public bool fire; public float delay; }
+    struct Shot { public Vector2 p,v; public bool fire,blade; public float delay; public int reflected; }
     readonly List<Mob> mobs=new List<Mob>();
     readonly List<Shot> shots=new List<Shot>();
     int serial,year;
@@ -66,7 +68,7 @@ public sealed partial class PracticeArena
         if(s==null || s.year!=expectedYear || s.room<1 || s.room>7 ||
             s.mobs==null || s.shots==null || !s.mobs.Exists(m=>m!=null && m.id=="demon-king") ||
             s.mobs.Exists(m=>m==null || m.max<=0 || m.hp<=0 || m.hp>m.max)) return false;
-        falls.Clear();Room=s.room; serial=s.serial; year=s.year;
+        sparks.Clear();explosions.Clear();falls.Clear();Room=s.room; serial=s.serial; year=s.year;
         Cracked=s.cracked; Hatched=s.hatched; Phase=s.phase;
         timer=s.timer; target=s.target; destination=s.destination;
         mobs.Clear(); mobs.AddRange(s.mobs);
@@ -90,7 +92,7 @@ public sealed partial class PracticeArena
     }
     public void Enter(int room){
         if(room==6) Begin(Pattern.Watch,.65f);
-        falls.Clear();Room=room;Recount();shots.Clear(); if(room!=6) timer=room==3?Rules.archerPeriod:1.6f; target=Vector2.zero;
+        sparks.Clear();explosions.Clear();falls.Clear();Room=room;Recount();shots.Clear(); if(room!=6) timer=room==3?Rules.archerPeriod:1.6f; target=Vector2.zero;
     }
     public void AdvanceYear(int elapsed){
         while(year<elapsed){
@@ -157,7 +159,7 @@ public sealed partial class PracticeArena
     }
     public event System.Action<Vector2,int> Struck;
     public void Slash(Vector2 pos,Vector2 dir,int power)=>Strike(pos,dir,power,false,false);
-    public enum Pattern { Watch, Warn, Charge, Aim, Recover }
+    public enum Pattern { Watch, Warn, Charge, Aim, Recover, Blink, Blast, Warp }
     public Pattern Phase {get; private set;}
     Vector2 destination;
     int BossHealth=>Rules.bossHP;
@@ -165,13 +167,43 @@ public sealed partial class PracticeArena
         Phase=phase;
         timer=duration;
     }
+    public bool Warping=>Room==6 && Phase==Pattern.Warp;
+    void LockRush(Mob m,Vector2 player,float duration){
+        Vector2 end=player+(player-m.p).normalized*1.55f;
+        destination=new Vector2(Mathf.Clamp(end.x,-7.7f,7.7f),Mathf.Clamp(end.y,-3.25f,3.25f));
+        Begin(Pattern.Warn,duration);
+    }
     bool BossStep(Mob m,float dt,Vector2 player){
+        int stage=StageOf(m);
+        if(m.kingStage!=0 && m.kingStage!=stage){shots.Clear();Begin(Pattern.Watch,.45f);}
+        m.kingStage=stage;
         timer-=dt;
         Vector2 delta=player-m.p;
         Vector2 dir=delta.sqrMagnitude<.001f?Vector2.left:delta.normalized;
         switch(Phase){
+            case Pattern.Blink:
+                if(timer<=0){
+                    m.p=destination;m.push=Vector2.zero;m.blast=player;
+                    Begin(Pattern.Blast,1.25f);
+                }
+                break;
+            case Pattern.Blast:
+                if(timer<=0){
+                    if(delta.magnitude<=2.2f || (player-m.blast).magnitude<=1.4f)LastDamage=Rules.bossSpecial;
+                    for(int i=0;i<12;i++)shots.Add(new Shot{p=m.blast,v=Quaternion.Euler(0,0,i*30)*Vector2.right*3.5f,delay=.28f});
+                    Begin(Pattern.Recover,1.65f);
+                }
+                break;
+            case Pattern.Warp:
+                if(timer<=0){m.rush=2;LockRush(m,player,.66f);}
+                break;
             case Pattern.Watch:
                 if(timer<=0){
+                    if(stage==2){
+                        destination=new Vector2(player.x>0?player.x-2.8f:player.x+2.8f,Mathf.Clamp(player.y,-2.8f,2.8f));
+                        Begin(Pattern.Blink,.55f);break;
+                    }
+                    if(stage==3){Begin(Pattern.Warp,1.1f);break;}
                     var end=player+dir*1.55f;
                     destination=new Vector2(Mathf.Clamp(end.x,-7.7f,7.7f),Mathf.Clamp(end.y,-3.25f,3.25f));
                     Begin(Pattern.Warn,StageOf(m)==3?.68f:.95f);
@@ -183,7 +215,9 @@ public sealed partial class PracticeArena
             case Pattern.Charge:
                 m.p=Vector2.MoveTowards(m.p,destination,14*dt);
                 if(m.p==destination){
+                    if(stage==3 && m.rush>0){m.rush--;LockRush(m,player,.54f);return delta.magnitude<.73f;}
                     target=dir;
+                    if(stage==1)shots.Add(new Shot{p=m.p,v=dir*7.8f,delay=.42f,blade=true});
                     if(year>=20){
                         int rays=year>=30?8:4;
                         for(int i=0;i<rays;i++){
@@ -209,17 +243,30 @@ public sealed partial class PracticeArena
         }
         return false;
     }
+    void Danger(Vector2 center,float radius,float fraction){
+        var c=ScreenPoint(center);
+        for(int i=0;i<56;i++){
+            float a=i*Mathf.PI/28;
+            var v=new Vector2(Mathf.Cos(a),Mathf.Sin(a))*radius*50;
+            Box(c.x+v.x-3,c.y+v.y-3,6,6,"FF845A");
+            Box(c.x+v.x*fraction-2,c.y+v.y*fraction-2,4,4,"FFE18C");
+        }
+    }
     void DrawBoss(Mob m){
+        if(Phase==Pattern.Blink)Danger(destination,.75f,1-timer/.55f);
+        if(Phase==Pattern.Blast){Danger(m.p,2.2f,1-timer/1.25f);Danger(m.blast,1.4f,1-timer/1.25f);}
+        if(Warping){Box(GameClock.ScreenRect.x,GameClock.ScreenRect.y,GameClock.ScreenRect.width,GameClock.ScreenRect.height,"6743B64A");Danger(m.p,2.8f,timer/1.1f);}
         var p=ScreenPoint(m.p);
         float x=p.x,y=p.y;
-        string status=Phase==Pattern.Warn?"회피 준비":Phase==Pattern.Charge?"돌진":
+        string status=Warping?"시간 왜곡":Phase==Pattern.Blink?"순간이동":Phase==Pattern.Blast?"바닥 폭발":
+            Phase==Pattern.Warn && StageOf(m)==3?"연속 돌진 ×"+(m.rush+1):Phase==Pattern.Warn?"회피 준비":Phase==Pattern.Charge?"돌진":
             Phase==Pattern.Aim && year>=20 && timer>.15f?(year>=30?"팔방 폭발":"십자 폭발"):
             Phase==Pattern.Aim?$"탄막 {RayCount(m)}발":Phase==Pattern.Recover?"반격 기회":"경계";
         Box(346,101,566,51,"20192F");
         Label(360,103,$"마왕  {StageOf(m)}단계     {m.hp} / {BossHealth}",17,"FFF1BC");
         Label(746,103,status,17,Phase==Pattern.Recover?"72FFE0":"FFA68A");
         Box(360,134,536,7,"52334D");
-        Box(360,134,536f*m.hp/BossHealth,7,"ED587A");
+        Box(360,134,536f*m.hp/BossHealth,7,"ED587A");Box(521,132,2,11,"FFEABE");Box(735,132,2,11,"FFEABE");
         if(Phase==Pattern.Warn || Phase==Pattern.Charge){
             var line=ScreenPoint(destination)-p;
             var matrix=GUI.matrix;
@@ -260,6 +307,10 @@ public sealed partial class PracticeArena
         for(int j=falls.Count-1;j>=0;j--){
             falls[j].age+=dt;
             if(falls[j].age>=.38f)falls.RemoveAt(j);
+        }
+        for(int i=sparks.Count-1;i>=0;i--){
+            sparks[i].age+=dt;
+            if(sparks[i].age>.42f)sparks.RemoveAt(i);
         }
         LastDamage=0;
         foreach(var m in mobs){
@@ -306,6 +357,21 @@ public sealed partial class PracticeArena
         for(int i=shots.Count-1;i>=0;i--){
             var b=shots[i];
             if(b.delay>0){ b.delay-=dt; shots[i]=b; continue; }
+            if(b.reflected>0){
+                int archer=mobs.FindIndex(m=>m.room==3);
+                if(archer<0){shots.RemoveAt(i);continue;}
+                var foe=mobs[archer];
+                b.v=(foe.p-b.p).normalized*10;
+                b.p=Vector2.MoveTowards(b.p,foe.p,10*dt);
+                if(Vector2.Distance(b.p,foe.p)<.32f){
+                    shots.RemoveAt(i);
+                    BurstAt(foe.p,"68EEFF","반격",46);
+                    Damage(archer,b.reflected,HitKind.Normal);
+                    Recount();
+                    if(shots.Count==0)break;
+                }else shots[i]=b;
+                continue;
+            }
             b.p+=b.v*dt;
             if((b.p-player).magnitude<(b.fire ? .52f:.39f)){
                 int damage=Room==3?Rules.archerDamage:Room==5?(Adult?Rules.adultDamage:Rules.youngDamage):
@@ -321,15 +387,16 @@ public sealed partial class PracticeArena
 
     static Vector2 ScreenPoint(Vector2 p)=>new Vector2(480+p.x*50,300-p.y*50);
     public void DrawHint(){
-        string hint=Room==7?"수정 수호자   /   방사형 탄막":Room==2?$"슬라임   /   {Rules.splitEvery}년마다 분열":
-            Room==3?"해골 궁수   /   세 발을 피하세요":
+        string hint=Room==7?"수정 수호자   /   회전 베기로 탄막 제거":Room==2?$"슬라임   /   {Rules.splitEvery}년마다 분열 · 처치 시 연쇄 폭발":
+            Room==3?"해골 궁수   /   화살을 향해 베면 반사":
             Room==4?(Cracked?"골렘   /   지금 공격하세요":$"골렘   /   균열까지 {Rules.crackYear-year}년"):
-            Adult?"성체 드래곤   /   세 갈래 화염":Hatched?$"어린 용   /   성체까지 {Rules.adultYear-year}년":$"용의 알   /   부화까지 {Rules.hatchYear-year}년";
+            Adult?"성체 드래곤   /   세 갈래 화염 · 회전 베기로 제거":Hatched?$"어린 용   /   화염 절단 가능 · 성체까지 {Rules.adultYear-year}년":$"용의 알   /   부화까지 {Rules.hatchYear-year}년";
         if(Room!=6) Box(476,100,440,35,"211E2BE6");
         if(Room!=6) Label(480,103,Room==4 && Collapsed?"골렘 붕괴   /   정문 개방":Clear?"모두 처치했습니다":mobs.TrueForAll(m=>m.room!=Room)?"적을 처치했습니다":hint,18,"FFD074");
     }
     public void Draw(int fxFrame=0){
         DrawFalls();
+        DrawSparks();
         if(Room==4 && Count(4)==0)
             WorldArt.Center(Collapsed?"RuinsGolemMoss50":"RuinsGolemDestroyed",630,287,104);
         foreach(var m in mobs){
@@ -376,6 +443,20 @@ public sealed partial class PracticeArena
                 continue;
             }
             var p=ScreenPoint(b.p);
+            if(b.blade){
+                var saved=GUI.matrix;
+                RotateLocal(Mathf.Atan2(-b.v.y,b.v.x)*Mathf.Rad2Deg,p);
+                for(int i=-3;i<=3;i++) Box(p.x-i*i,p.y+i*4,7,5,"FFE691");
+                GUI.matrix=saved;
+            }
+            if(Room!=6){
+                Vector2 tail=new Vector2(-b.v.x,b.v.y).normalized;
+                for(int k=1;k<=5;k++){
+                    float size=10-k*1.5f;
+                    Vector2 q=p+tail*(k*7);
+                    Box(q.x-size/2,q.y-size/2,size,size,b.reflected>0?"66F9FF":Room==7?"CF96FFD0":b.fire?"FF963BCF":"FFC567AC");
+                }
+            }
             if(Room==7){ Box(p.x-9,p.y-9,18,18,"A97FEE"); Box(p.x-5,p.y-5,10,10,"C7FCFF"); }
             else if(Room==6){ Box(p.x-10,p.y-10,20,20,"B44289"); Box(p.x-6,p.y-6,12,12,"FFEF91"); }
             else {
@@ -383,6 +464,7 @@ public sealed partial class PracticeArena
                 HeroFX.Draw(b.fire?HeroFX.Kind.Flame:HeroFX.Kind.Arrow,p,64,fxFrame,angle);
             }
         }
+        DrawCounterNames();
     }
     static void WarnRay(Vector2 origin,Vector2 direction,float width,float length){
         var matrix=GUI.matrix;

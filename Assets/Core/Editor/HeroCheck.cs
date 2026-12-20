@@ -63,7 +63,7 @@ public static class HeroCheck {
     if(!GameClock.OnRoad((Vector2)point/25) || !reachable.Add(point))continue;
     foreach(var direction in directions)queue.Enqueue(point+direction);
   }
-  foreach(var target in new[]{GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
+  foreach(var target in new[]{GameClock.HomeDoor,GameClock.KnightSpot,GameClock.Doors[13].point,GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
     Check(reachable.Contains(Vector2Int.RoundToInt(target*25)),"walk from plaza to "+target);
   foreach(var grass in new[]{new Vector2Int(42,-36),new Vector2Int(-135,-36),new Vector2Int(60,140)})
     Check(reachable.Contains(grass),"walk from plaza onto grass "+grass);

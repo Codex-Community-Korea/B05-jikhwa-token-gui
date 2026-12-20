@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Reflection;
 using System.Collections.Generic;
 using UnityEditor.SceneManagement;
@@ -131,6 +131,39 @@ public static class StoryCheck {
         save=g.CapturePlayer();save.years=20;g.RestorePlayer(save);
         g.SelectRoom(4);g.hero.position=GameClock.Doors[10].point+Vector2.right*1.55f;
         Call("StoryTalk");Check(q.Count>0,"side guard");
+        foreach(int year in new[]{10,20,30,40,50,60}){
+            g.Restart();g.hero.position=GameClock.ChildSpot;Call("StoryTalk");
+            var state=g.CapturePlayer();state.years=year;
+            Check(g.RestorePlayer(state),"life restore "+year);
+            Call("StoryTalk");
+            Check(q.Count>0 && (year!=60 || string.Join("/",q).Contains("스승님께")),"life "+year);
+        }
+        Check(GameClock.OnRoad(new Vector2(10.92f,.56f)),"stall road");
+        g.Restart();var late=g.CapturePlayer();late.years=60;late.position=GameClock.ChildSpot;
+        Check(g.RestorePlayer(late),"unmet restore");
+        Call("StoryTalk");Check(!g.SideOpen && string.Join("/",q).Contains("나뭇가지"),"unmet heir");
+        g.Restart();g.SelectRoom(3);var gap=GameClock.Doors[GameClock.Doors.Length-1];
+        g.hero.position=gap.point;Call("Travel");Check(g.Arena.Room==3,"wall intact");
+        g.Advance(40.01/GameClock.Rules.yearsPerSecond);g.hero.position=gap.point;Call("Travel");
+        Check(g.Arena.Room==6 && g.Route=="무너진 틈","wall passage");
+        g.RecordPath(g.Route,g.Age);
+        Check(g.PathRecords().Contains("무너진 틈  58세"),"wall passage record");
+        foreach(int year in new[]{0,30}){
+            g.Restart();var market=g.CapturePlayer();
+            market.years=year;market.hp=70;market.position=new Vector2(10.92f,.56f);
+            Check(g.RestorePlayer(market),"market restore "+year);
+            g.ConfirmInteraction();
+            Check(q.Count>0 && (year==0 ? g.Gold==10 && g.HP==85 : g.Gold==6 && g.Potions==3),"market service "+year);
+        }
+        foreach(int year in new[]{10,40}){
+            g.Restart();var visit=g.CapturePlayer();
+            visit.years=year;visit.position=GameClock.HallDoor;
+            Check(g.RestorePlayer(visit) && !g.InYard,"hall exterior "+year);
+            g.ConfirmInteraction();
+            Check(g.InYard,"hall confirm "+year);
+            g.hero.position=new Vector2(-3,-7.5f);g.ConfirmInteraction();
+            Check(q.Count>0 && q.Peek().StartsWith(year==10?"수련생":"검술 사범"),"training visitor "+year);
+        }
         Debug.Log("STORY_OK");
     }
     public static void Build(){Run();ReleaseHero.Build();}

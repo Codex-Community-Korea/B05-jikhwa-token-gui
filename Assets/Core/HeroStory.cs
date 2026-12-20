@@ -14,7 +14,7 @@ public sealed partial class GameClock {
         {"adult", "용사　저게 날개 한쪽이라고? 난 해가 진 줄 알았는데."},
         {"stone", "골렘　통행. 불허.|용사　그쪽은 흠집도 없는데 내 이가 다 흔들리네.|용사　돌도 세월이 지나면 갈라지겠지. 그전에 다른 길부터 찾아볼까?"},
         {"crack", "골렘　통…… 행…… 불……|용사　말할 때마다 돌가루가 떨어져. 저 금이 간 곳을 노리자."},
-        {"lesson", "용사　첫 번째. 검을 쥔 손에 힘을 좀 빼 봐.|아이　그럼 검이 날아가면요?|용사　그래서 내가 옆에 서 있는 거야.|아이　아까는 앞에 계셨잖아요.|용사　응. 나도 방금 배웠어."},
+        {"lesson", "용사　첫 번째. 검을 쥔 손에 힘을 좀 빼 봐.|아이　그럼 검이 날아가면요?|용사　그래서 내가 옆에 서 있는 거야. 힘을 뺐으면 발부터 한 걸음.|아이　아까는 앞에 계셨잖아요.|용사　응. 나도 방금 배웠어."},
         {"student", "용사　어디 한번 볼까?|아이　잠깐만요. 옆으로 좀 가실래요?|용사　……아직도 가끔 날아가?|아이　아뇨. 선생님이 처음 가르쳐 주신 건데 지켜야죠."},
         {"gate", "경비병　제가 신호하면 왼쪽으로 붙으세요.|용사　이렇게?|경비병　네. 그리고 검을 쥔 손에 힘을 좀 빼시고요.|용사　……티 나냐?|경비병　저도 첫 근무 때 그랬습니다."},
         {"stranger", "경비병　어릴 때 마을에서 뵌 적이 있습니다. 늘 검을 차고 다니셨죠.|용사　그때부터 날 알아봤어?|경비병　네. 저도 저런 검을 차면 어떤 기분일까, 매일 상상했거든요."},
@@ -47,6 +47,7 @@ public sealed partial class GameClock {
         {"boss4", "마왕　아직도 포기하지 않았군. 네게 남은 시간이 얼마나 된다고 생각하지?|용사　마지막 순간까지 내가 선택할 수 있어.|마왕　내가 이 자리에서 조금만 더 시간을 끌면……|용사　그래서 아까부터 말이 길었군."},
     };
     readonly Queue<string> speech=new Queue<string>();
+    internal bool ReadingDialogue => speech.Count>0;
     readonly HashSet<string> heard=new HashSet<string>();
     float automatic,letters;
     int LineLength {
@@ -98,7 +99,7 @@ public sealed partial class GameClock {
         int split=line.IndexOf('　');
         string who=split<0?"이야기":line.Substring(0,split);
         string words=line.Substring(split+1);
-        int face=who=="용사" && Age>=58?11:System.Array.IndexOf(faceNames,who);
+        int face=who=="기사" || who=="젊은 경비병" || who=="경비대장" || who=="검술 사범" || who=="수련생"?2:who=="용사" && Age>=58?11:System.Array.IndexOf(faceNames,who);
         const int left=68;
         Box(32,94,896,355,"0B0A205C");
         if(lastPortrait!=face){
@@ -145,10 +146,12 @@ public sealed partial class GameClock {
     }
     static Vector2 sideGuard=>Doors[10].point+Vector2.right*1.55f;
     bool AtGuard()=>Arena.Room==4 && SideOpen && Near(sideGuard);
+    bool AtStall => Arena.Room==1 && !Inside && !InYard && Near(stall);
+    bool AtStudent => InYard && StudentHere && Near(studentSpot);
     bool AtTrainingDoor => !Inside && !InYard && Arena.Room==1 && Near(HallDoor);
     public void ConfirmInteraction(){ StoryTalk(); }
     void DrawTalkPrompt(){
-        if(Inside || InYard || Ended || Journal || Slots.Open || speech.Count>0)return;
+        if(Inside || InYard || AtStall || Ended || Journal || Slots.Open || speech.Count>0)return;
         int door=Entrance();
         bool talk=AtGuard() || AtKnight || AtHerb || (Arena.Room==1 && Near(child));
         if(AtTrainingDoor || door>0){
@@ -172,11 +175,16 @@ public sealed partial class GameClock {
         Label(407,557,AtHerb?"[Enter]  채집하기":"[Enter]  대화하기",16,"FFE29D");
     }
     void StoryTalk(){
-        if(InYard || Ended || Slots.Open || Journal || speech.Count>0)return;
+        if(Ended || Slots.Open || Journal || speech.Count>0)return;
         if(AtTrainingDoor){SwitchHall();return;}
-        if(KnightAction()){Say(notice);noticeTime=0;return;}
+        if(InYard){if(AtStudent) LifeTalk();return;}
+        if(AtStall){MarketTalk();return;}
+        if(KnightAction()){
+            Say(Ally?"기사　이제 제가 곁에서 검을 보태겠습니다. 공격력이 5 올랐습니다.":Herb?"용사　치유초를 찾았다. 광장 동쪽 기사에게 가져가자.":notice);
+            noticeTime=0;return;
+        }
         if(AtGuard()){
-            Say("경비병　약속대로 옆문을 열어 뒀어요. 제 왼쪽 문으로 들어가세요.");
+            if(Years>=30){LifeTalk(true);if(Years>=60)heard.Add("heirGate");return;} Say("경비병　약속대로 옆문을 열어 뒀어요. 제 왼쪽 문으로 들어가세요.");
             SceneText(Years>=50?"elder":"gate");
             return;
         }
@@ -185,12 +193,13 @@ public sealed partial class GameClock {
         int door=Entrance();
         if(door>0){ChangeInterior(door);return;}
         if(!Near(child))return;
+        if(Years>=20 || (Years>=10 && HelpYear>=0)){LifeTalk();return;}
         int help=HelpYear;
         Interact();
         if(Arena.Room!=1)return;
         if(Near(child)){
             if(help<0 && HelpYear>=0){
-                Say("아이　열쇠를 찾아 주셔서 고마워요! 저도 용사님처럼 되고 싶어요!");
+                Say(Years>=10?"수련생　열쇠를 찾아 주셔서 고마워요! 검술도 한 수 가르쳐 주실래요?":"아이　열쇠를 찾아 주셔서 고마워요! 저도 용사님처럼 되고 싶어요!");
                 Say("용사　그래? 그럼 검을 다루는 법부터 알려줄까?");
                 SceneText("lesson");
                 Say("아이　20년 뒤에는 제가 성의 옆문을 열어 드릴게요!");
@@ -209,10 +218,13 @@ public sealed partial class GameClock {
             if(VictoryAge==28) Say("용사　그러게. 11년이라고 하지 그랬어.");
             int n=StoryIndex(VictoryAge);
             Say("에필로그　"+endingsText[n]);SceneText("end"+n);
+            if(HelpYear>=0 && Years>=60) Say("에필로그　성문 옆에 나무 검 두 자루가 기대어 있다. 작은 검의 손잡이에는 낯익은 매듭이 묶여 있다.");
             Say("모험 기록　"+Years+"년 경과    남은 수명 "+(Rules.ageLimit-VictoryAge)+"년    공격 "+Attack+"    속도 "+Speed+"%    처치 "+Kills);
         }else if(Ended)SceneText(HP<=0?"lost":"old");
         else if(room==6 && from!=6){
             
+            Say("마왕　드디어 왔구나, 용사여. 그런데…… 네게 남은 시간이 얼마나 되지?");
+            if(Route=="약속의 옆문" && Years>=60) Say("용사　한 사람이 내게 열어 준 문을, 오늘은 그 제자가 열어 줬어.");
             SceneText("boss"+(Age<28?0:Age==28?1:Age<50?2:Age<70?3:4));
         }else if(room==1){
             if(from!=1)OnceText("home"+Mathf.Min(6,Years/10));

@@ -55,7 +55,7 @@ public sealed class HeroFeedback : MonoBehaviour {
         for(int i=hits.Count-1;i>=0;i--) if(clock-hits[i].born>.55f) hits.RemoveAt(i);
     }
     void OnGUI(){
-        if(!game || game.title || !game.showDebug || game.Journal || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
+        if(!game || game.title || game.ReadingDialogue || !game.showDebug || game.Journal || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
         var old=GUI.matrix; int depth=GUI.depth;
         GUI.depth=-12;
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
@@ -78,7 +78,8 @@ public sealed class HeroFeedback : MonoBehaviour {
                 float t=(clock-h.born)/.55f;
                 var p=h.at;
                 if(t<.44f) HeroFX.Draw(HeroFX.Kind.Impact,p,80,Mathf.Min(7,(int)(t*8/.44f)));
-                float y=Mathf.Max(147+game.Scroll.y,p.y-36-30*t);
+                float y=Mathf.Max(155+game.Scroll.y,p.y-65-30*t);
+                if(h.kind!=PracticeArena.HitKind.Normal)y=Mathf.Max(155+game.Scroll.y,y-30);
                 if(h.kind!=PracticeArena.HitKind.Normal){
                     bool echo=h.kind==PracticeArena.HitKind.Echo;
                     string col=echo?"72F5FF":"FFBA47";

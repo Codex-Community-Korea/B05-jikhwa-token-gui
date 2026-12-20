@@ -23,6 +23,8 @@ public sealed partial class PracticeArena {
         m.hp-=amount;
         if(m.hp>0)return;
         mobs.RemoveAt(index);
+        if(Room==2)explosions.Enqueue(m.p);
+        if(Room==4)BurstAt(m.p,"FFBF5C","산산조각",75);
         if(Room!=6 && Room!=4){
             string art=Room==2?"ForestSlime":Room==3?"SkeletonArcher":Room==7?null:
                 !Hatched?"ForestEgg":Adult?"ForestDragon":"ForestHatchling";
@@ -33,13 +35,13 @@ public sealed partial class PracticeArena {
         if(Count(Room)==0)shots.Clear();
     }
     public bool Strike(Vector2 pos,Vector2 dir,int power,bool spin,bool store){
-        bool hit=false;
+        bool hit=Counter(pos,dir,power,spin);
         for(int i=mobs.Count-1;i>=0;i--){
             var m=mobs[i];
             if(m.room!=Room)continue;
             var d=m.p-pos;
             if(d.magnitude>(spin?2.45f:2.1f) || (!spin && d.magnitude>=.25f && Vector2.Dot(d.normalized,dir)<.42f))continue;
-            if(Room==4 && GolemImmune){Struck?.Invoke(m.p,0);continue;}
+            if(Room==4 && GolemImmune){BurstAt(m.p-dir*.65f,"96E8FF","",39);Struck?.Invoke(m.p,0);continue;}
             hit=true;
             int damage=spin?2*power:power;
             if(store){
@@ -48,12 +50,13 @@ public sealed partial class PracticeArena {
             }else{
                 if(Room!=4 && Room!=6){
                     float force=spin?.82f:.21f;
-                    if(Room==5)force*=.30f;
+                    if(Room==5 || Room==7)force*=.30f;
                     m.push=(d.sqrMagnitude<.001f?dir:d.normalized)*force;
                 }
                 Damage(i,damage,spin?HitKind.Critical:HitKind.Normal);
             }
         }
+        ChainSlimes();
         return hit;
     }
     public bool ReleaseEcho(Vector2 origin){
@@ -66,7 +69,7 @@ public sealed partial class PracticeArena {
             if(Room!=4 && Room!=6)m.push=(m.p-origin).normalized*.8f;
             Damage(i,total,HitKind.Echo);
         }
-        Recount();
+        ChainSlimes();Recount();
         return true;
     }
     void DrawFalls(){
@@ -84,7 +87,7 @@ public sealed partial class PracticeArena {
             GUI.matrix=old;GUI.color=tint;
         }
     }
-    static int StageOf(Mob m)=>m.hp*4<=m.max?3:m.hp*2<=m.max?2:1;
+    static int StageOf(Mob m)=>m.hp*10<=3*m.max?3:m.hp*10<=7*m.max?2:1;
     int RayCount(Mob m)=>Room==7?(m.hp<=70?12:8):Room==3?3:Room==5?1:StageOf(m)==1?9:StageOf(m)==2?12:18;
     Vector2 Ray(Mob m,int i){
         float angle=Room==3?(i-1)*17:Room==6 && StageOf(m)==1?(i-4)*15:i*360f/RayCount(m);
@@ -92,8 +95,8 @@ public sealed partial class PracticeArena {
     }
     void Preview(Mob m,Vector2 p){
         if(m.marks>0){
-            Box(p.x-39,p.y-87,78,26,"12273F");
-            Label(p.x-35,p.y-86,$"{m.marks}타 {m.stored}",15,"76FAFF");
+            Box(p.x-43,p.y-95,86,26,"12273F");
+            Label(p.x-39,p.y-94,$"{m.marks}타 {m.stored}",15,"76FAFF");
         }
         if(Room==6?Phase!=Pattern.Aim:timer>.55f || !(Room==3 || Room==7 || Room==5 && Hatched))return;
         var old=GUI.matrix;

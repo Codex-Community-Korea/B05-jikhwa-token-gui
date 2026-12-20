@@ -20,15 +20,16 @@ public sealed partial class GameClock {
             if(key=="Forge" && ForgeYear>=0 && SinceForge>=40)
                 AgeSprite(key,2,px,py,Mathf.Round(tex.height*.74f));
             else Center(key,px,py,Mathf.Round(tex.height*.74f));
+            if(Years>=10 && key!="GardenTen") Ivy(px-tex.width*.23f,py-tex.height*.19f);
             ShopSign(key,px,py);
         }
-        TownTrees();
+        TownTrees(); DrawStall();
         bool gone=ForgeYear>=0 && SinceForge>=40;
         var forge=Pixel(smith);var kid=Pixel(child);
         if(!gone) Center("NpcBlacksmith",forge.x+27,forge.y-12,58);
-        if(Years<20)Center("NpcChild",kid.x,kid.y-(Years<10?1:4),Years<10?45:50);
-        else AgeSprite("NpcGuard",Years>=50?2:0,kid.x,kid.y-9,56);
-        Board(kid+new Vector2(-60,13),Years<20?"꼬마":Years>=50?"노경비병":"성문지기");
+        if(Years<10)Center("NpcChild",kid.x,kid.y-1,45);
+        else AgeSprite("NpcGuard",Years>=60?0:Years>=50?2:Years>=40?1:0,kid.x,kid.y-9,56);
+        Board(kid+new Vector2(-60,13),LifeName);
         for(int i=0;i<(Years>=40?5:1);i++){
             int x=110+i*21;
             Box(x,449,15,18,"554557");Box(x+2,446,11,16,"A89EA0");Box(x+6,449,3,10,"685C6D");Box(x+4,452,7,2,"685C6D");

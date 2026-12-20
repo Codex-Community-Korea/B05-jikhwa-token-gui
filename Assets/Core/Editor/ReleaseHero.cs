@@ -10,6 +10,7 @@ public static class ReleaseHero {
     }
     public static void BuildStory(){
         StoryCheck.Run();
+        ChoiceCheck.Run();
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
         PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
         PlayerSettings.defaultScreenWidth=1152;

@@ -26,7 +26,7 @@ public sealed partial class GameClock {
         return true;
     }
     void DrawKnight(float x,float y){
-        if(InYard || Inside)return;
+        if(InYard || Inside || lesson>0 && lesson<8)return;
         if(Ally){
             WorldArt.Center("NpcGuard",x-(facing.x<0?-36:36),y+8,45,facing.x<0);
         }else if(Arena.Room==1){

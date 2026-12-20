@@ -44,6 +44,8 @@ public sealed partial class GameClock
     }
     string Hint(){
         if(Inside)return IndoorHint();
+        if(AtStall)return Years>=30?"Enter   새 약초상 · 회복약 2병 "+(Price+2)+"금":"Enter   떡집 · 2금에 체력 15 회복";
+        if(AtStudent)return "Enter   "+LifeName+"와 대화";
         if(!InYard && Entrance()>0)return "Enter   "+buildings[Entrance()]+" 들어가기";
         if(InYard && Near(HallExit))return "왼쪽 문으로 나가면 마을로 이동합니다.";
         if(InYard)return ArrowPractice?"T   훈련 종료    /    허수아비 아래에서 Space로 화살 회피    /    왼쪽 출구":"J + Q   허수아비 수련     /     T   회피 훈련     /     왼쪽 출구로 이동";
@@ -70,6 +72,7 @@ public sealed partial class GameClock
     void Landscape(){
         int room=Arena.Room;
         if(room==7) Cavern(); else WorldField(room);
+        EraField(room);
         Signs();
     }
 }

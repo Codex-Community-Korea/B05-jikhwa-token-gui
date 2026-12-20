@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public static class BalanceCheck {
     static void Check(bool ok,string name){
@@ -8,7 +8,7 @@ public static class BalanceCheck {
     public static void Profile(HeroBalance b){
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
         var g=Object.FindFirstObjectByType<GameClock>();
-        g.SendMessage("Start");
+        typeof(GameClock).GetMethod("Start",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(g,null);
         Check(g.Age==b.startAge && g.HP==b.maxHP && g.Attack==b.initialAttack &&
               Mathf.Approximately(g.MoveSpeed,b.initialSpeed),"active player profile");
         Check(g.Arena.TryGetHealth("demon-king",out var boss,out _) && boss==b.bossHP &&
@@ -86,6 +86,29 @@ public static class BalanceCheck {
         Check(g.HitStop>0 && HP("demon-king")==1000 && a.StoredDamage==20,"slow holds first hit");
         g.Tick(1.12,z,r,true,false,false,true);
         Check(g.Combo==3 && a.StoredHits==3 && a.StoredDamage==80 && HP("demon-king")==1000,"spin banks double damage");
+        var bow=new PracticeArena();bow.Enter(3);
+        for(int i=0;i<263;i++)bow.Step(1f/120,z);
+        Check(!bow.Strike(z,-r,20,false,false),"wrong way cannot parry");
+        Check(bow.Strike(z,r,20,false,false),"parry approaching arrow");
+        var rebound=new PracticeArena();
+        Check(rebound.Restore(bow.Capture(),0),"save reflected arrow");
+        for(int n=0;n<60;n++)rebound.Step(1f/120,z);
+        Check(rebound.TryGetHealth("archer",out var archerHp,out _) && archerHp==40,"reflected damage");
+        var pack=new PracticeArena();pack.Enter(2);pack.AdvanceYear(10);
+        pack.Slash(4*r,r,40);
+        Check(pack.Count(2)==1 && pack.TryGetHealth("slime-1",out var injured,out _) && injured==20,"slime splash");
+        foreach(int room in new[]{5,7}){
+            var wave=new PracticeArena();wave.AdvanceYear(30);wave.Enter(room);
+            for(int i=0;i<240 && wave.Projectiles==0;i++)wave.Step(1f/120,z);
+            int count=wave.Projectiles;
+            Check(wave.Strike(r*2,r,1,true,false) && wave.Projectiles<count,"spin clears "+room);
+        }
+        var many=new PracticeArena();
+        many.AdvanceYear(10);many.Enter(2);
+        many.Strike(r*3,r,40,true,true);
+        Check(many.StoredHits==2 && many.Count(2)==2,"two targets marked");
+        many.ReleaseEcho(z);
+        Check(many.Count(2)==0 && many.StoredDamage==0 && many.Falling==2,"simultaneous echo kills");
         var memory=new PracticeArena();
         Check(memory.Restore(a.Capture(),4) && memory.StoredDamage==80,"echo saved");
         g.Tick(.01,z,r,false,false,false,false);
@@ -101,11 +124,18 @@ public static class BalanceCheck {
         Check(a.Count(3)==0 && a.Falling==1,"finisher and fall");
         g.Tick(.6,z,r,false,false,false,false);
         Check(a.Falling==0,"fall expires");
-        foreach(int hit in new[]{500,750}){
+        foreach(int hit in new[]{300,500,699,700,750}){
             var boss=new PracticeArena();boss.Enter(6);
             boss.Slash(r*4,r,hit);
-            for(int n=0;n<480 && boss.Projectiles==0;n++)boss.Step(1f/120,z);
-            Check(boss.Projectiles==(hit==500?12:18),"boss barrage "+hit);
+            for(int n=0;n<840 && boss.Projectiles==0;n++){
+                boss.Step(1f/120,z);
+                if(n==100){
+                    var copy=new PracticeArena();
+                    Check(copy.Restore(boss.Capture(),0) && copy.Phase==boss.Phase,"phase restore");
+                    boss=copy;
+                }
+            }
+            Check(boss.Projectiles==(hit<700?12:18),"boss barrage "+hit);
         }
         g.Restart();
     }

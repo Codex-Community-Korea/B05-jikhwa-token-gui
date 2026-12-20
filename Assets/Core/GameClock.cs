@@ -12,7 +12,7 @@ public sealed partial class GameClock : MonoBehaviour
     public static HeroBalance Rules => HeroBalance.Current;
     public int Age => Rules.startAge + Years;
     public float MoveSpeed => Rules.initialSpeed * Speed / 100f;
-    public int Attack => Rules.Power(Training,Blade,Crystal)+EdgeBonus+(Ally?5:0);
+    public int Attack => Rules.Power(Training,Blade,Crystal)+EdgeBonus+(Ally?5:0)+(Route=="약속의 옆문" && Years>=30?5:0);
     public int Speed => Rules.SpeedPercent(Years);
     double bank;
     public float Reserve => (float)bank;
@@ -185,7 +185,7 @@ public sealed partial class GameClock : MonoBehaviour
             float s=(float)step;
             Vector2 pos=hero.position;
             if(roll>1e-7) pos+=rollDir*(Rules.rollSpeed*s);
-            else pos+=Vector2.ClampMagnitude(move,1)*(MoveSpeed*s);
+            else pos+=Vector2.ClampMagnitude(move,1)*(MoveSpeed*s*(Arena.Warping?.52f:1));
             var bounds=Limits;
             pos.x=Mathf.Clamp(pos.x,-bounds.x,bounds.x);
             pos.y=Mathf.Clamp(pos.y,-bounds.y,bounds.y);
@@ -194,7 +194,7 @@ public sealed partial class GameClock : MonoBehaviour
                 pos.x=Mathf.Clamp(pos.x,-7.6f,7.6f);
                 pos.y=Mathf.Clamp(pos.y,-9.3f,-4.1f);
             }else if(Arena.Room==1)pos=WalkRoad(hero.position,pos);
-            else pos=CastleFloor(Arena.Room,pos);
+            else pos=ForestFloor(hero.position,CastleFloor(Arena.Room,pos));
             hero.position=pos;
             if(!title && AutoTravel(move))break;
             chainTime-=step;shake-=step;
@@ -400,7 +400,7 @@ public sealed partial class GameClock : MonoBehaviour
         if(InYard && fast && Vector2.Distance(hero.position,dummy)<=2.1f && heard.Add("practice")){SceneText("practice");return;}
         noticeTime-=Time.unscaledDeltaTime;
         KeyboardTick(Mathf.Min(.25f,Time.unscaledDeltaTime),d,arrows,strike,dodge,fast,slow);
-        if(lesson==8 && (Arena.Room!=1 || InYard || Ended))lesson=0;
+        if(lesson==8 && (Arena.Room!=1 || Inside || InYard || Ended || d.sqrMagnitude>0))lesson=0;
         StoryEvents(beforeRoom,beforeTraining);
 
     }
@@ -477,6 +477,11 @@ public sealed partial class GameClock : MonoBehaviour
             float progress=1-(float)slash/.19f;
             if(swing==3){
                 angle+=progress*360;
+                for(int i=0;i<48;i++){
+                    float rad=(angle-i*7.5f)*Mathf.Deg2Rad;
+                    int size=2+(47-i)%24/5;
+                    Box(a+Mathf.Cos(rad)*105,b+Mathf.Sin(rad)*105,size,size,Slowing?"68F6FF":"FFCE52");
+                }
                 HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),246,Mathf.Min(7,(int)(progress*8)),angle+180);
             }
             HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),swing==3?246:208,Mathf.Clamp((int)((.19-slash)*8/.19),0,7),angle);
@@ -492,6 +497,7 @@ public sealed partial class GameClock : MonoBehaviour
             DrawLesson();
             GUI.matrix=old;return;
         }
+        if(winding && !Ended && !Slots.Open && !Journal && !helpOpen) SkyYears();
         DrawStatus();
         if(speech.Count>0){DrawStory();GUI.matrix=old;return;}
         if(!Ended && !Journal && !Slots.Open){
@@ -504,11 +510,16 @@ public sealed partial class GameClock : MonoBehaviour
                     Box(40,101,275,32,"171527EB");
                     Label(49,104,Arena.StoredHits>0?$"시간 베기  {Arena.StoredHits}타   피해 {Arena.StoredDamage}":chain==3?"회전 베기   치명타 ×2":$"{chain}타   /   3타 회전 베기",15,"78F5FF");
                 }
-                if(Inside || AtKnight || AtHerb || winding || noticeTime>0 || FindDoor(out _))
+                if(Inside || AtKnight || AtHerb || AtStall || AtStudent || winding || noticeTime>0 || FindDoor(out _))
                 {
                     float line=(HeroPoint-Scroll).y>465?145:512;
                     Box(26,line,708,35,"171527E8");
-                    Label(34,line+4,winding?NextChange():Hint(),15,"FFE1A1");
+                    string hint=winding?NextChange():Hint();
+                    if(winding && hint.Length>42){
+                        int cut=hint.LastIndexOf(" · ",41,System.StringComparison.Ordinal);
+                        if(cut>0)hint=hint.Substring(0,cut)+" 외";
+                    }
+                    Label(34,line+4,hint,15,"FFE1A1");
                 }
             }
         }

@@ -119,8 +119,8 @@ public sealed partial class GameClock
     }
 
     bool winding;
-    static readonly string[] paths={"궁수의 외벽","골렘의 정문","약속의 옆문"};
-    readonly int[] records=new int[3];
+    static readonly string[] paths={"궁수의 외벽","골렘의 정문","약속의 옆문","무너진 틈"};
+    readonly int[] records=new int[paths.Length];
     const string PathKey="FastForwardHero.RouteBest.";
     void ReadRecords(){
         for(int i=0;i<paths.Length;i++) records[i]=PlayerPrefs.GetInt(PathKey+i,0);
@@ -136,7 +136,7 @@ public sealed partial class GameClock
     }
     public string PathRecords(){
         string text="길별 최연소    ";
-        for(int i=0;i<3;i++) text+=paths[i]+"  "+(records[i]==0?"—":records[i]+"세")+"     ";
+        for(int i=0;i<paths.Length;i++) text+=paths[i]+"  "+(records[i]==0?"—":records[i]+"세")+"     ";
         return text;
     }
     public string NextChange(){
@@ -159,6 +159,11 @@ public sealed partial class GameClock
         int slimes=Arena.Count(2);
         if(slimes>0 && slimes<Rules.slimeCap) Consider((Years/Rules.splitEvery+1)*Rules.splitEvery,"분열");
         if(Deposit>=0) Consider(Deposit+10*((Years-Deposit)/10+1),"이자");
+        Consider(10,"수련장에 청년 등장");
+        Consider(30,"경비대장 취임 · 떡집 폐업");
+        Consider(40,"외벽 통로 개방 · 검술 교실");
+        Consider(50,"경비대장 은퇴");
+        Consider(60,"제자의 첫 근무");
         Consider(5,"돌다리 복구");
         if(!Ally && KnightYear>=0)Consider(KnightYear+10,"기사 합류");
         Consider(10,"마을 번영 · 약값 4금");
