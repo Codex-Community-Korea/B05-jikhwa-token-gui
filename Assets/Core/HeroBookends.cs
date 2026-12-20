@@ -27,7 +27,7 @@ public sealed partial class GameClock {
         Trim(234,468,212,50,"211E2B");
         Label(253,479,"C   자동 저장 이어하기",16,"FFE1A1");
         Trim(456,468,265,50,"211E2B");
-        Label(476,479,"F   저장 슬롯과 마왕전 체험",16,"FFE1A1");
+        Label(476,479,"F   저장 슬롯",16,"FFE1A1");
         Label(54,540,noticeTime>0?notice:"Esc   타이틀로",16,"FFE1A1");
     }
 }

@@ -1,14 +1,33 @@
 using UnityEngine;
 public sealed partial class GameClock {
     // Use the existing Kingdom ground, leaving the east road open.
-    static void RoadEnds(float left,float top,float sx,float sy){
-        var sheet=WorldArt.Get("Kingdom");
+    void RoadEnds(float left,float top,float sx,float sy){
+        var sheet=MapImage("Kingdom");
         void Tile(int x,int y,int w,int h,int u,int v,int tw=0,int th=0){
             var bounds=Rect.MinMaxRect(Mathf.Round(left+x*sx),Mathf.Round(top+y*sy),
                 Mathf.Round(left+(x+w)*sx),Mathf.Round(top+(y+h)*sy));
             GUI.DrawTextureWithTexCoords(bounds,sheet,new Rect(u/2840f,1-(v+(th>0?th:h))/2048f,
                 (tw>0?tw:w)/2840f,(th>0?th:h)/2048f));
         }
+        // Cover the nine painted direction posts with local road, turf and curb tiles.
+        void Post(int x,int y,int u,int v){
+            Tile(x,y,46,21,u,v);
+            Tile(x+16,y+21,12,17,u+16,v+21);
+        }
+        Post(129,902,1018,1176);
+        Post(631,934,629,889);
+        // Preserve the rounded edge of the plaza and the grass around the south bend.
+        Tile(1350,1101,47,10,1292,1080);
+        Tile(1350,1111,47,12,1300,1122);
+        Tile(1367,1123,14,16,1334,1128);
+        Post(1830,523,1010,1150);
+        Tile(2293,536,47,21,2311,571);
+        Tile(2309,557,14,17,2334,565);
+        Post(183,1313,185,1351);
+        Post(1673,1337,1718,1347);
+        Tile(783,1761,47,21,772,1736);
+        Tile(799,1782,13,17,814,1777);
+        Post(1134,1899,1182,1898);
         // West gate. Leave the flag and both watchtowers intact.
         Tile(0,934,55,143,1000,1138);
         Tile(0,1077,28,6,1000,1281);

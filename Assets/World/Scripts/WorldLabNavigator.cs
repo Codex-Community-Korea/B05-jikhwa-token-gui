@@ -162,10 +162,10 @@ namespace FastForwardHero.World
             if (keys.digit7Key.wasPressedThisFrame) VisitRuins();
             for (int i = 0; i < Places.Length; i++)
                 if (keys[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) Visit(i);
-            bool left = keys.aKey.isPressed || keys.leftArrowKey.isPressed;
-            bool right = keys.dKey.isPressed || keys.rightArrowKey.isPressed;
-            bool up = keys.wKey.isPressed || keys.upArrowKey.isPressed;
-            bool down = keys.sKey.isPressed || keys.downArrowKey.isPressed;
+            bool left = keys.leftArrowKey.isPressed;
+            bool right = keys.rightArrowKey.isPressed;
+            bool up = keys.upArrowKey.isPressed;
+            bool down = keys.downArrowKey.isPressed;
 #else
             if (Input.GetKeyDown(KeyCode.Tab)) ToggleButtons();
             if (Input.GetKeyDown(KeyCode.F)) UsePassage();
@@ -173,19 +173,23 @@ namespace FastForwardHero.World
             if (Input.GetKeyDown(KeyCode.Alpha7)) VisitRuins();
             for (int i = 0; i < Places.Length; i++)
                 if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) Visit(i);
-            bool left = Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
-            bool right = Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
-            bool up = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
-            bool down = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+            bool left = Input.GetKey(KeyCode.LeftArrow);
+            bool right = Input.GetKey(KeyCode.RightArrow);
+            bool up = Input.GetKey(KeyCode.UpArrow);
+            bool down = Input.GetKey(KeyCode.DownArrow);
+#endif
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+            bool sprint = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed;
+#else
+            bool sprint = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 #endif
             var direction = new Vector2((right ? 1 : 0) - (left ? 1 : 0), (down ? 1 : 0) - (up ? 1 : 0));
             if (direction == Vector2.zero)
             {
                 marker.sprite = Frame(0);
-                marker.flipX = false;
                 return;
             }
-            Vector2 delta = direction.normalized * (MoveSpeed * Time.unscaledDeltaTime);
+            Vector2 delta = direction.normalized * (MoveSpeed * (sprint ? 1.65f : 1f) * Time.unscaledDeltaTime);
             Vector2 previous = point;
             Move(delta);
             distance += Vector2.Distance(previous, point);

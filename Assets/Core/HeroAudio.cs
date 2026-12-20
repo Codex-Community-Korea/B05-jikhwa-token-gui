@@ -40,6 +40,7 @@ public sealed partial class GameClock {
         }
     }
     void LateUpdate(){
+        PrepareSeason();
         if(layers==null) return;
         bool menu=Journal || Slots.Open;
         bool slow=!menu && !title && Slowing;

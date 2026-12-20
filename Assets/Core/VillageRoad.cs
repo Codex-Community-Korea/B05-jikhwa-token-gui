@@ -89,7 +89,7 @@ public sealed partial class GameClock {
     public static readonly Vector2 HallDoor=new Vector2(-8.72f,2.04f);
     public static readonly Vector2 HallExit=new Vector2(-6.5f,-6);
     void SwitchHall(){
-        InYard=!InYard;
+        ClearTrail();InYard=!InYard;trained=false;
         hero.position=InYard?Yard:HallDoor+Vector2.down*1.52f;
         facing=Vector2.right;
         StopPractice();roll=slash=flash=noticeTime=0;

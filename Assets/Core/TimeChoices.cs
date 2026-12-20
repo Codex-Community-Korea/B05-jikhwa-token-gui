@@ -32,12 +32,10 @@ public sealed partial class GameClock {
         }else if(Arena.Room==1){
             var p=Pixel(KnightSpot);
             WorldArt.Center("NpcWoundedKnight",p.x,p.y-2,51);
-            Board(p+new Vector2(0,-31),AtKnight?"Enter · 치료":"부상 기사");
         }else if(Arena.Room==2 && !Herb){
             var p=Pixel(HerbSpot);
             Box(p.x-2,p.y-12,4,21,"9BCC56");
             Box(p.x-11,p.y-9,10,6,"48DA92");Box(p.x+2,p.y-15,9,7,"B1F688");
-            Board(p+new Vector2(0,-22),AtHerb?"Enter · 채집":"치유초");
         }
     }
 }

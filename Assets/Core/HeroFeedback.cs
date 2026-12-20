@@ -40,7 +40,7 @@ public sealed class HeroFeedback : MonoBehaviour {
         EnterRoom(); hits.Clear(); red=0; roomTime=0; hp=game.HP; room=game.Arena.Room; phase=game.Arena.Phase;
     }
     void LateUpdate(){
-        if(!game || game.title || game.Slots.Open || game.Journal) return;
+        if(!game || game.title || game.Defeated || game.TimeSelecting || game.Slots.Open || game.Journal) return;
         float dt=Time.unscaledDeltaTime;
         clock+=dt; awardTime-=dt; roomTime-=dt; red-=dt;
         if(awardTime<=0 && awards.Count>0){message=awards.Dequeue();awardTime=2;}
@@ -55,7 +55,7 @@ public sealed class HeroFeedback : MonoBehaviour {
         for(int i=hits.Count-1;i>=0;i--) if(clock-hits[i].born>.55f) hits.RemoveAt(i);
     }
     void OnGUI(){
-        if(!game || game.title || game.ReadingDialogue || !game.showDebug || game.Journal || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
+        if(!game || game.title || game.Defeated || game.TimeSelecting || game.ReadingDialogue || !game.showDebug || game.Journal || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
         var old=GUI.matrix; int depth=GUI.depth;
         GUI.depth=-12;
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);

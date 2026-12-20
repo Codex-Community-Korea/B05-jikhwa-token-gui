@@ -50,7 +50,7 @@ public sealed partial class GameClock
             }else if(Gold<10) Notify("예금하려면 금화 10개가 필요합니다.");
             else{
                 Deposit=Years; Gold-=10;
-                Notify("금화 10개를 맡겼습니다. 10년마다 5개씩 늘어납니다. Enter로 찾으세요.");
+                Notify("금화 10개를 맡겼습니다. 10년마다 5개씩 늘어납니다. Z로 찾으세요.");
             }
             return true;
         }
@@ -73,7 +73,7 @@ public sealed partial class GameClock
         if(mapOpen){DrawAtlas();return;}
         if(journalPage!=0){ DrawBadgePage(); return; }
         Box(32,511,896,40,"211E2B");
-        Label(252,518,"Enter   마을 지도         좌우 방향키   업적 도감 보기",17,"FFE1A1");
+        Label(252,518,"Z   마을 지도         좌우 방향키   업적 도감 보기",17,"FFE1A1");
         Box(67,86,826,430,"111C30");
         Box(67,86,826,5,"F3CA78");
         Label(97,105,"모험 수첩    /    "+names[Arena.Room],23,"FFD077");
@@ -92,7 +92,7 @@ public sealed partial class GameClock
         Label(502,354,$"처치 {Kills}     M  효과음  {(muted?"꺼짐":"켜짐")}",16,"A5EBDA");
         Box(95,398,766,1,"355064");
         Label(97,417,"마을 "+Town+" · 회복약 "+Price+"금     /     "+KnightStatus+"     /     마왕 "+(Years>=30?"8방향 폭발":Years>=20?"십자 폭발":"기본 돌진")+"",15,"C8D7E1");
-        Label(97,453,"지역 이동 시 자동 저장됩니다. 시작 화면 또는 패배 화면에서 C로 이어 하세요.",15,"C8D7E1");
+        Label(97,453,"지역 이동 시 자동 저장됩니다. 타이틀이나 패배 화면에서 이어하기를 선택하세요.",15,"C8D7E1");
     }
     static void Vendor(int x,string name,string color){
         Box(x-18,259,36,7,"203D3C");
@@ -115,10 +115,8 @@ public sealed partial class GameClock
         }
         for(int i=0;i<8;i++) Box(246+i*65,313,22,3,"645F89");
 
-        Box(40,100,280,58,"172637");
     }
 
-    bool winding;
     static readonly string[] paths={"궁수의 외벽","골렘의 정문","약속의 옆문","무너진 틈"};
     readonly int[] records=new int[paths.Length];
     const string PathKey="FastForwardHero.RouteBest.";

@@ -2,7 +2,9 @@
 
 [Mac 실행본 다운로드](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-village-integration/Releases/HeroMac.zip) · [타이틀](Docs/MacPlaytest/Title.png) · [수련장 입장](Docs/MacPlaytest/Hall.png) · [조작법](Docs/MacPlaytest/PLAY.md) · [마을 실행 화면](Docs/MacPlaytest/Village.png) · [프롤로그](Docs/MacPlaytest/Intro.png) · [변경 기록](Assets/World/PlanAdditions.md)
 
-Unity 6000.4.5f1에서 빌드했다. 타이틀에서 방향키와 Enter 또는 마우스로 새 게임, 이어하기, 설정, 종료를 선택한다. 마을에서 건물 이름이 보이면 입구에서 Enter로 들어간다. 타이틀에서 F8을 누르면 WorldLab으로 이동하고 다시 F8을 누르면 돌아온다. 기존 Windows 빌드와 저장 위치가 다르다.
+Unity 6000.4.5f1에서 빌드했다. 타이틀에서 방향키와 Z 또는 마우스로 새 게임, 이어하기, 설정, 종료를 선택한다. 마을에서 건물 이름이 보이면 입구에서 Z로 들어간다. 타이틀에서 F8을 누르면 WorldLab으로 이동하고 다시 F8을 누르면 돌아온다. 기존 Windows 빌드와 저장 위치가 다르다.
+
+방향키로 이동하고 Shift로 달린다. Z로 공격하며, 구르기가 끝난 뒤 0.5초 안에 Z를 다시 누르면 [이동 궤적을 벤다](Docs/MacPlaytest/Cut.png). Q를 누르면 [계절과 이동 연도](Docs/MacPlaytest/Jump.png)를 고를 수 있다. [이끼 숲](Docs/MacPlaytest/Return.png) 북동쪽 돌문을 통과하면 [용의 둥지](Docs/MacPlaytest/Nest.png)로 이어진다.
 
 마을 실내와 시간 선택, 프롤로그와 수련장 튜토리얼, 지형 미니맵, NPC 세대교체, 지역별 시간 변화와 3단계 마왕전을 통합했다. Esc로 튜토리얼을 건너뛰고 자유 이동 중 F1로 도움말을 볼 수 있다. P 또는 F11로 전체화면을 전환한다. 숲으로 가려면 다리를 건너 마을 동쪽 길 끝까지 이동한다. [변경 기록](Assets/World/PlanAdditions.md)을 참고한다. 아래 Windows 배포 정보는 이전 버전 기준이다.
 
@@ -18,7 +20,7 @@ Unity 6000.4.5f1에서 빌드했다. 타이틀에서 방향키와 Enter 또는 �
 
 ## 빨리감기 히어로
 
-18세에 시작해 80세가 되기 전에 마왕을 쓰러뜨리는 키보드 전용 2D 액션 RPG입니다. 시간을 감을수록 이동이 느려지고, 허수아비를 베면서 보낸 해에만 공격력이 오릅니다.
+18세에 시작해 80세가 되기 전에 마왕을 쓰러뜨리는 키보드 전용 2D 액션 RPG입니다. 시간을 감을수록 이동이 느려지고, 허수아비를 벤 뒤 곁에서 Q로 수련한 해에 공격력이 오릅니다.
 
 ### 최신 Windows 실행판
 
@@ -26,7 +28,7 @@ Unity 6000.4.5f1에서 빌드했다. 타이틀에서 방향키와 Enter 또는 �
 
 [마을의 시간 변화와 대화 화면](Docs/HeroArt/StoryYears)에서 초상화, 성문, 수련장과 대장간의 변화를 볼 수 있습니다.
 
-### 실행
+### 이전 Windows 배포본 실행
 
 1. Unity Hub에서 이 저장소의 최상위 폴더를 프로젝트로 추가합니다. 사용한 버전은 Unity 6000.3.28f1입니다.
 2. Assets/Main.unity를 열고 Play를 누릅니다. Windows에서는 맑은 고딕을 사용합니다.

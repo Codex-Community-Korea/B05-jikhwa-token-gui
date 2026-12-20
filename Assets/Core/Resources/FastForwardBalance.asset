@@ -51,5 +51,5 @@ MonoBehaviour:
   practiceDamage: 20
   wardenDamage: 20
   youngDamage: 20
-  rollSpeed: 13
+  rollSpeed: 11.05
   rollImmunity: 0.32

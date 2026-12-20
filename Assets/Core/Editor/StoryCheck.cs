@@ -32,27 +32,60 @@ public static class StoryCheck {
             g.Restart();var snapshot=g.CapturePlayer();snapshot.years=year;
             Check(g.RestorePlayer(snapshot) && g.TreeStage==(year<10?0:year<30?1:year<50?2:3),"restored town "+year);
         }
+        foreach(var dir in new[]{Vector2.left,Vector2.up,Vector2.down,Vector2.right,
+                GameClock.Direction(1,1),GameClock.Direction(-1,1),GameClock.Direction(-1,-1),GameClock.Direction(1,-1)}){
+            g.Restart();
+            Call("PlayField",.03,dir,false,false,false,false,false);
+            Call("PlayField",.03,Vector2.zero,false,false,false,false,false);
+            Check(g.CapturePlayer().facing==dir.normalized && g.CapturePlayer().cooldown<=0,"release "+dir);
+            Call("PlayField",.01,Vector2.zero,true,false,false,false,false);
+            Check((Vector2)t.GetField("slashDir",flags).GetValue(g)==dir.normalized && g.CapturePlayer().cooldown>0,"Z "+dir);
+        }
+        g.Restart();
+        g.hero.position=GameClock.HomeDoor;
+        Call("PlayField",.01,Vector2.zero,true,false,false,false,false);
+        Check(g.CapturePlayer().interior==4 && g.CapturePlayer().cooldown<=0,"Z interacts before attacking");
+        g.Restart();
+        Call("OpenJump");Call("PickTime",2,5,false,true);
+        Check(g.Years==0 && g.Progress==0,"cancel time choice");
+        for(int i=1;i<=4;i++){
+            Call("OpenJump");Call("PickTime",1,-1,true,false);
+            Call("StepJump",.4f);Call("StepJump",.016f);Call("StepJump",.5f);
+            Check(g.Years==i/4 && g.Season==i%4,"season "+i);
+        }
+        Call("OpenJump");Call("PickTime",2,8,true,false);
+        Call("StepJump",.4f);Call("StepJump",.016f);Call("StepJump",.5f);
+        Check(g.Years==10 && g.Season==2 && g.Reserve==10,"annual events during jump");
+        g.Restart();
         Call("BeginStory");
         Check((int)t.GetField("lesson",flags).GetValue(g)==1 && !g.InYard && g.Arena.Room==1 && q.Count==0,"peaceful village");
         g.Restart();
         Call("BeginStory");
         int Stage()=>(int)t.GetField("lesson",flags).GetValue(g);
-        for(int i=0;i<5;i++)Call("TickIntro",true,false,.02f);
+        for(int i=0;i<5;i++)Call("TickIntro",true,.02f);
         Check(Stage()==4 && g.Years==0,"hourglass");
-        Call("TickIntro",false,true,100f);
-        Call("TickIntro",false,true,100f);
+        void Jump(){
+            int before=g.Years;
+            Call("OpenJump");
+            Call("PickTime",0,10,true,false);
+            Call("StepJump",.4f);
+            Check(g.Years==before,"wait for full black");
+            Call("StepJump",.016f);
+            Call("StepJump",.5f);
+        }
+        Jump();
         Check(g.Years==1,"first year capped");
-        Call("TickIntro",true,false,.02f);
+        Call("TickIntro",true,.02f);
         Check(g.InYard && Stage()==5,"yard");
-        void Frame(Vector2 aim,bool dodge,bool fast)=>Call("RunPractice",.05,aim,dodge,fast);
-        Frame(Vector2.left,false,true);
-        Check(Stage()==5,"wrong input");
-        Frame(Vector2.right,false,false);
+        void Frame(bool strike,bool dodge=false)=>Call("RunPractice",.05,strike,dodge);
+        Frame(false);
+        Check(Stage()==5,"no attack without Z");
+        Frame(true);
         Check(Stage()==6,"dummy hit");
-        for(int i=0;i<500 && Stage()==6;i++)Frame(Vector2.right,false,true);
+        Jump();
         Check(Stage()==7 && g.Training==1,"trained");
-        Frame(Vector2.zero,true,false);
-        for(int i=0;i<22;i++)Frame(Vector2.zero,false,false);
+        Frame(false,true);
+        for(int i=0;i<22;i++)Frame(false);
         Check(Stage()==8 && !g.InYard,"returned to village");
         g.Restart();
         Call("SceneText","intro");

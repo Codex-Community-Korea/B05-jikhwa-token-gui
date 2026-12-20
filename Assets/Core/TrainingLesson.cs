@@ -6,8 +6,8 @@ public sealed partial class GameClock
     bool lessonRolled;
 
     string LessonHint => lesson switch {
-        5 => "검을 들어 보게. 오른쪽 방향키 → 로 허수아비를 베어 보게.",
-        6 => "좋아! Q와 → 를 함께 꾹 눌러 보게. 1년이 지나면 검술이 늘 걸세.",
+        5 => "검을 들어 보게. Z로 허수아비를 베어 보게.",
+        6 => "좋아! Q로 시간 선택을 열고 1년 수련을 확인하게.",
         7 => lessonRolled ? "잘 피했군! 마을로 돌아가 보세." :
             $"수련 {Training-trainingAtFirstHit}년 성공! 이번엔 Space를 눌러 앞으로 굴러 보게.",
         _ => ""

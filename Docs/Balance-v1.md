@@ -16,14 +16,14 @@ Unity 6000.3.28f1 프로젝트 Hero의 Assets/Core만 갱신했다. 현재 사�
 | 플레이어 | startAge 18, ageLimit 80, maxHP 100, initialAttack 20, initialSpeed 5 | 80세 도달 시 종료. 이동 속도는 초당 월드 단위 |
 | 성장 | attackPerYear 1, speedLossPercent 1 | 훈련한 해만 공격 증가. 속도는 경과 1년마다 시작 속도의 1%씩 감소 |
 | 조작 | attackCooldown 0.5, rollCooldown 1.5, rollDuration 0.3 | 실제 초. 구르기 시작부터 재사용까지 1.5초 |
-| 시간 | yearsPerSecond 2, secondsPerYear 1, slowRate 0.25 | Q 1초당 2년. 매년 E 1초. E는 적과 투사체에만 적용 |
+| 시간 | yearsPerSecond 2, secondsPerYear 1, slowRate 0.25 | Q로 연도와 계절을 선택. 매년 E 1초. E는 적과 투사체에만 적용 |
 | 슬라임 | slimeHP 40, slimeDamage 8, splitEvery 10, slimeCap 8 | 생존 개체만 분열 |
 | 골렘 | golemHP 200, golemDamage 25, immuneUntilCracked 켬, crackYear 30, crackedHP 1 | 30년 경과 시 면역 해제와 HP 1. 공격은 미구현 |
 | 해골 궁수 | archerHP 60, archerDamage 12, archerPeriod 1.5 | 적 시간 기준 첫 발과 반복 주기 |
 | 용 | eggHP 20, hatchYear 20, youngHP 120, adultYear 40, adultHP 240, adultDamage 30 | 세계 시작부터 20년과 40년, 기본 나이 38세와 58세. 살아 있을 때만 다음 단계 최대 체력으로 전환 |
 | 마왕 | bossHP 1000, bossBasic 20, bossSpecial 35 | 기존 돌진과 탄막에 각각 적용 |
 
-기존 명검 +10, 수정 +5, 시험 화살과 수정 수호자 피해 20, 구르기 속도 13과 무적 0.32초는 유지했다. 지속시간이 늘어 한 번의 구르기 거리는 장애물이 없는 곳에서 약 3.9가 된다. 일반 전투의 피격 무적과 기존 마을 사건의 날짜는 변경하지 않았다.
+기존 명검 +10, 수정 +5, 시험 화살과 수정 수호자 피해 20, 구르기 무적 0.32초는 유지했다. 속도 11.05로 0.3초 구르면 3.315만큼 이동한다. 종료 후 0.5초 안에 Z를 새로 누르면 경로에서 0.6 이내의 적마다 일반 공격력만큼 한 번 피해를 준다. 일반 전투의 피격 무적과 기존 마을 사건의 날짜는 변경하지 않았다.
 
 ## 현서님과 공유할 인터페이스
 

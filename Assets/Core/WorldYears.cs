@@ -5,7 +5,6 @@ public sealed partial class GameClock {
     // Derive visuals from saved time, never from the number of frames spent in town.
     public int TreeStage=>Years>=50?3:Years>=30?2:Years>=10?1:0;
     static readonly Dictionary<(string,int),Texture2D> ageArt=new Dictionary<(string,int),Texture2D>();
-    static Texture2D trees;
     static void AgeSprite(string key,int stage,float x,float y,float h,bool flip=false){
         if(stage==0){WorldArt.Center(key,x,y,h,flip);return;}
         if(!ageArt.TryGetValue((key,stage),out var sprite) || !sprite){
@@ -41,16 +40,15 @@ public sealed partial class GameClock {
             sprite,flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));
     }
     void TownTrees(){
-        if(!trees)trees=Resources.Load<Texture2D>("TownYears");
         int stage=TreeStage;
         float size=stage==0?74:stage==1?100:stage==2?124:138;
         void Tree(float x,float y,bool flip){
             float u=(stage%2)*.5f;
             WorldArt.Center("Shadow",x,y-3,size*.13f);
             float v=stage<2?.553f:.02f;
-            GUI.DrawTextureWithTexCoords(new Rect(x-size/2,y-size,size,size),
-                trees,new Rect(u+(flip?.497f:.003f),v,flip?-.494f:.494f,stage<2?.445f:.525f));
-            if(stage<2)return;
+            SeasonTree(new Rect(x-size/2,y-size,size,size),
+                new Rect(u+(flip?.497f:.003f),v,flip?-.494f:.494f,stage<2?.445f:.525f));
+            if(Season!=2)return;
             for(int i=0;i<5;i++){
                 float t=Mathf.Repeat(fxClock*.23f+i*.2f,1);
                 float dx=Mathf.Sin(i*41+t*5)*size*.39f;

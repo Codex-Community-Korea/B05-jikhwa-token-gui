@@ -65,20 +65,8 @@ public sealed partial class GameClock {
     // Extend the floor past the old fixed room frame. The playable bounds are unchanged.
     void ExtendRoom(){
         var v=ScreenRect;
-        if(InYard || Inside){
-            float offset=InYard?300:0;
-            Box(v.x,v.y+offset,v.width,v.height,"482D31");
-            for(int y=100;y>=v.y-40;y-=34){
-                Box(v.x,y+offset-32,v.width,30,"614039");
-                Box(v.x,y+offset-31,v.width,3,"815244");
-            }
-            for(int i=0;i<(int)(v.height/20)+1;i++){
-                float y=offset+v.y+100+i*20;
-                Box(v.x,y,v.width,18,i%2==0?"7B4937":"6F4134");
-                Box(v.x,y,v.width,2,"9F6447");
-                for(float x=v.x+(i%2)*58;x<v.xMax;x+=116)Box(x,y,3,18,"422936");
-            }
-        }else if(Arena.Room==7){
+        if(InYard || Inside)return;
+        if(Arena.Room==7){
             Box(v.x,v.y,v.width,v.height,"282342");
             for(float x=v.x;x<v.xMax;x+=64){
                 Box(x,v.y,61,65,"3C315C"); Box(x,v.yMax-64,61,65,"3C315C");
@@ -86,22 +74,34 @@ public sealed partial class GameClock {
         }else if(Arena.Room==6){
             var b=new Rect(v.x-6,v.y-6,v.width+12,v.height+12);
             float w=.48f*b.width/896,h=.396f*b.height/416;
-            GUI.DrawTextureWithTexCoords(b,WorldArt.Get("RuinsApproach"),new Rect(.5f-w/2,.432f-h/2,w,h));
+            GUI.DrawTextureWithTexCoords(b,MapImage("RuinsApproach"),new Rect(.5f-w/2,.432f-h/2,w,h));
             Box(b.x,b.y,b.width,b.height,"25102E94");
         }
+    }
+    // Snap the source grid to physical pixels without moving collision or travel coordinates.
+    internal static Rect DotRect(Rect rect,int cols,int rows){
+        var m=GUI.matrix;
+        float unit=DotSize;
+        float x=(Mathf.Round((rect.center.x*m.m00+m.m03)/unit-cols*.5f)*unit-m.m03)/m.m00;
+        float y=(Mathf.Round((rect.center.y*m.m11+m.m13)/unit-rows*.5f)*unit-m.m13)/m.m11;
+        return new Rect(x,y,cols*unit/m.m00,rows*unit/m.m11);
     }
     void FieldImage(string key,float u=0,float v=0,float w=1,float h=1){
         var lim=Limits;
         float x=(lim.x-8)*50,y=(lim.y-3.5f)*50;
         var rect=new Rect(32-x,94-y,896+2*x,416+2*y);
         var view=ScreenRect;
+        if(!drawingMini && (key=="ForestMap" || key=="DragonRoost")){
+            var ground=MapImage(key);
+            rect=DotRect(rect,ground.width,ground.height);
+        }
         if(!drawingMini && (rect.width<view.width+12 || rect.height<view.height+12)){
             var outer=new Rect(view.x-6+Scroll.x,view.y-6+Scroll.y,view.width+12,view.height+12);
             // Repeat only the outermost terrain when a very wide display exceeds a small map.
-            var tex=WorldArt.Get(key);
+            var tex=MapImage(key);
             GUI.DrawTextureWithTexCoords(outer,tex,new Rect(u+(outer.x-rect.x)*w/rect.width,1-v-(outer.yMax-rect.y)*h/rect.height,w*outer.width/rect.width,h*outer.height/rect.height));
         }
-        GUI.DrawTextureWithTexCoords(rect,WorldArt.Get(key),new Rect(u,1-v-h,w,h));
+        GUI.DrawTextureWithTexCoords(rect,MapImage(key),new Rect(u,1-v-h,w,h));
     }
     bool drawingMini;
     void DrawCompass(){

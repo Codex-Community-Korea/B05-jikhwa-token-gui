@@ -49,7 +49,7 @@ public sealed class HeroBalance : ScriptableObject
     [Min(0)] public int bladeBonus=10, crystalBonus=5, practiceDamage=20, wardenDamage=20;
     // TODO: Confirm the young dragon's damage and whether it needs its own attack pattern.
     [Min(0)] public int youngDamage=20;
-    [Min(.01f)] public float rollSpeed=13, rollImmunity=.32f;
+    [Min(.01f)] public float rollSpeed=11.05f, rollImmunity=.32f;
 
     public int Lifetime=>ageLimit-startAge;
     public int SpeedPercent(int years)=>Mathf.Max(0,100-years*speedLossPercent);
@@ -61,4 +61,3 @@ public sealed class HeroBalance : ScriptableObject
         rollCooldown=Mathf.Max(rollDuration,rollCooldown);
     }
 }
-

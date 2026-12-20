@@ -1,7 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using static GameClock;
 
-// Temporary practice menu. The shared world can use CapturePlayer/RestorePlayer directly.
+// Title, defeat and pause share the same four entries. Slot zero is read-only autosave.
+// Existing manual keys keep their original zero-based numbering.
 public sealed class Hourglass {
     [System.Serializable]
     class Save {
@@ -10,107 +11,76 @@ public sealed class Hourglass {
         public string arena;
     }
     readonly string prefix;
-    readonly Save[] slots=new Save[3];
-    int confirm=-1;
+    readonly Save[] entries=new Save[4];
+    readonly bool[] invalid=new bool[4];
+    int row,column,confirm=-1;
+    bool overwrite;
     string message="";
     public bool Open {get; private set;}
     public Hourglass(string prefix="FastForwardHero.Practice.v1."){ this.prefix=prefix; }
-    static int DemoYears(int i)=>Mathf.Clamp((i==1?23:60)-Rules.startAge,0,Rules.Lifetime-1);
-    static string DemoText(int i)=>$"{Rules.startAge+DemoYears(i)}세   /   감속 {DemoYears(i)*Rules.secondsPerYear:0.#}초";
-    static Save Demo(int i){
-        int years=DemoYears(i);
-        var arena=new PracticeArena();
-        arena.AdvanceYear(years);
-        arena.Enter(6);
-        return new Save{version=1,arena=arena.Capture(),player=new PlayerState{
-            route="마왕전 체험",years=years,training=years,reserve=years*Rules.secondsPerYear,hp=Rules.maxHP,arrow=8.5f,facing=Vector2.right}};
+    string Key(int i)=>prefix+(i==0?"auto":(i-1).ToString());
+    public void Toggle(bool loadOnly=false){
+        Open=!Open;confirm=-1;overwrite=false;message="";
+        row=loadOnly?0:1;column=1;
+        if(Open)InspectSaves();
     }
-    public void Toggle(){
-        row=0; column=1; Open=!Open; confirm=-1; message="";
-        if(!Open) return;
-        for(int i=0;i<3;i++){
-            slots[i]=null;
-            string key=prefix+i;
-            if(!PlayerPrefs.HasKey(key)){
-                if(i>0) slots[i]=Demo(i);
-                continue;
-            }
-            try {
-                var s=JsonUtility.FromJson<Save>(PlayerPrefs.GetString(key));
-                if(s!=null && s.version==1 && s.player!=null && s.player.Valid &&
-                    new PracticeArena().Restore(s.arena,s.player.years)) slots[i]=s;
-            } catch(System.ArgumentException){}
-            if(slots[i]==null) message="저장 데이터를 읽을 수 없습니다. 다른 칸을 선택하세요.";
-        }
-    }
-    // The title shows real saves only. Practice samples stay in the in-game menu.
-    Save[] reads=new Save[4];
     public void InspectSaves(){
-        for(int i=0;i<reads.Length;i++){
-            string key=prefix+(i==0?"auto":(i-1).ToString());
-            reads[i]=null;
-            if(!PlayerPrefs.HasKey(key))continue;
+        for(int i=0;i<entries.Length;i++){
+            entries[i]=null;
+            invalid[i]=PlayerPrefs.HasKey(Key(i));
+            if(!invalid[i])continue;
             try{
-                var s=JsonUtility.FromJson<Save>(PlayerPrefs.GetString(key));
+                var s=JsonUtility.FromJson<Save>(PlayerPrefs.GetString(Key(i)));
                 if(s!=null && s.version==1 && s.player!=null && s.player.Valid &&
-                    new PracticeArena().Restore(s.arena,s.player.years))reads[i]=s;
+                    new PracticeArena().Restore(s.arena,s.player.years)){
+                    entries[i]=s;invalid[i]=false;
+                }
             }catch(System.ArgumentException){}
         }
     }
     public string Describe(int i){
-        var p=reads[i]?.player;
-        return p==null?"비어 있음":$"{Rules.startAge+p.years}세    체력 {p.hp}    금화 {p.gold}";
+        var p=entries[i]?.player;
+        if(p==null)return invalid[i]?"읽을 수 없는 기록":"비어 있음";
+        return $"{Rules.startAge+p.years}세    체력 {p.hp}    금화 {p.gold}";
     }
     public bool ReadSlot(GameClock g,int i){
-        if(Open || i<0 || i>=reads.Length || !g.hero)return false;
-        var s=reads[i];
-        return s!=null && s.player.Valid && g.Arena.Restore(s.arena,s.player.years) && g.RestorePlayer(s.player);
+        if(i<0 || i>=entries.Length || !g.hero)return false;
+        var s=entries[i];
+        if(s==null || !s.player.Valid || !g.Arena.Restore(s.arena,s.player.years) || !g.RestorePlayer(s.player))return false;
+        Open=false;confirm=-1;return true;
     }
-    public bool Checkpoint(GameClock g){
-        if(g.Ended || Open || g.title || g.Route=="마왕전 체험") return false;
-        var save=new Save{version=1,player=g.CapturePlayer(),arena=g.Arena.Capture()};
-        try{
-            PlayerPrefs.SetString(prefix+"auto",JsonUtility.ToJson(save));
-            PlayerPrefs.Save();
-            return true;
-        }catch(PlayerPrefsException){ return false; }
-    }
-    public bool Continue(GameClock g){
-        if(Open || !g.hero || !PlayerPrefs.HasKey(prefix+"auto")) return false;
-        try{
-            var s=JsonUtility.FromJson<Save>(PlayerPrefs.GetString(prefix+"auto"));
-            return s!=null && s.version==1 && s.player!=null && s.player.Valid &&
-                g.Arena.Restore(s.arena,s.player.years) && g.RestorePlayer(s.player);
-        }catch(System.ArgumentException){ return false; }
-    }
-    public bool Store(GameClock g,int i){
-        if(!Open || i<0 || i>2 || (g.Ended || g.title)) return false;
-        if(confirm!=i && (slots[i]!=null || PlayerPrefs.HasKey(prefix+i))){
-            confirm=i;
-            return false;
-        }
+    bool Write(GameClock g,int index){
         var s=new Save{version=1,player=g.CapturePlayer(),arena=g.Arena.Capture()};
         try{
-            PlayerPrefs.SetString(prefix+i,JsonUtility.ToJson(s));
+            PlayerPrefs.SetString(Key(index),JsonUtility.ToJson(s));
             PlayerPrefs.Save();
-        }catch(PlayerPrefsException){ message="저장할 수 없습니다."; return false; }
-        slots[i]=s; confirm=-1; message="저장 완료   /   슬롯 "+(i+1);
+        }catch(PlayerPrefsException){message="저장할 수 없습니다.";return false;}
+        entries[index]=s;invalid[index]=false;
         return true;
     }
-    public bool Load(GameClock g,int i,bool original=false){
-        if(!Open || !g.hero || i<0 || i>2 || (i==0 && original)) return false;
-        var s=original?Demo(i):slots[i];
-        if(s==null || !s.player.Valid || !g.Arena.Restore(s.arena,s.player.years)) return false;
-        Open=false; confirm=-1;
-        return g.RestorePlayer(s.player);
+    public bool Checkpoint(GameClock g){
+        if(g.Ended || Open || g.title || g.Route=="마왕전 체험")return false;
+        return Write(g,0);
     }
-    int row,column=1;
-    bool overwrite;
+    public bool Continue(GameClock g){
+        if(Open)return false;
+        InspectSaves();
+        return ReadSlot(g,0);
+    }
+    public bool Store(GameClock g,int i){
+        if(!Open || i<0 || i>2 || g.Ended || g.title)return false;
+        if(confirm!=i && PlayerPrefs.HasKey(Key(i+1))){
+            confirm=i;overwrite=false;return false;
+        }
+        if(!Write(g,i+1))return false;
+        confirm=-1;message="저장 완료";return true;
+    }
+    public bool Load(GameClock g,int i)=>Open && i>=0 && i<3 && ReadSlot(g,i+1);
     public void Navigate(GameClock g,int dx,int dy,bool accept,bool back){
-        if(!Open) return;
+        if(!Open)return;
         if(confirm>=0){
-            if(back){ confirm=-1; return; }
-            if(dx!=0) overwrite=dx<0;
+            if(back){confirm=-1;return;}
+            if(dx!=0)overwrite=dx<0;
             if(accept){
                 if(overwrite) Store(g,confirm);
                 else confirm=-1;
@@ -118,50 +88,86 @@ public sealed class Hourglass {
             }
             return;
         }
-        if(back){ Toggle(); return; }
-        if(dy!=0){ row=(row+dy+4)%4; message=""; }
-        if(dx!=0){ column=dx<0?0:1; message=""; }
-        if((g.Ended || g.title) && row<3) column=1;
-        if(!accept) return;
-        if(row==3){ Load(g,column+1,true); return; }
-        if(column==1){
-            if(!Load(g,row)) message="빈 슬롯입니다. 다른 칸을 선택하세요.";
-        }else{
-            overwrite=false;
-            Store(g,row);
-        }
+        if(back){Toggle();return;}
+        if(dy!=0){row=(row+dy+entries.Length)%entries.Length;message="";}
+        if(dx!=0){column=dx<0?0:1;message="";}
+        if(g.Ended || g.title || row==0)column=1;
+        if(!accept)return;
+        if(column==0)Store(g,row-1);
+        else if(!ReadSlot(g,row))message=invalid[row]?"저장 데이터를 읽을 수 없습니다.":"저장된 기록이 없습니다.";
     }
-    static void Choice(float x,float y,float width,string title,bool active){
-        Trim((int)x,(int)y,(int)width,40,active?"FFCA68":"30293B",active?"FFE1A1":"685C6D");
-        Label(x+12,y+7,title,16,active?"452A40":"E8D6C1");
+    static Texture2D timerIcon;
+    static Texture2D SandTimer(){
+        if(timerIcon)return timerIcon;
+        string[] rows={
+            ".###########.",
+            "#hgggggggggb#",
+            ".#bbbbbbbbb#.",
+            ".#wtttttttc#.",
+            ".#cwgggggtc#.",
+            "..#chhhggc#..",
+            "...#cgggc#...",
+            "....#tgt#....",
+            "...#ctgtc#...",
+            "..#wttgttc#..",
+            ".#cwthggttc#.",
+            ".#chgggggbc#.",
+            ".#bbbbbbbbb#.",
+            "#hgggggggggb#",
+            ".###########."
+        };
+        timerIcon=new Texture2D(13,15,TextureFormat.RGBA32,false){ filterMode=FilterMode.Point };
+        for(int y=0;y<15;y++)for(int x=0;x<13;x++){
+            var tint=rows[y][x] switch{
+                '#'=>"140F20",'h'=>"FFF0AA",'g'=>"FFBB51",'b'=>"A55730",
+                't'=>"41657B",'c'=>"9CD8DB",'w'=>"F6FFFF",_=>"00000000"
+            };
+            ColorUtility.TryParseHtmlString("#"+tint,out var color);
+            timerIcon.SetPixel(x,14-y,color);
+        }
+        timerIcon.Apply(false,true);return timerIcon;
+    }
+    static bool Choice(int x,int y,int width,string text,bool active){
+        var e=Event.current;
+        bool hover=new Rect(x,y,width,40).Contains(e.mousePosition);
+        Trim(x,y,width,40,active?"FFCA68":"30293B",hover||active?"FFE1A1":"685C6D");
+        CenterText(x+width/2,y+19,text,16,active?"452A40":"E8D6C1");
+        if(!hover || e.type!=EventType.MouseDown || e.button!=0)return false;
+        e.Use();return true;
     }
     public void Draw(GameClock g){
-        Box(0,0,960,600,"0C0B16BA");
-        Trim(90,78,780,448,"211E2B");
-        Label(120,97,"모래시계    /    일시정지",22,"FFD074");
-        Label(120,130,"방향키 선택      Enter 확인      Esc 뒤로      F 닫기",16,"ACD9EE");
+        var v=ScreenRect;
+        Box(v.x,v.y,v.width,v.height,"0C0B16C8");
         if(confirm>=0){
-            Label(174,235,$"{confirm+1}번 슬롯에 현재 상태를 덮어쓸까요?",22,"FFFFFF");
-            Choice(210,319,240,"덮어쓰기",overwrite);
-            Choice(510,319,240,"취소",!overwrite);
+            Trim(165,204,630,190,"211E2B");
+            CenterText(480,255,"이 기록을 덮어쓸까요?",24,"FFF1DC");
+            if(Choice(205,315,240,"덮어쓰기",overwrite))Navigate(g,-1,0,true,false);
+            else if(Choice(515,315,240,"취소",!overwrite))Navigate(g,1,0,true,false);
             return;
         }
-        for(int i=0;i<3;i++){
-            int y=166+i*77;
-            Trim(120,y,720,68,row==i?"3C2C40":"292536",row==i?"FFCA51":"574151");
-            if(row==i) Box(126,y+14,4,40,"FFD074");
-            var p=slots[i]?.player;
-            Label(144,y+7,p==null?$"0{i+1}     비어 있음":$"0{i+1}     {Rules.startAge+p.years}세     체력 {p.hp}     공격 {Rules.Power(p.training,p.blade,p.crystal)}",17,"FFFFFF");
-            if(p!=null) Label(202,y+34,$"이동 {Rules.SpeedPercent(p.years)}%      E {p.reserve:0.0}초",15,"85E1D4");
-            if(!(g.Ended || g.title)) Choice(589,y+14,108,"저장",row==i && column==0);
-            Choice(710,y+14,112,"불러오기",row==i && column==1);
+        Trim(96,111,768,378,"211E2B");
+        for(int i=0;i<entries.Length;i++){
+            int y=132+i*78;
+            bool selected=row==i;
+            Trim(116,y,728,70,selected?"3C2C40":"292536",selected?"FFCA51":"574151");
+            GUI.DrawTexture(new Rect(144,y+13,39,45),SandTimer());
+            var p=entries[i]?.player;
+            if(i==0)Label(198,y+22,"자동 저장",16,"FFCC74");
+            int x=i==0?290:198;
+            Label(x,y+(p==null?21:9),Describe(i),17,p==null?"B8ADBC":"FFF1DC");
+            if(p!=null){
+                int season=Mathf.Clamp((int)(p.progress*4),0,3);
+                Label(x,y+35,$"{seasonNames[season]}    이동 {Rules.SpeedPercent(p.years)}%    감속",14,"85E1D4");
+                SlowMeter(x+159,y+43,100,p.reserve,p.years);
+            }
+            if(i>0 && !g.Ended && !g.title && Choice(591,y+15,106,"저장",selected && column==0)){
+                row=i;Navigate(g,-1,0,true,false);return;
+            }
+            if(Choice(709,y+15,115,"불러오기",selected && column==1)){
+                row=i;Navigate(g,1,0,true,false);return;
+            }
         }
-        Label(123,400,message!=""?message:(g.Ended || g.title)?"저장한 슬롯을 선택하세요.":"왼쪽 저장     오른쪽 불러오기     R 타이틀",16,"FFCE86");
-        Label(123,456,"마왕전 체험",17,"FFFFFF");
-        Choice(300,450,244,DemoText(1),row==3 && column==0);
-        Choice(554,450,284,DemoText(2),row==3 && column==1);
+        if(message!="")Label(135,449,message,16,"FFCE86");
+        if(Choice(709,440,115,"돌아가기",false))Toggle();
     }
 }
-
-
-
