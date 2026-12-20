@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock
 {
@@ -10,12 +10,13 @@ public sealed partial class GameClock
     public bool Reward {get; private set;}
     public bool Journal {get;private set;}
     public int Balance=>Deposit<0?0:10+5*((Years-Deposit)/10);
-    static readonly Vector2 banker=new Vector2(4,1);
-    static readonly Vector2 medic=new Vector2(6.35f,1);
+    static Vector2 banker=>BankSpot;
+    static Vector2 medic=>MedicSpot;
     float stepTime;
     bool muted;
     const string MuteKey="FastForwardHero.Mute";
     void NewRun(){
+        interior=edgeLevel=gelQuest=0;
         Gold=12; Potions=1; Kills=0; Deposit=-1;
         Reward=Crystal=Journal=false;
     }
@@ -66,11 +67,13 @@ public sealed partial class GameClock
             Notify("자동 저장에 실패했습니다. F로 직접 저장하세요.");
     }
     public void Notebook(){
-        if(!title && !Ended && !Slots.Open){journalPage=0; Journal=!Journal;Slowing=false;}
+        if(!title && !Ended && !Slots.Open){mapOpen=false; journalPage=0; Journal=!Journal;Slowing=false;}
     }
     void DrawJournal(){
+        if(mapOpen){DrawAtlas();return;}
         if(journalPage!=0){ DrawBadgePage(); return; }
-        Label(360,522,"좌우 방향키   업적 도감 보기",17,"FFE1A1");
+        Box(32,511,896,40,"211E2B");
+        Label(252,518,"Enter   마을 지도         좌우 방향키   업적 도감 보기",17,"FFE1A1");
         Box(67,86,826,430,"111C30");
         Box(67,86,826,5,"F3CA78");
         Label(97,105,"모험 수첩    /    "+names[Arena.Room],23,"FFD077");
@@ -111,7 +114,7 @@ public sealed partial class GameClock
             }
         }
         for(int i=0;i<8;i++) Box(246+i*65,313,22,3,"645F89");
-        Gate(58,300,"이끼 숲");
+
         Box(40,100,280,58,"172637");
     }
 
@@ -151,15 +154,15 @@ public sealed partial class GameClock
         if(HelpYear>=0) Consider(HelpYear+20,"옆문 개방");
         if(HelpYear<0) Consider(20,"꼬마 성장");
         if(Arena.Count(4)>0) Consider(Rules.crackYear,"골렘 균열");
-        if(Arena.Count(5)>0){ Consider(Rules.hatchYear,"용 부화"); Consider(Rules.adultYear,"성체 성장"); }
+        if(Arena.Count(4)>0)Consider(50,"골렘 붕괴");
+        if(Arena.Count(5)>0){ if(!Arena.Hatched)Consider(Rules.hatchYear,"용 부화"); Consider(Rules.adultYear,"성체 성장"); }
         int slimes=Arena.Count(2);
         if(slimes>0 && slimes<Rules.slimeCap) Consider((Years/Rules.splitEvery+1)*Rules.splitEvery,"분열");
         if(Deposit>=0) Consider(Deposit+10*((Years-Deposit)/10+1),"이자");
-        Consider(10,"지붕 변화");
+        Consider(10,"광장 나무 성장");
+        Consider(30,"황금빛 단풍");
+        Consider(50,"광장의 고목");
         Consider(40,"묘지 확장");
         return $"{at-Years}년 후   {what}";
     }
 }
-
-
-

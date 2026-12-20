@@ -38,7 +38,7 @@ MonoBehaviour:
   archerDamage: 12
   archerPeriod: 1.5
   eggHP: 20
-  hatchYear: 20
+  hatchYear: 30
   adultYear: 40
   youngHP: 120
   adultHP: 240

@@ -5,8 +5,8 @@ public sealed partial class GameClock {
     static Texture2D hudSource,statsSource;
     static void Glyph(bool heart,int sx,int sy,int sw,int sh,int x,int y,int size){
         if(Event.current.type!=EventType.Repaint) return;
-        if(!hudSource) hudSource=Resources.Load<Texture2D>("HeroUI/HudFrame");
-        if(!statsSource) statsSource=Resources.Load<Texture2D>("HeroUI/StatsBar");
+        if(!hudSource) hudSource=WorldArt.Get("HudFrame");
+        if(!statsSource) statsSource=WorldArt.Get("StatsBar");
         var tex=heart?hudSource:statsSource;
         if(!tex) return;
         GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),tex,

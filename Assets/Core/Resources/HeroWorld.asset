@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9b79561a2f3474380c682c1f722f199, type: 3}
+  m_Name: HeroWorld
+  m_EditorClassIdentifier:
+  images:
+  - {fileID: 2800000, guid: 6644b2a100ed4471c86d9c2d48c1001a, type: 3}
+  - {fileID: 2800000, guid: 9ade22dba6b1747708522d7acbf2c136, type: 3}
+  - {fileID: 2800000, guid: f048511bca33d419b8e3363c84fd511b, type: 3}
+  - {fileID: 2800000, guid: 86e05cf1b2fd14e648a113dca1b95c30, type: 3}
+  - {fileID: 2800000, guid: 69e805e7152814fd7bbc1485bb724c4e, type: 3}
+  - {fileID: 2800000, guid: 4b9c65af9886b44f7ab66c4118e0b365, type: 3}
+  - {fileID: 2800000, guid: b46bd70e893a3432386d26e14331696e, type: 3}
+  - {fileID: 2800000, guid: 850f0b40022ae42c3bd445aa914c863d, type: 3}
+  - {fileID: 2800000, guid: aafeb8789787e48ddbada441be2b49e3, type: 3}
+  - {fileID: 2800000, guid: e1d9557aa63364bbc884e2b6f5fb988a, type: 3}
+  - {fileID: 2800000, guid: 455f8ee0049834ba29292e7a4fdf8f8c, type: 3}
+  - {fileID: 2800000, guid: 2fc51ee4d33c949bd85d4572699183a4, type: 3}
+  - {fileID: 2800000, guid: 741bc8ffb35c04864b7ed4c09137d55d, type: 3}
+  - {fileID: 2800000, guid: 5d7f59920caf44b14ba37c0d88987de1, type: 3}
+  - {fileID: 2800000, guid: a0e43f86e35e742a4a69db7cf2812342, type: 3}
+  - {fileID: 2800000, guid: 59f40308dbbed4a478a7d0f25a4ffd83, type: 3}
+  - {fileID: 2800000, guid: cbb4fed7279f145a18ae1272c060c7fb, type: 3}
+  - {fileID: 2800000, guid: 4cc55b957fbbf4a40921b996afc7b714, type: 3}
+  - {fileID: 2800000, guid: 7e62f1431aa844e839f57d43cb1e7aa9, type: 3}
+  - {fileID: 2800000, guid: d272336d817bd488aa5e6b7b273db3fa, type: 3}
+  - {fileID: 2800000, guid: 63ef0b888513f4ef2b85539949ed8b8a, type: 3}
+  - {fileID: 2800000, guid: e2aaf7308c16e433f804720e74dca927, type: 3}
+  - {fileID: 2800000, guid: 34fa554ba3de349df9ab6fa572f3900e, type: 3}
+  - {fileID: 2800000, guid: 6217dee110ce44f0b919fcafcf4fa648, type: 3}
+  - {fileID: 2800000, guid: bf4515025dbd7413d943fc6981fe49f6, type: 3}
+  - {fileID: 2800000, guid: cecc0de69215c42b986dc483b34844b7, type: 3}
+  - {fileID: 2800000, guid: 31e1bdbde991a4b66b9e5cae129d80f7, type: 3}
+  - {fileID: 2800000, guid: c2e00f755aa964688a7e1665ca51de91, type: 3}
+  - {fileID: 2800000, guid: 94a9efac163ec4cc194d5689f6070489, type: 3}
+  - {fileID: 2800000, guid: cd04629c3d7554f8abf61687b88c7c67, type: 3}
+  - {fileID: 2800000, guid: a2071c7062f734cfa868e316d50362b3, type: 3}
+  - {fileID: 2800000, guid: 1d8b80aef0a4d476bbbdfda0f040afc3, type: 3}
+  - {fileID: 2800000, guid: fc580a28e27814939848b81c20203913, type: 3}
+  - {fileID: 2800000, guid: c646d3ad2590f49bf9564ca40daa0df8, type: 3}
+  - {fileID: 2800000, guid: 44ac304aed62b4520b13373f06c7d077, type: 3}
+  - {fileID: 2800000, guid: 0cd8e08b7cfa243469c0ae9f4700e25a, type: 3}
+  - {fileID: 2800000, guid: 73b2569324ae542c0bc5770b8b32a9a8, type: 3}
+  - {fileID: 2800000, guid: 9edd1077bcdc74620b29c865500ec0b7, type: 3}
+  - {fileID: 2800000, guid: ff7bf99f7b52742fc9e9ea82a3f3375a, type: 3}
+  - {fileID: 2800000, guid: 6f60df664814c4ce7a468918952cce49, type: 3}
+  - {fileID: 2800000, guid: d523c0a72d46c42be9abd49e6cefd7af, type: 3}
+  - {fileID: 2800000, guid: 4d338ef1d054d4d0992ccb54da5a9f15, type: 3}
+  - {fileID: 2800000, guid: 2c8a527e4b50a4fa995bc2ab9341eb05, type: 3}
+  - {fileID: 2800000, guid: c68de1f2ffda848d3a92fa78a9da831f, type: 3}
+  - {fileID: 2800000, guid: 3a12c1ce6fb2c4ca5a2ec7d16844f58c, type: 3}
+  - {fileID: 2800000, guid: a5aad34a5072845ab885950ddaeb1400, type: 3}
+  - {fileID: 2800000, guid: 65f2638b61905452289dcb2b6617c85a, type: 3}
+  - {fileID: 2800000, guid: 9cce6f816af344d9b898b767353e90a2, type: 3}
+  - {fileID: 2800000, guid: 5e5856256d6b24c5ca1de9230c0c14cf, type: 3}
+  - {fileID: 2800000, guid: 67c3f76f310764dcfb9dfadf19039fd8, type: 3}
+  - {fileID: 2800000, guid: ce0137d7692ba4be48ef6cf028cf514e, type: 3}
+  - {fileID: 2800000, guid: 143b68c3a93a446c485c0d9d4e1a3459, type: 3}
+  - {fileID: 2800000, guid: 28ba97a7e29234a37bfc423682168dbb, type: 3}
+  - {fileID: 2800000, guid: e91482829ffbb4d74be2a525f52d19f2, type: 3}
+  - {fileID: 2800000, guid: 4bf672d683566469da9f8fdb11441ab2, type: 3}
+  - {fileID: 2800000, guid: 1802be32c97bf4936935db9f3862cf35, type: 3}
+  - {fileID: 2800000, guid: c249d67f139264b9dac830487d64da34, type: 3}
+  - {fileID: 2800000, guid: 8352d693ed9e842c7a662493558f09ab, type: 3}
+  - {fileID: 2800000, guid: f4c98bd376a0e44f3be1e17fd9f8b414, type: 3}
+  - {fileID: 2800000, guid: b13b4f1c6b3cc48bcb0078f7e5cd8c2f, type: 3}
+  - {fileID: 2800000, guid: a52391faece6448ecbf629a0d6aca377, type: 3}
+  - {fileID: 2800000, guid: 13d5fc1dbd52a4ce598dc88366cb517e, type: 3}
+  - {fileID: 2800000, guid: 5277c92efcc3d4ef18a980f02274cd87, type: 3}
+  - {fileID: 2800000, guid: 97f4f2a3b05ce49c9987baa4dd337850, type: 3}
+  - {fileID: 2800000, guid: f317984afaf354d4da67575fd4804733, type: 3}
+  - {fileID: 2800000, guid: bec537371b94847e7a7f890b5643805f, type: 3}
+  - {fileID: 2800000, guid: 4ca476905a2384d38b302de5d5bb4820, type: 3}
+  - {fileID: 2800000, guid: 2e1806446a1a04fdb9b5e82160fec1bf, type: 3}
+  - {fileID: 2800000, guid: d72c5525d02e44873a10f07dbe837543, type: 3}
+  - {fileID: 2800000, guid: 0c47295fa76dd45e09e34db2abd064c8, type: 3}
+  - {fileID: 2800000, guid: bade24b586c2445bbab41561969fb1c9, type: 3}
+  - {fileID: 2800000, guid: de6adb754f2264abb809d46ecfcfc43d, type: 3}
+  - {fileID: 2800000, guid: bf34bd6c4a474e75b825e8c4175882c7, type: 3}
+  - {fileID: 2800000, guid: ade84054ec0a9433b8dff3f9a9e56a2a, type: 3}
+  - {fileID: 2800000, guid: c9442bb3468354069b0614e74f6037e1, type: 3}
+  - {fileID: 2800000, guid: f5b5c1f762106437a83ab22028c0f432, type: 3}
+  - {fileID: 2800000, guid: 9293dd97c2afb4e90a440c7743ae0d0f, type: 3}
+  - {fileID: 2800000, guid: 9443b231a8fe4467293faa8badfb86cb, type: 3}
+  - {fileID: 2800000, guid: 01de5f248e9ef48468c680c3cc21aa00, type: 3}
+  - {fileID: 2800000, guid: 1bbbcd4183a9349a1be5d94705d68fcb, type: 3}
+  - {fileID: 2800000, guid: 7ad87f607b6ea471384639b3faf37710, type: 3}
+  - {fileID: 2800000, guid: 5c92a4f499cbb4b20bc661f4cb5035c3, type: 3}
+  - {fileID: 2800000, guid: 776cd9b633b504693a29e55d6968d053, type: 3}
+  - {fileID: 2800000, guid: 83049d0b32631440b8acdc164fe40af7, type: 3}
+  - {fileID: 2800000, guid: eeb88c0f3345e4032b6fbf3724f570f0, type: 3}
+  - {fileID: 2800000, guid: dd3753b4cb98e4092ad683e78c4c17a1, type: 3}
+  - {fileID: 2800000, guid: 5fa6ebff627514b0ba21affee3fee3bc, type: 3}
+  - {fileID: 2800000, guid: 62effa2d2368c4f77bf8d52a5b6c601d, type: 3}
+  - {fileID: 2800000, guid: 5d8e337a53aa7443d980428a740b3ffa, type: 3}
+  - {fileID: 2800000, guid: 8537c226b0703499e9cbcf5836572669, type: 3}
+  - {fileID: 2800000, guid: 5fd47ec8a4a70489c9a48d3dac05d16e, type: 3}
+  - {fileID: 2800000, guid: bc316353bd38e4cf9a880fdd888fabc2, type: 3}
+  - {fileID: 2800000, guid: 4a9670c5b6117400aa69ea490452f8c0, type: 3}
+  - {fileID: 2800000, guid: 55fda00ccb96744f3beb305c2de55995, type: 3}
+  - {fileID: 2800000, guid: 83bc5e5ebf356406796896ce13c31f16, type: 3}
+  - {fileID: 2800000, guid: a9c63cfa36e214fbdb8e19ac6bc28b54, type: 3}
+  - {fileID: 2800000, guid: 4942cb57ec5e249bebdcf6da83762512, type: 3}
+  houses:
+  - key: Home07
+    x: 1740
+    y: 224
+  - key: Home05
+    x: 912
+    y: 250
+  - key: Home06
+    x: 726
+    y: 260
+  - key: Home18
+    x: 2393
+    y: 269
+  - key: Home01
+    x: 263
+    y: 284
+  - key: Home08
+    x: 1927
+    y: 286
+  - key: Home19
+    x: 2631
+    y: 307
+  - key: Mill
+    x: 510
+    y: 320
+  - key: Home04
+    x: 793
+    y: 491
+  - key: Home02
+    x: 245
+    y: 597
+  - key: Guild
+    x: 1311
+    y: 677
+  - key: Chapel
+    x: 1727
+    y: 679
+  - key: Home20
+    x: 2481
+    y: 744
+  - key: Inn
+    x: 919
+    y: 785
+  - key: Home03
+    x: 504
+    y: 788
+  - key: Fountain
+    x: 1311
+    y: 990
+  - key: Home22
+    x: 2580
+    y: 1104
+  - key: Alchemy
+    x: 1647
+    y: 1181
+  - key: Home09
+    x: 240
+    y: 1202
+  - key: Home21
+    x: 2275
+    y: 1203
+  - key: Forge
+    x: 854
+    y: 1210
+  - key: Market
+    x: 1140
+    y: 1270
+  - key: Home10
+    x: 506
+    y: 1273
+  - key: Garden
+    x: 1824
+    y: 1467
+  - key: Home23
+    x: 2411
+    y: 1474
+  - key: Home11
+    x: 247
+    y: 1540
+  - key: Home13
+    x: 809
+    y: 1563
+  - key: Home15
+    x: 1218
+    y: 1570
+  - key: Home12
+    x: 553
+    y: 1589
+  - key: Home16
+    x: 1568
+    y: 1682
+  - key: Home17
+    x: 1801
+    y: 1716
+  - key: Home24
+    x: 2586
+    y: 1721
+  - key: Home14
+    x: 1036
+    y: 1754
