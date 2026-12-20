@@ -59,7 +59,7 @@ public sealed partial class GameClock {
         if(arrivalInput!=Vector2.zero && Vector2.Distance(hero.position,arrivalPoint)<2.7f && Vector2.Dot(move.normalized,arrivalInput)>.98f)return false;
         arrivalInput=Vector2.zero;
         Vector2 p=hero.position;
-        if(Arena.Room==1 && Vector2.Distance(p,InYard?HallExit:HallDoor)<.8f){
+        if(InYard && Vector2.Distance(p,HallExit)<.8f){
             SwitchHall();
         }else{
             if(InYard || !FindDoor(out var d) || Locked(d))return false;

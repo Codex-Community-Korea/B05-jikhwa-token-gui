@@ -35,9 +35,12 @@ public sealed class PlaytestSwitch : MonoBehaviour{
     }
     switching=false;
  }
+ public void ToggleDisplay(){
+    if(!switching && !Application.isEditor) StartCoroutine(SetDisplay(!Screen.fullScreen,true));
+ }
  void Update(){
     if(!Application.isEditor && !switching && (Input.GetKeyDown(KeyCode.F11) || Input.GetKeyDown(KeyCode.P))){
-        StartCoroutine(SetDisplay(!Screen.fullScreen,true));
+        ToggleDisplay();
         return;
     }
     if(!Input.GetKeyDown(KeyCode.F8))return;

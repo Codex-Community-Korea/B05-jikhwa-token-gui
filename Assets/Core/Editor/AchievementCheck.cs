@@ -44,9 +44,9 @@ public static class AchievementCheck {
             Check(Got("first_step") && DateTimeOffset.TryParse(first,out _) && counts["first_step"]==1,"timestamp");
             string token=m.RunToken;
             h.Toggle(); Check(h.Store(g,0),"hourglass save"); h.Toggle();
-            if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
+            if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
             g.Tick(1.5,z,z,false,false,false,false);
-            if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;
+            if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;
             g.Tick(.55,z,r,true,false,true,false);
             g.Tick(.1,z,z,false,false,false,true);
             Check(m.TookDamage && m.Trained && m.UsedSlow && Got("scar") && Got("lesson") && Got("slow"),"hit train slow");
@@ -77,7 +77,7 @@ public static class AchievementCheck {
             Check(m.YoungestClearAge==18 && m.OldestClearAge==79,"age range");
             g.Restart(); Kill(5,3); Kill(2,3); Kill(3,4);
             Check(Got("egg") && Got("slime") && Got("archer"),"monster ids");
-            g.Restart(); Npc(-2); Npc(-5); if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;
+            g.Restart(); Npc(-2); Npc(-5); if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;
             g.Tick(15,z,r,true,false,true,false);
             Check(Got("master") && Got("discipline") && Got("promise") && Got("order"),"town and training");
             g.hero.position=GameClock.HallExit;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);Npc(-5); Kill(7,2); g.SelectRoom(1); Npc(6.35f);
@@ -97,7 +97,7 @@ public static class AchievementCheck {
             Check(!m.ReportEnding(pending,"wall"),"no premature ending");
             Win();
             Check(m.GetEndingIds().Length==0 && !m.ReportEnding(pending,"unknown") && m.ReportEnding(pending,"wall") && !m.ReportEnding(pending,"gate"),"deferred ending once");
-            g.Restart();if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);g.Tick(20,z,z,false,false,false,false);
+            g.Restart();if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);g.Tick(20,z,z,false,false,false,false);
             Check(g.HP==0 && Got("fallen") && m.FailedRuns==1,"health death");
         }finally{
             PlayerPrefs.DeleteKey(testKey);

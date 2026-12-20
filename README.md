@@ -1,8 +1,8 @@
 ## Mac 플레이테스트
 
-[Mac 실행본 다운로드](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-village-integration/Releases/HeroMac.zip) · [조작법](Docs/MacPlaytest/PLAY.md) · [마을 실행 화면](Docs/MacPlaytest/Village.png) · [프롤로그](Docs/MacPlaytest/Intro.png) · [변경 기록](Assets/World/PlanAdditions.md)
+[Mac 실행본 다운로드](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-village-integration/Releases/HeroMac.zip) · [타이틀](Docs/MacPlaytest/Title.png) · [수련장 입장](Docs/MacPlaytest/Hall.png) · [조작법](Docs/MacPlaytest/PLAY.md) · [마을 실행 화면](Docs/MacPlaytest/Village.png) · [프롤로그](Docs/MacPlaytest/Intro.png) · [변경 기록](Assets/World/PlanAdditions.md)
 
-Unity 6000.4.5f1에서 빌드했다. 본편은 Enter로 시작한다. 타이틀에서 F8을 누르면 WorldLab으로 이동하고 다시 F8을 누르면 돌아온다. 기존 Windows 빌드와 저장 위치가 다르다.
+Unity 6000.4.5f1에서 빌드했다. 타이틀에서 방향키와 Enter 또는 마우스로 새 게임, 이어하기, 설정, 종료를 선택한다. 마을에서 건물 이름이 보이면 입구에서 Enter로 들어간다. 타이틀에서 F8을 누르면 WorldLab으로 이동하고 다시 F8을 누르면 돌아온다. 기존 Windows 빌드와 저장 위치가 다르다.
 
 마을 실내, 시간 선택, 전투, WorldLab과 새 프롤로그·수련장 튜토리얼·지형 미니맵을 통합했다. Esc로 튜토리얼을 건너뛰고 자유 이동 중 F1로 도움말을 볼 수 있다. P 또는 F11로 전체화면을 전환한다. 숲으로 가려면 다리를 건너 마을 동쪽 길 끝까지 이동한다. [변경 기록](Assets/World/PlanAdditions.md)을 참고한다. 아래 Windows 배포 정보는 이전 버전 기준이다.
 

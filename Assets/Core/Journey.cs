@@ -47,7 +47,7 @@ public sealed partial class GameClock
         if(!InYard && Entrance()>0)return "Enter   "+buildings[Entrance()]+" 들어가기";
         if(InYard && Near(HallExit))return "왼쪽 문으로 나가면 마을로 이동합니다.";
         if(InYard)return ArrowPractice?"T   훈련 종료    /    허수아비 아래에서 Space로 화살 회피    /    왼쪽 출구":"J + Q   허수아비 수련     /     T   회피 훈련     /     왼쪽 출구로 이동";
-        if(Arena.Room==1 && Near(HallDoor))return "문에 다가가면 수련장으로 이동합니다.";
+        if(Arena.Room==1 && Near(HallDoor))return "Enter   수련장 들어가기";
         if(FindDoor(out var door))return Locked(door)?door.label+" 잠김    "+LockHint(door):door.label+"   가까이 가면 자동 이동";
         if(noticeTime>0) return notice;
         if(AtKnight)return Ally?"기사 동행 중":"Enter   기사 돕기    /    숲 서쪽 약초 또는 10년의 회복";

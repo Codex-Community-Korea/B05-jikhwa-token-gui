@@ -20,19 +20,15 @@ public sealed partial class GameClock {
             if(key=="Forge" && ForgeYear>=0 && SinceForge>=40)
                 AgeSprite(key,2,px,py,Mathf.Round(tex.height*.74f));
             else Center(key,px,py,Mathf.Round(tex.height*.74f));
+            ShopSign(key,px,py);
         }
         TownTrees();
-        Board(Pixel(HomeDoor)+new Vector2(72,8),"용사의 집");
-        Board(Pixel(HallDoor)+new Vector2(82,5),"수련장",(int)ItemArt.Sword);
         bool gone=ForgeYear>=0 && SinceForge>=40;
         var forge=Pixel(smith);var kid=Pixel(child);
         if(!gone) Center("NpcBlacksmith",forge.x+27,forge.y-12,58);
         if(Years<20)Center("NpcChild",kid.x,kid.y-(Years<10?1:4),Years<10?45:50);
         else AgeSprite("NpcGuard",Years>=50?2:0,kid.x,kid.y-9,56);
-        Board(forge+new Vector2(-42,12),gone?"빈 대장간":"대장간",(int)ItemArt.Sword);
         Board(kid+new Vector2(-60,13),Years<20?"꼬마":Years>=50?"노경비병":"성문지기");
-        Board(Pixel(banker)+new Vector2(54,8),"은행",(int)ItemArt.Coin);
-        Board(Pixel(medic)+new Vector2(58,8),"약국",(int)ItemArt.Potion);
         for(int i=0;i<(Years>=40?5:1);i++){
             int x=110+i*21;
             Box(x,449,15,18,"554557");Box(x+2,446,11,16,"A89EA0");Box(x+6,449,3,10,"685C6D");Box(x+4,452,7,2,"685C6D");
@@ -49,7 +45,7 @@ public sealed partial class GameClock {
             case 3: FieldImage("RuinsApproach",.005f,.08f,.55f,.54f);break;
             case 4: FieldImage("RuinsApproach");break;
             case 5: FieldImage("ForestMap",.38f,.03f,.62f,.66f);break;
-            case 6: Field("RuinsApproach",.26f,.37f,.48f,.396f);Box(32,94,896,416,"25102E94");break;
+            case 6: if(!drawingMini)break;Field("RuinsApproach",.26f,.37f,.48f,.396f);Box(32,94,896,416,"25102E94");break;
         }
     }
     bool mapOpen,showFuture;
@@ -66,6 +62,7 @@ public sealed partial class GameClock {
             string key=p.key=="Garden" && showFuture?"GardenTen":p.key;
             var tex=Get(key);
             Draw(key,24+(p.x-tex.width/2f)*s,27+(p.y-tex.height/2f)*s,tex.width*s,tex.height*s);
+            ShopSign(key,24+p.x*s,27+p.y*s,s/.74f);
         }
         var pt=pins[district]*s+new Vector2(24,27);
         Box(pt.x-6,pt.y-6,12,12,"211E2B");Box(pt.x-4,pt.y-4,8,8,"FFCA51");

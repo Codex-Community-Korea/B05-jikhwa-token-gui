@@ -39,7 +39,7 @@ public sealed partial class GameClock {
         }
     }
     void DrawHelp(){
-        Box(0,0,960,600,"080714B8");
+        Box(ScreenRect.x,ScreenRect.y,ScreenRect.width,ScreenRect.height,"080714B8");
         Trim(180,89,600,426,"211E2B");
         Label(216,115,"조작법",24,"FFE1A1");
         Label(614,122,"F1  /  Esc   닫기",15,"B8CFDC");
@@ -59,10 +59,15 @@ public sealed partial class GameClock {
             for(int i=0;i<10;i++){
                 int d=i*3;
                 string red="E02839"+Mathf.RoundToInt((10-i)*(9+3*Mathf.Sin(Time.unscaledTime*4))).ToString("X2");
-                Box(32+d,94+d,896-2*d,3,red);Box(32+d,507-d,896-2*d,3,red);
-                Box(32+d,97+d,3,410-2*d,red);Box(925-d,97+d,3,410-2*d,red);
+                ScreenRim(d,3,red);
             }
         }
+        var anchor=GUI.matrix;
+        if((HeroPoint-Scroll).y<110)
+            GUI.matrix=anchor*Matrix4x4.Translate(new Vector3(0,392,0));
+        Trim(16,9,435,69,"1C192CED","80604D");
+        Trim(460,9,225,69,"1C192CED","80604D");
+        Trim(694,9,250,69,"1C192CED","80604D");
         Glyph(true,24,23,40,36,32,16,28);
         Label(68,15,$"{HP}/{Rules.maxHP}",18,hp<=.25f?"FF8879":"FFF1DC");
         Meter(34,54,138,hp,"D63448","FF9070");
@@ -85,9 +90,10 @@ public sealed partial class GameClock {
         DrawItem(ItemArt.Potion,715,45,23,Potions>0);
         Label(744,44,$"약 {Potions}",15,"A5EBDA");
         Label(850,28,"F1 도움말",14,"B8CFDC");
+        GUI.matrix=anchor;
     }
     void DrawDefeat(){
-        Box(32,94,896,416,"100E1BC4");
+        Box(ScreenRect.x,ScreenRect.y,ScreenRect.width,ScreenRect.height,"100E1BC4");
         Trim(195,141,570,302,"211E2B");
         Box(227,195,506,2,"704449");
         Label(235,158,"빨리감기 히어로    /    모험 종료",18,"FFE1A1");

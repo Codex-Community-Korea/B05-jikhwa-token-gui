@@ -371,6 +371,15 @@ public sealed partial class GameClock : MonoBehaviour
             }else if(horizontal!=0) journalPage=(journalPage+horizontal+6)%6;
             return;
         }
+        if(title && !Slots.Open){
+            noticeTime-=Time.unscaledDeltaTime;
+            if(menu && frontPage==0){ToggleMenu();return;}
+            if(resume && frontPage==0){if(!Slots.Continue(this))OpenFront(1);return;}
+            if(Input.GetKeyDown(KeyCode.W))vertical=-1;
+            if(Input.GetKeyDown(KeyCode.S))vertical=1;
+            FrontInput(vertical,horizontal,accept,back);
+            return;
+        }
         if(menu){ ToggleMenu(); return; }
         if(Slots.Open){
             if(reset && !title){ Slots.Toggle(); title=true; return; }
@@ -381,18 +390,12 @@ public sealed partial class GameClock : MonoBehaviour
             if(!Slots.Continue(this)) Notify("자동 저장이 없습니다. Enter로 새 게임을 시작하세요.");
             return;
         }
-        if(title){
-            noticeTime-=Time.unscaledDeltaTime;
-            if(accept) BeginStory();
-            if(back) Application.Quit();
-            return;
-        }
         if(Ended){ noticeTime-=Time.unscaledDeltaTime; if(reset) BeginStory(); else if(back) title=true; return; }
         if(back){ ToggleMenu(); return; }
         if(journal){ Notebook(); return; }
         if(practice) TogglePractice();
         if(heal) UsePotion();
-        if(accept){StoryTalk();if(speech.Count>0)return;}
+        if(accept){ConfirmInteraction();return;}
         int beforeRoom=Arena.Room,beforeTraining=Training;
         if(InYard && fast && Vector2.Distance(hero.position,dummy)<=2.1f && heard.Add("practice")){SceneText("practice");return;}
         noticeTime-=Time.unscaledDeltaTime;
@@ -434,13 +437,14 @@ public sealed partial class GameClock : MonoBehaviour
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         Box(0,0,960,600,"101D2D");
         if(title || VictoryAge>0){
-            DrawBookend(!title);
+            if(title) DrawFront(); else DrawVictory();
             if(Slots.Open) Slots.Draw(this);
             DrawStory();GUI.matrix=old;
             return;
         }
         var view=GUI.matrix;
         BeginField();
+        ExtendRoom();
         if(Inside) DrawInterior();
         else if(InYard) TrainingGround();
         else {Landscape();if(Arena.Room!=1)Arena.Draw(fxFrame);}
@@ -463,9 +467,9 @@ public sealed partial class GameClock : MonoBehaviour
             for(int i=0;i<4;i++) Box(a+33+2*i,b-7+2*i,3,14-4*i,"FFDD84");
             GUI.matrix=board;
         }
+        DrawKnight(a,b);
         WorldArt.Center("Shadow",a,b+22,14);
         if(roll>0) RotateLocal((float)(360*roll/Rules.rollDuration),new Vector2(a,b));
-        DrawKnight(a,b);
         DrawWorldHero(a,b);
         GUI.matrix=board;
         if(slash>0){
@@ -482,7 +486,7 @@ public sealed partial class GameClock : MonoBehaviour
         }
 
         EndField(view);
-        MaskOutside();
+
         if(lesson>=1 && lesson<=7){
             if(lesson<=4)DrawIntro();
             DrawLesson();
@@ -501,7 +505,11 @@ public sealed partial class GameClock : MonoBehaviour
                     Label(49,104,Arena.StoredHits>0?$"시간 베기  {Arena.StoredHits}타   피해 {Arena.StoredDamage}":chain==3?"회전 베기   치명타 ×2":$"{chain}타   /   3타 회전 베기",15,"78F5FF");
                 }
                 if(Inside || AtKnight || AtHerb || winding || noticeTime>0 || FindDoor(out _))
-                    Label(34,516,winding?NextChange():Hint(),15,"FFE1A1");
+                {
+                    float line=(HeroPoint-Scroll).y>465?145:512;
+                    Box(26,line,708,35,"171527E8");
+                    Label(34,line+4,winding?NextChange():Hint(),15,"FFE1A1");
+                }
             }
         }
         if(Ended) DrawDefeat();

@@ -48,7 +48,7 @@ public sealed partial class GameClock
         if(lesson<2 || lesson>4)return;
         float t=Time.unscaledTime;
         if(lesson==2){
-            Box(32,94,896,416,"23163780");
+            Box(ScreenRect.x,ScreenRect.y,ScreenRect.width,ScreenRect.height,"23163780");
             Box(548,333,120,8,"200F29");
             WorldArt.Center(introLine==1?"DemonKingAttack":"DemonKing",608,267+5*Mathf.Sin(t*3),152);
             return;

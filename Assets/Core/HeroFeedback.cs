@@ -71,7 +71,7 @@ public sealed class HeroFeedback : MonoBehaviour {
             EndField(view);
             if(red>0 || game.Slowing || roomTime>0){
                 string c=red>0?"FF715F":game.Slowing?"63DFEB":"FFE0A4";
-                Box(31,92,898,3,c); Box(31,508,898,3,c); Box(31,93,3,416,c); Box(926,93,3,416,c);
+                ScreenRim(0,3,c);
             }
             game.BeginField();
             foreach(var h in hits){

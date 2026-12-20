@@ -145,16 +145,35 @@ public sealed partial class GameClock {
     }
     static Vector2 sideGuard=>Doors[10].point+Vector2.right*1.55f;
     bool AtGuard()=>Arena.Room==4 && SideOpen && Near(sideGuard);
+    bool AtTrainingDoor => !Inside && !InYard && Arena.Room==1 && Near(HallDoor);
+    public void ConfirmInteraction(){ StoryTalk(); }
     void DrawTalkPrompt(){
         if(Inside || InYard || Ended || Journal || Slots.Open || speech.Count>0)return;
         int door=Entrance();
         bool talk=AtGuard() || AtKnight || AtHerb || (Arena.Room==1 && Near(child));
-        if(!talk && door==0)return;
+        if(AtTrainingDoor || door>0){
+            string name=AtTrainingDoor?"수련장":buildings[door];
+            Trim(342,531,276,48,"211E2BF5","D6A05C");
+            CenterText(424,554,name,19,"FFE1A1");
+            CenterText(543,554,"Enter  입장",15,"FFF1DC");
+            return;
+        }
+        if(!talk){
+            if(Arena.Room==1 && noticeTime<=0 && !winding && !FindDoor(out _)){
+                var label=NearbyFacade();
+                if(label!=null){
+                    Trim(398,535,164,42,"211E2BF5","D6A05C");
+                    CenterText(480,555,label,17,"FFE1A1");
+                }
+            }
+            return;
+        }
         Trim(392,551,176,39,"171E30","FFD074");
-        Label(407,557,door>0?"[Enter]  입장하기":AtHerb?"[Enter]  채집하기":"[Enter]  대화하기",16,"FFE29D");
+        Label(407,557,AtHerb?"[Enter]  채집하기":"[Enter]  대화하기",16,"FFE29D");
     }
     void StoryTalk(){
         if(InYard || Ended || Slots.Open || Journal || speech.Count>0)return;
+        if(AtTrainingDoor){SwitchHall();return;}
         if(KnightAction()){Say(notice);noticeTime=0;return;}
         if(AtGuard()){
             Say("경비병　약속대로 옆문을 열어 뒀어요. 제 왼쪽 문으로 들어가세요.");
