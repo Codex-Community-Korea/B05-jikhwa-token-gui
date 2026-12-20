@@ -12,6 +12,8 @@ namespace FastForwardHero.World
         [SerializeField] private Transform courtyardSide;
         [SerializeField] private SpriteRenderer golem;
         [SerializeField] private Sprite crackedGolem;
+        [SerializeField] private Sprite destroyedGolem;
+        [SerializeField] private Sprite moss10, moss20, moss30, moss40, moss50;
 
         private Sprite intactGolem;
         public Vector2 Entry => entry.position;
@@ -62,8 +64,14 @@ namespace FastForwardHero.World
 
         private void Refresh()
         {
-            golem.enabled = !world.Progress.GolemDefeated;
-            golem.sprite = world.Progress.GolemCracked ? crackedGolem : intactGolem;
+            var p = world.Progress;
+            int year = p.ElapsedYears;
+            Sprite stage = p.GolemDefeated ? (year >= WorldProgress.GolemCollapseYear ? moss50 : destroyedGolem) :
+                year >= 40 ? moss40 : p.GolemCracked ? moss30 :
+                year >= 20 ? moss20 : year >= 10 ? moss10 : intactGolem;
+            if (!stage && !p.GolemDefeated) stage = p.GolemCracked ? crackedGolem : intactGolem;
+            golem.sprite = stage;
+            golem.enabled = stage != null;
         }
     }
 }

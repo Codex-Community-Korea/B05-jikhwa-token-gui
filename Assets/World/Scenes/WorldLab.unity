@@ -216,7 +216,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 1802be32c97bf4936935db9f3862cf35, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9443b231a8fe4467293faa8badfb86cb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -235,8 +235,8 @@ Transform:
   m_GameObject: {fileID: 66781709}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.71698, y: 17.2365, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 2.625, y: 19.125, z: 0}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1758654147}
@@ -2121,6 +2121,12 @@ MonoBehaviour:
   courtyardSide: {fileID: 12884478}
   golem: {fileID: 66781710}
   crackedGolem: {fileID: 21300000, guid: c249d67f139264b9dac830487d64da34, type: 3}
+  destroyedGolem: {fileID: 21300000, guid: 9293dd97c2afb4e90a440c7743ae0d0f, type: 3}
+  moss10: {fileID: 21300000, guid: 01de5f248e9ef48468c680c3cc21aa00, type: 3}
+  moss20: {fileID: 21300000, guid: 1bbbcd4183a9349a1be5d94705d68fcb, type: 3}
+  moss30: {fileID: 21300000, guid: 7ad87f607b6ea471384639b3faf37710, type: 3}
+  moss40: {fileID: 21300000, guid: 5c92a4f499cbb4b20bc661f4cb5035c3, type: 3}
+  moss50: {fileID: 21300000, guid: 776cd9b633b504693a29e55d6968d053, type: 3}
 --- !u!60 &1758654145
 PolygonCollider2D:
   m_ObjectHideFlags: 0

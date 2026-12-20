@@ -12,6 +12,7 @@ namespace FastForwardHero.World
         public const int SlimeInterval = 10;
         public const int DragonHatchYear = 30;
         public const int GolemCrackYear = 30;
+        public const int GolemCollapseYear = 50;
         public const int ForgeReadyYears = 20;
         public const int ForgeExpiryYears = 40;
         public const int MasterSwordBonus = 10;
@@ -90,6 +91,7 @@ namespace FastForwardHero.World
             while (elapsedYears < target)
             {
                 elapsedYears++;
+                if (elapsedYears >= GolemCollapseYear) golemDefeated = true;
                 if (elapsedYears % SlimeInterval != 0)
                     continue;
 
