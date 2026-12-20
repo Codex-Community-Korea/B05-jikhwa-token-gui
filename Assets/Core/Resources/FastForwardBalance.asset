@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8ecb3732e5cfeb42838adf75689c337, type: 3}
+  m_Name: FastForwardBalance
+  m_EditorClassIdentifier: Assembly-CSharp::HeroBalance
+  startAge: 18
+  ageLimit: 80
+  maxHP: 100
+  initialAttack: 20
+  attackPerYear: 1
+  speedLossPercent: 1
+  initialSpeed: 5
+  attackCooldown: 0.5
+  rollCooldown: 1.5
+  rollDuration: 0.3
+  yearsPerSecond: 2
+  secondsPerYear: 1
+  slowRate: 0.25
+  slimeHP: 40
+  slimeDamage: 8
+  splitEvery: 10
+  slimeCap: 8
+  golemHP: 200
+  golemDamage: 25
+  crackYear: 30
+  crackedHP: 1
+  immuneUntilCracked: 1
+  archerHP: 60
+  archerDamage: 12
+  archerPeriod: 1.5
+  eggHP: 20
+  hatchYear: 20
+  adultYear: 40
+  youngHP: 120
+  adultHP: 240
+  adultDamage: 30
+  bossHP: 1000
+  bossBasic: 20
+  bossSpecial: 35
+  bladeBonus: 10
+  crystalBonus: 5
+  practiceDamage: 20
+  wardenDamage: 20
+  youngDamage: 20
+  rollSpeed: 13
+  rollImmunity: 0.32

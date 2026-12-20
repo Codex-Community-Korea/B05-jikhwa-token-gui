@@ -1,0 +1,213 @@
+﻿PASS balance active player profile
+PASS balance active arena profile
+PASS balance active clock profile
+PASS training
+PASS slow arrow full movement
+PASS E priority
+PASS miss
+PASS hit
+PASS death
+PASS roll
+PASS age
+PASS balance start
+PASS balance spawn
+PASS balance roll duration
+PASS balance roll blocked
+PASS balance roll ready
+PASS balance cooldown
+PASS balance second strike
+PASS balance slime damage
+PASS balance no early volley
+PASS balance volley time
+PASS balance archer damage
+PASS balance year 19
+PASS balance year 20
+PASS balance year 29
+PASS balance year 30
+PASS balance year 39
+PASS balance year 40
+PASS balance adult fire
+PASS balance no revival
+PASS balance charge and fan
+PASS balance legacy hp fraction
+PASS balance training at 60fps
+PASS egg kill
+PASS shield
+PASS offscreen evolution
+PASS golem break
+PASS no respawn and hatch
+PASS breath
+PASS fire damage
+PASS slow archer
+PASS volley
+PASS archer kill
+PASS dragon kill
+PASS warning
+PASS charge
+PASS fan
+PASS repeat
+PASS sidestep
+PASS slow pattern
+PASS boss survives penultimate hit 42
+PASS victory 42
+PASS freeze
+PASS slow pattern
+PASS boss survives penultimate hit 5
+PASS victory 5
+PASS freeze
+PASS slow pattern
+PASS boss survives penultimate hit 42
+PASS victory 42
+PASS freeze
+PASS record and reset
+PASS young demo
+PASS older demo
+PASS menu pause
+PASS save and confirmation
+PASS persisted battle
+PASS no year replay
+PASS original demo
+PASS pre-crack save
+PASS golem destroyed
+PASS load pre-crack
+PASS restore before split
+PASS one split after restore
+PASS load pre-crack
+PASS restore before split
+PASS one split after restore
+PASS death load
+PASS arrow attack training
+PASS J forward attack
+PASS opposite move and strike
+PASS diagonal attack
+PASS default cancel overwrite
+PASS keyboard overwrite and load
+PASS keyboard young demo
+PASS keyboard older demo
+PASS escape confirmation
+PASS escape menu
+PASS year 19
+PASS year 20 blade once
+PASS town restore
+PASS side route
+PASS year 39
+PASS year 40
+PASS closed gates
+PASS main route
+PASS round trip
+PASS wall route
+PASS deposit
+PASS no early interest
+PASS year ten interest
+PASS checkpoint
+PASS withdraw
+PASS buy
+PASS full health guard
+PASS heal
+PASS checkpoint restore
+PASS journal pause
+PASS cave entry
+PASS radial burst
+PASS warden no duplicate
+PASS legacy cave migration
+PASS crystal reward
+PASS cave return
+PASS quest reward
+PASS quest checkpoint
+PASS reward once
+PASS demo protects checkpoint
+PASS legacy inventory
+PASS first change
+PASS simultaneous deadlines
+PASS age deadline
+PASS path record
+PASS balance active player profile
+PASS balance active arena profile
+PASS balance active clock profile
+PASS independent thresholds
+PASS custom split cap and growth
+PASS restore project asset
+PASS achievements empty profile
+PASS achievements category and count
+PASS achievements masked
+PASS achievements timestamp
+PASS achievements hourglass save
+PASS achievements hit train slow
+PASS achievements age death
+PASS achievements new run keeps permanent
+PASS achievements restore no grants
+PASS achievements rewind cannot erase flags
+PASS achievements dirty victory
+PASS achievements reopen prefs
+PASS achievements reopen old save
+PASS achievements same victory deduplicated
+PASS achievements demo load
+PASS achievements demo excluded
+PASS achievements untagged save ignored
+PASS achievements clean victory
+PASS achievements second clear hint locked
+PASS achievements third clear hint
+PASS achievements age range
+PASS achievements monster ids
+PASS achievements town and training
+PASS achievements equipment and quest
+PASS achievements four endings
+PASS achievements five endings and 29 plus final
+PASS achievements one grant first_step
+PASS achievements one grant decade
+PASS achievements one grant silver
+PASS achievements one grant lesson
+PASS achievements one grant discipline
+PASS achievements one grant master
+PASS achievements one grant slow
+PASS achievements one grant slime
+PASS achievements one grant archer
+PASS achievements one grant egg
+PASS achievements one grant dragon
+PASS achievements one grant golem
+PASS achievements one grant warden
+PASS achievements one grant promise
+PASS achievements one grant order
+PASS achievements one grant blade
+PASS achievements one grant remedy
+PASS achievements one grant scar
+PASS achievements one grant fallen
+PASS achievements one grant victory
+PASS achievements one grant untouched
+PASS achievements one grant untrained
+PASS achievements one grant realtime
+PASS achievements one grant youth
+PASS achievements one grant elder
+PASS achievements one grant veteran
+PASS achievements one grant equipped
+PASS achievements one grant last_year
+PASS achievements one grant five_endings
+PASS achievements one grant complete
+PASS achievements reset requires confirmation
+PASS achievements all persisted
+PASS achievements explicit isolated reset
+PASS achievements old epoch ignored
+PASS achievements no premature ending
+PASS achievements deferred ending once
+PASS achievements health death
+PASS feedback Hero score 0
+PASS feedback Hero score 1
+PASS feedback Hero score 2
+PASS feedback Hero score 3
+PASS feedback Hero effect 0
+PASS feedback Hero effect 1
+PASS feedback Hero effect 2
+PASS feedback Hero effect 3
+PASS feedback Hero effect 4
+PASS feedback Hero effect 5
+PASS feedback Hero effect 6
+PASS feedback Hero effect 7
+PASS feedback Hero effect 8
+PASS feedback Hero effect 9
+PASS feedback Hero effect 10
+PASS feedback Hero effect 11
+PASS feedback Hero effect 12
+PASS feedback Hero effect 13
+PASS feedback miss
+PASS feedback shield
+PASS feedback actual damage

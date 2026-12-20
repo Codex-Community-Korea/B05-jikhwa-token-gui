@@ -1,0 +1,379 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ac83cf73e5bcd4799b50aad2d203ce, type: 3}
+  m_Name: HeroAchievements
+  m_EditorClassIdentifier: Assembly-CSharp::AchievementCatalog
+  entries:
+  - id: first_step
+    name: "\uCCAB\uAC78\uC74C"
+    description: "\uC0C8 \uAC8C\uC784\uC744 \uC2DC\uC791\uD55C\uB2E4"
+    condition: 0
+    target: 
+    threshold: 0
+    category: 0
+    grade: 0
+    hidden: 0
+    hint: "\uB9C8\uC744\uC5D0\uC11C \uC2DC\uC791\uD558\uC138\uC694"
+    extraHint: "\uD0C0\uC774\uD2C0\uC5D0\uC11C Enter\uB97C \uB204\uB974\uC138\uC694"
+  - id: decade
+    name: "\uC2DC\uAC04 \uC5EC\uD589\uC790"
+    description: "28\uC138\uC5D0 \uB3C4\uB2EC\uD55C\uB2E4"
+    condition: 1
+    target: 
+    threshold: 28
+    category: 1
+    grade: 0
+    hidden: 0
+    hint: "\uC2DC\uAC04\uC744 \uC55E\uC73C\uB85C \uBCF4\uB0B4\uC138\uC694"
+    extraHint: "Q\uB85C 10\uB144\uC744 \uBCF4\uB0B4\uC138\uC694"
+  - id: silver
+    name: "\uC740\uBE5B \uC138\uC6D4"
+    description: "58\uC138\uC5D0 \uB3C4\uB2EC\uD55C\uB2E4"
+    condition: 1
+    target: 
+    threshold: 58
+    category: 1
+    grade: 0
+    hidden: 0
+    hint: "\uBA38\uB9AC\uCE74\uB77D\uC774 \uD558\uC598\uC9C8 \uB54C\uAE4C\uC9C0"
+    extraHint: "40\uB144\uC744 \uBCF4\uB0B4\uC138\uC694"
+  - id: lesson
+    name: "\uCCAB \uC218\uB828"
+    description: "\uD6C8\uB828 1\uB144\uC744 \uB9C8\uCE5C\uB2E4"
+    condition: 2
+    target: 
+    threshold: 1
+    category: 1
+    grade: 0
+    hidden: 0
+    hint: "\uD5C8\uC218\uC544\uBE44\uB97C \uCC3E\uC544\uBCF4\uC138\uC694"
+    extraHint: "Q\uB97C \uB204\uB978 \uCC44 \uD5C8\uC218\uC544\uBE44\uB97C \uBCA0\uC138\uC694"
+  - id: discipline
+    name: "\uC2ED \uB144\uC758 \uAC80"
+    description: "\uD55C \uD310\uC5D0\uC11C 10\uB144 \uD6C8\uB828\uD55C\uB2E4"
+    condition: 2
+    target: 
+    threshold: 10
+    category: 1
+    grade: 0
+    hidden: 0
+    hint: "\uAFB8\uC900\uD788 \uAC80\uC744 \uD718\uB450\uB974\uC138\uC694"
+    extraHint: "\uD6C8\uB828 10\uB144\uC744 \uCC44\uC6B0\uC138\uC694"
+  - id: master
+    name: "\uAC80\uC758 \uB2EC\uC778"
+    description: "\uD55C \uD310\uC5D0\uC11C 30\uB144 \uD6C8\uB828\uD55C\uB2E4"
+    condition: 2
+    target: 
+    threshold: 30
+    category: 1
+    grade: 0
+    hidden: 0
+    hint: "\uD6C8\uB828\uC5D0 \uCCAD\uCD98\uC744 \uC4F0\uC138\uC694"
+    extraHint: "\uD6C8\uB828 30\uB144\uC744 \uCC44\uC6B0\uC138\uC694"
+  - id: slow
+    name: "\uCC30\uB098\uC758 \uD2C8"
+    description: "\uCD95\uC801\uD55C \uC2DC\uAC04\uC744 \uC2E4\uC81C\uB85C \uC18C\uBE44\uD55C\uB2E4"
+    condition: 3
+    target: 
+    threshold: 0
+    category: 1
+    grade: 0
+    hidden: 0
+    hint: "\uC2DC\uAC04\uC744 \uBAA8\uC740 \uB4A4 \uC368 \uBCF4\uC138\uC694"
+    extraHint: "\uC794\uB7C9\uC774 \uC788\uC744 \uB54C E\uB97C \uB204\uB974\uC138\uC694"
+  - id: slime
+    name: "\uCD08\uB85D\uBE5B \uCCAB \uC2B9"
+    description: "\uC2AC\uB77C\uC784\uC744 \uCC98\uCE58\uD55C\uB2E4"
+    condition: 4
+    target: slime
+    threshold: 0
+    category: 2
+    grade: 1
+    hidden: 0
+    hint: "\uC774\uB07C \uC232\uC744 \uB458\uB7EC\uBCF4\uC138\uC694"
+    extraHint: "\uC2AC\uB77C\uC784 \uD55C \uB9C8\uB9AC\uB97C \uCC98\uCE58\uD558\uC138\uC694"
+  - id: archer
+    name: "\uD65C\uC2DC\uC704\uAC00 \uBA4E\uB2E4"
+    description: "\uD574\uACE8 \uAD81\uC218\uB97C \uCC98\uCE58\uD55C\uB2E4"
+    condition: 4
+    target: archer
+    threshold: 0
+    category: 2
+    grade: 1
+    hidden: 0
+    hint: "\uC678\uBCBD\uC744 \uC9C0\uD0A4\uB294 \uC801\uC744 \uCC3E\uC73C\uC138\uC694"
+    extraHint: "\uC138 \uBC1C\uC758 \uD654\uC0B4\uC744 \uD53C\uD55C \uB4A4 \uACF5\uACA9\uD558\uC138\uC694"
+  - id: egg
+    name: "\uBD80\uD654 \uC804\uB0A0"
+    description: "\uC6A9\uC758 \uC54C\uC744 \uAE6C\uB2E4"
+    condition: 4
+    target: egg
+    threshold: 0
+    category: 2
+    grade: 1
+    hidden: 0
+    hint: "\uBA3C\uC800 \uB465\uC9C0\uB85C \uD5A5\uD558\uC138\uC694"
+    extraHint: "\uBD80\uD654 \uC804\uC5D0 \uC54C\uC744 \uAE68\uC138\uC694"
+  - id: dragon
+    name: "\uBD88\uAF43\uC744 \uB118\uC5B4"
+    description: "\uC5B4\uB9B0 \uC6A9\uC774\uB098 \uC131\uCCB4\uB97C \uCC98\uCE58\uD55C\uB2E4"
+    condition: 4
+    target: dragon
+    threshold: 0
+    category: 2
+    grade: 1
+    hidden: 0
+    hint: "\uC54C\uC774 \uAE68\uC5B4\uB098\uAE38 \uAE30\uB2E4\uB9AC\uC138\uC694"
+    extraHint: "\uC6A9\uC758 \uD654\uC5FC\uC744 \uD53C\uD574 \uCC98\uCE58\uD558\uC138\uC694"
+  - id: golem
+    name: "\uAC08\uB77C\uC9C4 \uB3CC"
+    description: "\uACE8\uB818\uC744 \uCC98\uCE58\uD55C\uB2E4"
+    condition: 4
+    target: golem
+    threshold: 0
+    category: 2
+    grade: 1
+    hidden: 0
+    hint: "\uC2DC\uAC04\uC774 \uB3CC\uC744 \uC57D\uD558\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4"
+    extraHint: "\uC815\uBB38 \uACE8\uB818\uC758 \uADE0\uC5F4\uC744 \uB178\uB9AC\uC138\uC694"
+  - id: warden
+    name: "\uB3D9\uAD74\uC758 \uBCC4"
+    description: "\uC218\uC815 \uC218\uD638\uC790\uB97C \uCC98\uCE58\uD55C\uB2E4"
+    condition: 4
+    target: warden
+    threshold: 0
+    category: 2
+    grade: 1
+    hidden: 0
+    hint: "\uC232\uC758 \uBD81\uCABD\uC744 \uC0B4\uD3B4\uBCF4\uC138\uC694"
+    extraHint: "\uC218\uC815 \uB3D9\uAD74\uC758 \uC218\uD638\uC790\uB97C \uBB3C\uB9AC\uCE58\uC138\uC694"
+  - id: promise
+    name: "\uC791\uC740 \uC57D\uC18D"
+    description: "\uAF2C\uB9C8\uB97C \uB3D5\uB294\uB2E4"
+    condition: 5
+    target: child
+    threshold: 0
+    category: 3
+    grade: 1
+    hidden: 0
+    hint: "\uB9C8\uC744\uC5D0 \uB3C4\uC6C0\uC774 \uD544\uC694\uD55C \uC544\uC774\uAC00
+      \uC788\uC2B5\uB2C8\uB2E4"
+    extraHint: "\uAF2C\uB9C8\uAC00 \uC790\uB77C\uAE30 \uC804\uC5D0 \uB300\uD654\uD558\uC138\uC694"
+  - id: order
+    name: "\uB300\uC7A5\uAC04\uC758 \uBD88\uC528"
+    description: "\uAC80\uC744 \uB9E1\uAE34\uB2E4"
+    condition: 5
+    target: forge
+    threshold: 0
+    category: 3
+    grade: 1
+    hidden: 0
+    hint: "\uB9C8\uC744 \uC67C\uCABD\uC744 \uCC3E\uC544\uBCF4\uC138\uC694"
+    extraHint: "\uB300\uC7A5\uC7A5\uC774\uC640 \uB300\uD654\uD558\uC138\uC694"
+  - id: blade
+    name: "\uAE30\uB2E4\uB9BC\uC758 \uBA85\uAC80"
+    description: "\uBA85\uAC80\uC744 \uBC1B\uB294\uB2E4"
+    condition: 5
+    target: blade
+    threshold: 0
+    category: 3
+    grade: 1
+    hidden: 0
+    hint: "\uAC80\uC744 \uB9E1\uAE30\uACE0 \uB2E4\uC2DC \uCC3E\uC544\uAC00\uC138\uC694"
+    extraHint: "\uB9E1\uAE34 \uB4A4 20\uB144\uBD80\uD130 40\uB144 \uC804\uAE4C\uC9C0
+      \uC218\uB839\uD558\uC138\uC694"
+  - id: remedy
+    name: "\uC57D\uC0AC\uC758 \uAC10\uC0AC"
+    description: "\uC218\uC815 \uB3D9\uAD74 \uC758\uB8B0 \uBCF4\uC0C1\uC744 \uBC1B\uB294\uB2E4"
+    condition: 5
+    target: reward
+    threshold: 0
+    category: 3
+    grade: 1
+    hidden: 0
+    hint: "\uB3D9\uAD74\uC5D0\uC11C \uB3CC\uC544\uC640 \uB9C8\uC744\uC744 \uB4E4\uB974\uC138\uC694"
+    extraHint: "\uC218\uD638\uC790\uB97C \uCC98\uCE58\uD558\uACE0 \uC57D\uC0AC\uC5D0\uAC8C
+      \uB9D0\uC744 \uAC70\uC138\uC694"
+  - id: scar
+    name: "\uCCAB \uC0C1\uCC98"
+    description: "\uC2E4\uC81C \uD53C\uD574\uB97C \uC785\uB294\uB2E4"
+    condition: 6
+    target: 
+    threshold: 0
+    category: 2
+    grade: 1
+    hidden: 0
+    hint: "\uC704\uD5D8\uB3C4 \uBAA8\uD5D8\uC758 \uC77C\uBD80\uC785\uB2C8\uB2E4"
+    extraHint: "\uBB34\uC801\uC774 \uC544\uB2D0 \uB54C \uACF5\uACA9\uC5D0 \uB9DE\uC73C\uC138\uC694"
+  - id: fallen
+    name: "\uB2E4\uC2DC \uC77C\uC5B4\uC11C\uAE30"
+    description: "\uCCB4\uB825\uC774\uB098 \uC218\uBA85\uC774 \uB2E4\uD574 \uD328\uBC30\uD55C\uB2E4"
+    condition: 7
+    target: 
+    threshold: 0
+    category: 0
+    grade: 1
+    hidden: 0
+    hint: "\uC601\uC6C5\uC758 \uC5EC\uC815\uC774 \uBA48\uCD94\uB294 \uC21C\uAC04"
+    extraHint: "\uCCB4\uB825 \uB610\uB294 \uC218\uBA85\uC774 \uB2E4\uD558\uB294 \uC21C\uAC04\uC785\uB2C8\uB2E4"
+  - id: victory
+    name: "\uB9C8\uC655\uC744 \uB118\uC5B4\uC11C"
+    description: "\uC815\uADDC \uD50C\uB808\uC774\uC5D0\uC11C \uB9C8\uC655\uC744
+      \uCC98\uCE58\uD55C\uB2E4"
+    condition: 8
+    target: 
+    threshold: 0
+    category: 0
+    grade: 2
+    hidden: 0
+    hint: "\uB9C8\uC655\uC758 \uBC29\uAE4C\uC9C0 \uB3C4\uB2EC\uD558\uC138\uC694"
+    extraHint: "\uCCB4\uD5D8\uC774 \uC544\uB2CC \uC0C8 \uAC8C\uC784\uC5D0\uC11C \uC2B9\uB9AC\uD558\uC138\uC694"
+  - id: untouched
+    name: "\uBA3C\uC9C0 \uD55C \uC810 \uC5C6\uC774"
+    description: "\uD55C \uBC88\uB3C4 \uD53C\uD574\uB97C \uBC1B\uC9C0 \uC54A\uACE0
+      \uC2B9\uB9AC\uD55C\uB2E4"
+    condition: 9
+    target: 
+    threshold: 0
+    category: 4
+    grade: 2
+    hidden: 1
+    hint: "\uBAB8\uC5D0 \uD754\uC801\uC744 \uB0A8\uAE30\uC9C0 \uB9C8\uC138\uC694"
+    extraHint: "\uB9C8\uC744 \uD654\uC0B4\uC744 \uD3EC\uD568\uD574 \uC2E4\uC81C \uD53C\uD574
+      0\uC73C\uB85C \uC2B9\uB9AC\uD558\uC138\uC694"
+  - id: untrained
+    name: "\uD0C0\uACE0\uB09C \uAC80\uAC1D"
+    description: "\uD6C8\uB828\uC744 \uD55C \uD574\uB3C4 \uD558\uC9C0 \uC54A\uACE0
+      \uC2B9\uB9AC\uD55C\uB2E4"
+    condition: 10
+    target: 
+    threshold: 0
+    category: 4
+    grade: 2
+    hidden: 1
+    hint: "\uD5C8\uC218\uC544\uBE44\uAC00 \uAF2D \uD544\uC694\uD560\uAE4C\uC694"
+    extraHint: "\uD6C8\uB828 \uC5F0\uC218 0\uC73C\uB85C \uC2B9\uB9AC\uD558\uC138\uC694"
+  - id: realtime
+    name: "\uD750\uB974\uB294 \uB300\uB85C"
+    description: "\uC2AC\uB85C\uC6B0\uBAA8\uC158\uC744 \uC4F0\uC9C0 \uC54A\uACE0
+      \uC2B9\uB9AC\uD55C\uB2E4"
+    condition: 11
+    target: 
+    threshold: 0
+    category: 4
+    grade: 2
+    hidden: 1
+    hint: "\uBAA8\uC740 \uC2DC\uAC04\uC744 \uADF8\uB300\uB85C \uB0A8\uACA8 \uBCF4\uC138\uC694"
+    extraHint: "\uD55C \uBC88\uB3C4 E \uC794\uB7C9\uC744 \uC18C\uBE44\uD558\uC9C0
+      \uB9C8\uC138\uC694"
+  - id: youth
+    name: "\uC0C8\uBCBD\uC758 \uC601\uC6C5"
+    description: "23\uC138 \uC774\uD558\uC5D0 \uC2B9\uB9AC\uD55C\uB2E4"
+    condition: 12
+    target: 
+    threshold: 0
+    category: 5
+    grade: 2
+    hidden: 1
+    hint: "\uB204\uAD6C\uBCF4\uB2E4 \uC77C\uCC0D \uB3C4\uC804\uD558\uC138\uC694"
+    extraHint: "23\uC138\uB97C \uB118\uAE30\uAE30 \uC804\uC5D0 \uC2B9\uB9AC\uD558\uC138\uC694"
+  - id: elder
+    name: "\uD669\uD63C\uC758 \uC601\uC6C5"
+    description: "60\uC138 \uC774\uC0C1\uC5D0 \uC2B9\uB9AC\uD55C\uB2E4"
+    condition: 13
+    target: 
+    threshold: 0
+    category: 5
+    grade: 2
+    hidden: 1
+    hint: "\uCDA9\uBD84\uD788 \uC138\uC6D4\uC744 \uC313\uC73C\uC138\uC694"
+    extraHint: "60\uC138\uAC00 \uC9C0\uB09C \uB4A4 \uC2B9\uB9AC\uD558\uC138\uC694"
+  - id: veteran
+    name: "\uC138 \uBC88\uC758 \uADC0\uD658"
+    description: "\uC11C\uB85C \uB2E4\uB978 \uC138 \uD310\uC744 \uD074\uB9AC\uC5B4\uD55C\uB2E4"
+    condition: 14
+    target: 
+    threshold: 3
+    category: 4
+    grade: 2
+    hidden: 1
+    hint: "\uB2E4\uB978 \uC0DD\uC5D0\uC11C\uB3C4 \uB3C4\uC804\uD558\uC138\uC694"
+    extraHint: "\uC0C8 \uAC8C\uC784\uC5D0\uC11C \uC2DC\uC791\uD55C \uC138 \uD310\uC744
+      \uAC01\uAC01 \uD074\uB9AC\uC5B4\uD558\uC138\uC694"
+  - id: equipped
+    name: "\uBCC4\uBE5B\uC758 \uAC80"
+    description: "\uBA85\uAC80\uACFC \uBCC4\uBE5B \uC218\uC815\uC744 \uBAA8\uB450
+      \uC9C0\uB2C8\uACE0 \uC2B9\uB9AC\uD55C\uB2E4"
+    condition: 15
+    target: 
+    threshold: 0
+    category: 4
+    grade: 2
+    hidden: 1
+    hint: "\uB9C8\uC744\uACFC \uB3D9\uAD74\uC758 \uD798\uC744 \uBAA8\uC73C\uC138\uC694"
+    extraHint: "\uBA85\uAC80\uACFC \uBCC4\uBE5B \uC218\uC815\uC744 \uAC16\uACE0 \uB9C8\uC655\uC744
+      \uCC98\uCE58\uD558\uC138\uC694"
+  - id: last_year
+    name: "\uB9C8\uC9C0\uB9C9 \uD55C \uD574"
+    description: "\uC218\uBA85 \uC885\uB8CC \uC9C1\uC804 \uB098\uC774\uC5D0 \uC2B9\uB9AC\uD55C\uB2E4"
+    condition: 16
+    target: 
+    threshold: 0
+    category: 4
+    grade: 2
+    hidden: 1
+    hint: "\uC2DC\uACC4\uAC00 \uBA48\uCD94\uAE30 \uC9C1\uC804\uC785\uB2C8\uB2E4"
+    extraHint: "\uC218\uBA85\uC774 1\uB144 \uB0A8\uC740 \uC0C1\uD0DC\uC5D0\uC11C
+      \uC2B9\uB9AC\uD558\uC138\uC694"
+  - id: five_endings
+    name: "\uB2E4\uC12F \uAC08\uB798\uC758 \uC804\uC124"
+    description: "\uC11C\uB85C \uB2E4\uB978 \uC5D4\uB529 5\uAC1C\uB97C \uC218\uC9D1\uD55C\uB2E4"
+    condition: 17
+    target: 
+    threshold: 0
+    category: 5
+    grade: 2
+    hidden: 1
+    hint: "\uB098\uC774\uC640 \uC9C4\uC785\uB85C\uB97C \uBC14\uAFD4 \uBCF4\uC138\uC694"
+    extraHint: "23\uC138 \uC774\uD558\uC640 60\uC138 \uC774\uC0C1, \uB098\uBA38\uC9C0
+      \uB098\uC774\uC5D0\uC11C \uC138 \uAE38\uC744 \uC218\uC9D1\uD558\uC138\uC694"
+  - id: complete
+    name: "\uC2DC\uAC04\uC744 \uC644\uC131\uD55C \uC790"
+    description: "\uB098\uBA38\uC9C0 29\uAC1C \uC5C5\uC801\uC744 \uC804\uBD80 \uD68D\uB4DD\uD55C\uB2E4"
+    condition: 18
+    target: 
+    threshold: 0
+    category: 6
+    grade: 3
+    hidden: 0
+    hint: "\uBAA8\uB4E0 \uC5EC\uC815\uC744 \uAE30\uB85D\uD558\uC138\uC694"
+    extraHint: "\uC77C\uBC18 20\uAC1C\uC640 \uD788\uB4E0 9\uAC1C\uB97C \uBAA8\uB450
+      \uD68D\uB4DD\uD558\uC138\uC694"
+  endings:
+  - id: dawn
+    name: "\uC0C8\uBCBD\uC758 \uC601\uC6C5"
+    route: 
+  - id: twilight
+    name: "\uD669\uD63C\uC758 \uC601\uC6C5"
+    route: 
+  - id: wall
+    name: "\uBC14\uB78C\uC744 \uAC00\uB978 \uAC80"
+    route: "\uAD81\uC218\uC758 \uC678\uBCBD"
+  - id: gate
+    name: "\uBB34\uB108\uC9C4 \uC7A5\uBCBD"
+    route: "\uACE8\uB818\uC758 \uC815\uBB38"
+  - id: promise_gate
+    name: "\uC9C0\uCF1C\uC9C4 \uC57D\uC18D"
+    route: "\uC57D\uC18D\uC758 \uC606\uBB38"
+  youngMax: 23
+  elderMin: 60
+  extraHintClears: 3
