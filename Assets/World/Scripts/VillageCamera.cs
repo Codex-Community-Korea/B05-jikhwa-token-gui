@@ -9,6 +9,7 @@ namespace FastForwardHero.World
         [SerializeField] private SpriteRenderer map;
         [SerializeField] private Transform target;
         private Camera view;
+        public int CellSize { get; set; } = 1;
 
         private const int ReferenceHeight = 1080;
         private const int Zoom = 2;
@@ -27,7 +28,7 @@ namespace FastForwardHero.World
         {
             if (!map || !target) return;
             Bounds bounds = map.bounds;
-            float unit = map.transform.lossyScale.y / map.sprite.pixelsPerUnit;
+            float unit = CellSize * map.transform.lossyScale.y / map.sprite.pixelsPerUnit;
             float halfHeight = ReferenceHeight / (2 * Zoom * WorldPixelsPerUnit);
             float halfWidth = halfHeight * view.aspect;
             view.orthographicSize = halfHeight;

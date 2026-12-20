@@ -20,7 +20,10 @@ namespace FastForwardHero.World
                 edgeMaterial = new Material(edgeShader) { hideFlags = HideFlags.HideAndDontSave };
 
             // The WorldLab camera covers 540 world dots vertically at 16:9.
-            edgeMaterial.SetFloat("_DotSize", Mathf.Max(1f, source.height / 540f));
+            var rig = GetComponent<VillageCamera>();
+            int cell = rig ? rig.CellSize : 1;
+            edgeMaterial.SetFloat("_Cell", cell);
+            edgeMaterial.SetFloat("_DotSize", Mathf.Max(1f, cell * source.height / 540f));
             Graphics.Blit(source, destination, edgeMaterial);
         }
 

@@ -18,6 +18,7 @@ Shader "Hidden/FastForwardHero/WorldLabPixelEdges"
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
             float _DotSize;
+            float _Cell;
 
             float PixelLuminance(float3 color)
             {
@@ -26,6 +27,10 @@ Shader "Hidden/FastForwardHero/WorldLabPixelEdges"
 
             float4 Fragment(v2f_img input) : SV_Target
             {
+                if (_Cell > 1.0) {
+                    float2 stepUV = abs(_MainTex_TexelSize.xy) * _DotSize;
+                    input.uv = (floor(input.uv / stepUV) + 0.5) * stepUV;
+                }
                 float2 horizontal = float2(_DotSize * _MainTex_TexelSize.x, 0);
                 float2 vertical = float2(0, _DotSize * _MainTex_TexelSize.y);
                 float4 center = tex2D(_MainTex, input.uv);

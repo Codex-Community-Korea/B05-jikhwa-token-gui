@@ -13,6 +13,16 @@ namespace FastForwardHero.World
         [SerializeField] private SpriteRenderer marker;
         [SerializeField] private Sprite standing;
         [SerializeField] private Sprite[] walking;
+        [SerializeField] private WorldView ageWorld;
+        [SerializeField] private Sprite[] ageFrames;
+        private Sprite Frame(int index)
+        {
+            int years = ageWorld ? ageWorld.Progress.ElapsedYears : 0;
+            int group = years >= 57 ? 2 : years >= 40 ? 1 : years >= 20 ? 0 : -1;
+            if (group >= 0 && ageFrames != null && ageFrames.Length == 15 && ageFrames[group * 5 + index])
+                return ageFrames[group * 5 + index];
+            return index == 0 ? standing : walking[index - 1];
+        }
         [SerializeField] private Image area;
         [SerializeField] private Sprite plaza, castle, hill, house, river, gate, wall, village;
         [SerializeField] private GameObject testButtons;
@@ -61,6 +71,7 @@ namespace FastForwardHero.World
                 return;
             }
             SnapOutsideVillageBuildings();
+            marker.sprite = Frame(0);
             PlaceMarker();
         }
 
@@ -90,7 +101,7 @@ namespace FastForwardHero.World
             SetMap(villageMap);
             point = Places[index] * mapLayoutScale;
             SnapOutsideVillageBuildings();
-            marker.sprite = standing;
+            marker.sprite = Frame(0);
             marker.flipX = false;
             PlaceMarker();
         }
@@ -98,6 +109,9 @@ namespace FastForwardHero.World
         private void SetMap(SpriteRenderer destination)
         {
             map = destination;
+            bool inRuins = ruins && map == ruins.Map;
+            transform.localScale = Vector3.one * (inRuins ? 1.5f : 1f);
+            if (cameraRig) cameraRig.CellSize = inRuins ? 3 : 1;
             if (cameraRig)
                 cameraRig.SetMap(map);
         }
@@ -167,7 +181,7 @@ namespace FastForwardHero.World
             var direction = new Vector2((right ? 1 : 0) - (left ? 1 : 0), (down ? 1 : 0) - (up ? 1 : 0));
             if (direction == Vector2.zero)
             {
-                marker.sprite = standing;
+                marker.sprite = Frame(0);
                 marker.flipX = false;
                 return;
             }
@@ -175,7 +189,7 @@ namespace FastForwardHero.World
             Vector2 previous = point;
             Move(delta);
             distance += Vector2.Distance(previous, point);
-            marker.sprite = walking[(int)(distance / 6.5f) % walking.Length];
+            marker.sprite = Frame(1 + (int)(distance / 6.5f) % walking.Length);
             if (direction.x != 0) marker.flipX = direction.x < 0;
             PlaceMarker();
         }
