@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public sealed partial class GameClock {
     // Units are the same as combat and save positions. Only the viewport moves.
@@ -55,14 +55,21 @@ public sealed partial class GameClock {
         GUI.DrawTextureWithTexCoords(new Rect(32-x,94-y,896+2*x,416+2*y),WorldArt.Get(key),new Rect(u,1-v-h,w,h));
     }
     void DrawCompass(){
-        if(InYard || Arena.Room>5)return;
+        if(InYard || Event.current.type!=EventType.Repaint)return;
         Vector2 lim=Limits;
         Vector2 pos=hero.position;
-        const float x=760,y=462,w=152,h=38;
-        Box(x-4,y-4,w+8,h+8,"171527DB");
-        Box(x,y,w,h,"393049DC");
+        float width=lim.x*100+96,height=lim.y*100+66;
+        float scale=Mathf.Min(150/width,90/height);
+        float w=width*scale,h=height*scale,x=920-w,y=590-h;
+        Box(x-4,y-4,w+8,h+8,"0D1020");
+        Box(x-2,y-2,w+4,h+4,"C69A62");
+        var original=GUI.matrix;
+        GUI.matrix=original*Matrix4x4.TRS(new Vector3(x+w/2-480*scale,y+h/2-302*scale,0),Quaternion.identity,new Vector3(scale,scale,1));
+        if(Arena.Room==7)Cavern();else WorldField(Arena.Room);
+        GUI.matrix=original;
         void Pin(float a,float b,string color,int size){
-            float px=x+(a/lim.x+1)*w*.5f,py=y+(1-b/lim.y)*h*.5f;
+            float px=x+w/2+a*50*scale,py=y+h/2-(b*50+2)*scale;
+            Box(px-size/2-1,py-size/2-1,size+2,size+2,"171527");
             Box(px-size/2,py-size/2,size,size,color);
         }
         if(Arena.Room==1){

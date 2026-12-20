@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 
 public sealed partial class GameClock {
@@ -145,19 +145,11 @@ public sealed partial class GameClock {
     bool AtGuard()=>Arena.Room==4 && SideOpen && Near(sideGuard);
     void DrawTalkPrompt(){
         if(InYard || Ended || Journal || Slots.Open || speech.Count>0)return;
-        Vector2 target;
-        bool letter=false;
-        if(AtGuard())target=sideGuard;
-        else if(Arena.Room!=1)return;
-        else if(Near(smith)){target=smith;letter=ForgeYear>=0 && SinceForge>=40;}
-        else if(Near(child))target=child;
-        else if(Near(banker))target=banker;
-        else if(Near(medic))target=medic;
-        else return;
-        int x=Mathf.RoundToInt(480+target.x*50);
-        int y=Mathf.RoundToInt(300-target.y*50)-88;
-        Trim(x-59,y,118,32,"171E30","FFD074");
-        Label(x-48,y+3,letter?"Enter   편지":"Enter   대화",16,"FFE29D");
+        bool town=Arena.Room==1;
+        if(!AtGuard() && !(town && (Near(smith)||Near(child)||Near(banker)||Near(medic))))return;
+        bool letter=town && Near(smith) && ForgeYear>=0 && SinceForge>=40;
+        Trim(392,551,176,39,"171E30","FFD074");
+        Label(410,557,letter?"[Enter]  편지 읽기":"[Enter]  대화하기",16,"FFE29D");
     }
     void StoryTalk(){
         if(InYard || Ended || Slots.Open || Journal || speech.Count>0)return;
@@ -233,3 +225,4 @@ public sealed partial class GameClock {
         else if(room==5 && Arena.Count(5)>0) OnceText(Arena.Adult?"adult":Arena.Hatched?"young":"egg");
     }
 }
+

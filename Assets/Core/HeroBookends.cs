@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 public sealed partial class GameClock {
     static Texture2D dusk,dawn;
     void DrawBookend(bool won){
@@ -45,3 +45,4 @@ public sealed partial class GameClock {
         if(!won && noticeTime<=0) Label(208,540,PathRecords(),14,"A2E2D8");
     }
 }
+

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -323,6 +323,18 @@ public sealed partial class GameClock : MonoBehaviour
         bool dodge=Input.GetKeyDown(KeyCode.Space), fast=Held(KeyCode.Q), slow=Held(KeyCode.E), reset=Input.GetKeyDown(KeyCode.R);
 #endif
         if(!hero) return;
+#if ENABLE_INPUT_SYSTEM
+        bool help=k.f1Key.wasPressedThisFrame;
+#else
+        bool help=Input.GetKeyDown(KeyCode.F1);
+#endif
+        if(helpOpen){
+            if(help || back)helpOpen=false;
+            return;
+        }
+        if(help && !title && !Ended && !Journal && !Slots.Open && speech.Count==0 && (lesson==0 || lesson==8)){
+            helpOpen=true; winding=false; return;
+        }
         if(Reading(accept,back))return;
         winding=fast && !(slow && Reserve>0);
         if(mute && speaker){
@@ -460,7 +472,7 @@ public sealed partial class GameClock : MonoBehaviour
             Box(a+15,b-3,74,7,"FFFFFF");
             GUI.matrix=board;
         }
-        if(lesson==0 || lesson==8)DrawTalkPrompt();
+
         EndField(view);
         MaskOutside();
         if(lesson>=1 && lesson<=7){
@@ -469,36 +481,33 @@ public sealed partial class GameClock : MonoBehaviour
             GUI.matrix=old;return;
         }
         DrawStatus();
-        Box(40,100,276,58,"211E2BE6");
-        Label(48,104,$"{(InYard?"수련장":names[Arena.Room])}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
-        Label(48,130,Slowing?$"시간 감속   {Rules.slowRate*100:0.#}%":recovery>0?"구르기 대기":"구르기 준비",16,"72EDFA");
-        if(InYard){
-            Box(330,100,211,35,"211E2BE6");
-            Label(339,103,ArrowPractice?"T   회피 훈련 종료":"T   회피 훈련 시작",16,ArrowPractice?"FF956D":"FFE1A1");
-        }else if(Arena.Room!=1) Arena.DrawHint();
         if(speech.Count>0){DrawStory();GUI.matrix=old;return;}
-        if(Arena.Room!=1 && !Ended){
-            bool pending=Arena.StoredHits>0;
-            Box(40,161, pending?298:241,31,"12172DE8");
-            Label(48,164,pending?$"시간 베기  {Arena.StoredHits}타  피해 {Arena.StoredDamage}   E 해제":chain==3?"회전 베기   치명타 ×2":chain>0?$"{chain}타   /   3타 회전 베기":"E 감속 중 공격   /   피해 누적",15,pending?"78F5FF":"FFD37B");
+        if(!Ended && !Journal && !Slots.Open){
+            if(helpOpen) DrawHelp();
+            else {
+                DrawCompass();
+                DrawTalkPrompt();
+                if(Arena.Room!=1)Arena.DrawHint();
+                if(Arena.StoredHits>0 || chain>0){
+                    Box(40,101,275,32,"171527EB");
+                    Label(49,104,Arena.StoredHits>0?$"시간 베기  {Arena.StoredHits}타   피해 {Arena.StoredDamage}":chain==3?"회전 베기   치명타 ×2":$"{chain}타   /   3타 회전 베기",15,"78F5FF");
+                }
+                if(winding || noticeTime>0 || FindDoor(out _))
+                    Label(34,516,winding?NextChange():Hint(),15,"FFE1A1");
+            }
         }
-        DrawCompass();
-        if(lesson==8 && !winding){
-            Label(32,518,"해뜰 마을    /    WASD로 걸어가 주민 곁에서 Enter를 눌러 보세요.",17,"FFE29D");
-            Label(32,558,"준비되면 동쪽 다리를 건너 이끼 숲으로 가세요.",16,"D9E9ED");
-        }else{
-        Label(32,518,Hint(),17,"FFE29D");
-        Label(32,558,"WASD 이동   방향키 공격   J 베기   Space 구르기   Q 감기   E 감속   Enter 대화   F 저장   H 회복   Tab 수첩",15,"D9E9ED");
-        }
-        if(BestAge>0 && Arena.Room==1) Label(700,104,$"최연소 {BestAge}세",17,"FFD074");
-        if(Age>=Rules.ageLimit-5) Label(48,159,$"{Rules.ageLimit}세에 수명 종료",17,"FFAD84");
         if(Ended) DrawDefeat();
-        if(winding && !title && !Ended && !Slots.Open && !Journal){
-            Box(32,511,896,36,"142238");
-            Label(42,516,NextChange(),16,"FFD278");
-        }
         if(Journal) DrawJournal();
         if(Slots.Open) Slots.Draw(this);
         DrawStory();GUI.matrix=old;
     }
 }
+
+
+
+
+
+
+
+
+

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 
 public sealed partial class GameClock
@@ -68,3 +68,4 @@ public sealed partial class GameClock
         Box(x-22,y+19,44,6,"FBC267");
     }
 }
+
