@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock
 {
@@ -153,7 +153,8 @@ public sealed partial class GameClock
         if(HelpYear>=0) Consider(HelpYear+20,"옆문 개방");
         if(HelpYear<0) Consider(20,"꼬마 성장");
         if(Arena.Count(4)>0) Consider(Rules.crackYear,"골렘 균열");
-        if(Arena.Count(5)>0){ Consider(Rules.hatchYear,"용 부화"); Consider(Rules.adultYear,"성체 성장"); }
+        if(Arena.Count(4)>0)Consider(50,"골렘 붕괴");
+        if(Arena.Count(5)>0){ if(!Arena.Hatched)Consider(Rules.hatchYear,"용 부화"); Consider(Rules.adultYear,"성체 성장"); }
         int slimes=Arena.Count(2);
         if(slimes>0 && slimes<Rules.slimeCap) Consider((Years/Rules.splitEvery+1)*Rules.splitEvery,"분열");
         if(Deposit>=0) Consider(Deposit+10*((Years-Deposit)/10+1),"이자");

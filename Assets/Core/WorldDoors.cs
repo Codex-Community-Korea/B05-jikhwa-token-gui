@@ -65,12 +65,14 @@ public sealed partial class GameClock {
         return true;
     }
     string LockHint(Door door){
-        return door.label=="정문"?(Arena.Cracked?"금이 간 골렘을 한 번 베세요.":$"골렘에 금이 가려면 {Rules.crackYear-Years}년 남았습니다."):
+        return door.label=="정문"?(Arena.Cracked?"금이 간 골렘을 베거나 50년째까지 기다리세요.":$"골렘에 금이 가려면 {Rules.crackYear-Years}년 남았습니다."):
             HelpYear<0?"어린 시절 꼬마와 맺은 약속이 필요합니다.":$"약속까지 {20+HelpYear-Years}년 남았습니다.";
     }
     void Travel(){
         if(InYard || Ended || title || Journal || Slots.Open || !FindDoor(out var door))return;
         if(door.to==6) Route=door.room==3?"궁수의 외벽":door.label=="정문"?"골렘의 정문":"약속의 옆문";
+        Discharge();
+        if(Ended)return;
         SelectRoom(door.to);
         foreach(var other in Doors){
             if(other.room!=door.to || other.to!=door.room)continue;

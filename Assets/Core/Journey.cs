@@ -57,7 +57,7 @@ public sealed partial class GameClock
             case 7: return Crystal?"별빛 수정 획득! 마을 약사에게 보상을 받으세요.":"수호자가 빛나면 고리 모양 탄막을 피하세요. 왼쪽은 이끼 숲입니다.";
             case 2: return $"슬라임은 {Rules.splitEvery}년마다 분열합니다. 동쪽 동굴은 수정 동굴, 북동쪽 아치는 용의 둥지입니다.";
             case 5: return $"알은 {Rules.startAge+Rules.hatchYear}세에 부화하고 {Rules.startAge+Rules.adultYear}세에 성체가 됩니다. 북동쪽 아치에서 성으로 이동하세요.";
-            case 4: return "왼쪽 계단은 외벽, 중앙 성문은 정문, 오른쪽 작은 문은 약속의 옆문입니다.";
+            case 4: return Arena.Collapsed?"골렘이 세월을 견디지 못하고 무너졌습니다. 정문으로 들어가세요.":"왼쪽 계단은 외벽, 중앙 성문은 정문, 오른쪽 작은 문은 약속의 옆문입니다.";
             case 3: return "궁수를 쓰러뜨리거나 화살을 피해 오른쪽 성문으로 가세요.";
             default: return "붉은 돌진 경로를 피하고 탄막이 끝나면 공격하세요. E를 누르면 적이 느려집니다.";
         }

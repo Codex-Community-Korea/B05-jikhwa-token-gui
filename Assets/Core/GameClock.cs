@@ -32,6 +32,18 @@ public sealed partial class GameClock : MonoBehaviour
     Vector2 facing = Vector2.right, rollDir, slashDir;
     double cooldown, roll, recovery, immunity, flash, hurt, slash;
     bool trained;
+    double hitStop,chainTime,shake;
+    int chain,swing;
+    public int Combo=>chain;
+    public double HitStop=>hitStop;
+    void ClearCombat(){hitStop=chainTime=shake=0;chain=swing=0;}
+    void HitPause(bool heavy){
+        hitStop=heavy?.08:.05;
+        if(heavy){shake=.17;PlayTone(6);}
+    }
+    void Discharge(){
+        if(Arena.ReleaseEcho(hero.position))HitPause(true);
+    }
     Vector3 spawn;
     PracticeArena arena;
     public PracticeArena Arena => arena ?? (arena=new PracticeArena());
@@ -74,7 +86,7 @@ public sealed partial class GameClock : MonoBehaviour
         ClearStory();Route=state.route??""; noticeTime=0; title=false;
         Years=state.years; Training=state.training; HP=state.hp; bank=state.reserve;
         Progress=state.progress; trained=state.trained; Slowing=false;
-        arrivalInput=Vector2.zero;InYard=Arena.Room==1 && state.insideHall;
+        ClearCombat();arrivalInput=Vector2.zero;InYard=Arena.Room==1 && state.insideHall;
         hero.position=Arena.Room==1 && !InYard && !OnRoad(state.position)?spawn:CastleFloor(Arena.Room,state.position); facing=state.facing; rollDir=state.rollDir;
         StopPractice(); cooldown=state.cooldown; roll=state.roll;
         recovery=state.recovery; immunity=state.immunity;
@@ -86,7 +98,7 @@ public sealed partial class GameClock : MonoBehaviour
     }
     public void SelectRoom(int room){
         if(Slots.Open || room<1 || room>7 || room==Arena.Room || Ended) return;
-        arrivalInput=Vector2.zero;InYard=false;StopPractice(); Arena.Enter(room);
+        ClearCombat();arrivalInput=Vector2.zero;InYard=false;StopPractice(); Arena.Enter(room);
         hero.position=spawn;
         roll=slash=0;
     }
@@ -135,7 +147,7 @@ public sealed partial class GameClock : MonoBehaviour
         Progress=cooldown=roll=recovery=immunity=flash=hurt=slash=0;
         bank=0;
         StopPractice();
-        arrivalInput=Vector2.zero;InYard=false;Slowing=trained=false;
+        ClearCombat();arrivalInput=Vector2.zero;InYard=false;Slowing=trained=false;
         facing=Vector2.right;
         hero.position=spawn;
         if(feedback) feedback.ResetView();
@@ -145,6 +157,8 @@ public sealed partial class GameClock : MonoBehaviour
     public void Tick(double dt, Vector2 move, Vector2 aim, bool strike, bool dodge, bool fast, bool slow){
         if(Journal || Slots.Open || !hero || Ended || dt<=0) return;
         ObserveTown();
+        if(!slow || Reserve<=0)Discharge();
+        if(Ended)return;
         fxClock+=(float)dt*WorldRate;
         if(move.sqrMagnitude>0){ facing=move.normalized; stepTime+=(float)dt; }else stepTime=0;
         if(dodge && recovery<=1e-7){
@@ -153,6 +167,11 @@ public sealed partial class GameClock : MonoBehaviour
         }
         // Subdivide long frames so arrows and attack windows cannot skip the player.
         while(dt>1e-10 && !Ended){
+            if(hitStop>0){
+                double pause=System.Math.Min(dt,hitStop);
+                hitStop-=pause;dt-=pause;
+                continue;
+            }
             Slowing=slow && Reserve>0;
             double step=System.Math.Min(dt,1.0/120);
             if(Slowing) step=System.Math.Min(step,bank);
@@ -173,11 +192,20 @@ public sealed partial class GameClock : MonoBehaviour
             else pos=CastleFloor(Arena.Room,pos);
             hero.position=pos;
             if(!title && AutoTravel(move))break;
+            chainTime-=step;shake-=step;
+            if(chainTime<=0)chain=0;
             if(strike && cooldown<=1e-7 && roll<=1e-7){
                 cooldown=Rules.attackCooldown; slash=.19; PlayTone(0);
                 slashDir=aim.sqrMagnitude>.001f ? aim.normalized : facing;
                 Vector2 to=dummy-pos;
-                if(Arena.Room!=1) Arena.Slash(pos,slashDir,Attack);
+                swing=0;
+                if(Arena.Room!=1){
+                    swing=chain%3+1;
+                    if(Arena.Strike(pos,slashDir,Attack,swing==3,Slowing)){
+                        chain=swing;chainTime=Rules.attackCooldown+.42;
+                        HitPause(swing==3 && !Slowing);
+                    }else chain=0;
+                }
                 else if(InYard && to.magnitude<=2.1f && (to.magnitude<.25f || Vector2.Dot(to.normalized,slashDir)>=.42f)){
                     flash=.22; Impact(dummy,Attack);
                     if(fast && !Slowing) trained=true;
@@ -205,6 +233,7 @@ public sealed partial class GameClock : MonoBehaviour
             if(Slowing){
                 Achievements.Slow();
                 bank=System.Math.Max(0,bank-step);
+                if(bank<=1e-8){bank=0;Discharge();}
                 Publish();
             } else if(fast) Advance(step);
             cooldown-=step; recovery-=step; roll-=step; immunity-=step;
@@ -378,8 +407,13 @@ public sealed partial class GameClock : MonoBehaviour
         GUI.matrix=board;
         if(slash>0){
             float angle=Mathf.Atan2(-slashDir.y,slashDir.x)*Mathf.Rad2Deg;
-            HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),208,Mathf.Clamp((int)((.19-slash)*8/.19),0,7),angle);
-            RotateLocal(angle+64-(float)slash*670,new Vector2(a,b));
+            float progress=1-(float)slash/.19f;
+            if(swing==3){
+                angle+=progress*360;
+                HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),246,Mathf.Min(7,(int)(progress*8)),angle+180);
+            }
+            HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),swing==3?246:208,Mathf.Clamp((int)((.19-slash)*8/.19),0,7),angle);
+            RotateLocal(angle+(swing==2?-1:1)*(64-(float)slash*670),new Vector2(a,b));
             Box(a+15,b-3,74,7,"FFFFFF");
             GUI.matrix=board;
         }
@@ -395,6 +429,11 @@ public sealed partial class GameClock : MonoBehaviour
             Label(339,103,ArrowPractice?"T   회피 훈련 종료":"T   회피 훈련 시작",16,ArrowPractice?"FF956D":"FFE1A1");
         }else if(Arena.Room!=1) Arena.DrawHint();
         if(speech.Count>0){DrawStory();GUI.matrix=old;return;}
+        if(Arena.Room!=1 && !Ended){
+            bool pending=Arena.StoredHits>0;
+            Box(40,161, pending?298:241,31,"12172DE8");
+            Label(48,164,pending?$"시간 베기  {Arena.StoredHits}타  피해 {Arena.StoredDamage}   E 해제":chain==3?"회전 베기   치명타 ×2":chain>0?$"{chain}타   /   3타 회전 베기":"E 감속 중 공격   /   피해 누적",15,pending?"78F5FF":"FFD37B");
+        }
         DrawCompass();
         Label(32,518,Hint(),17,"FFE29D");
         Label(32,558,"WASD 이동   방향키 공격   J 베기   Space 구르기   Q 감기   E 감속   Enter 대화   F 저장   H 회복   Tab 수첩",15,"D9E9ED");
@@ -410,11 +449,3 @@ public sealed partial class GameClock : MonoBehaviour
         DrawStory();GUI.matrix=old;
     }
 }
-
-
-
-
-
-
-
-

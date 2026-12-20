@@ -96,7 +96,7 @@ public sealed partial class GameClock {
         int split=line.IndexOf('　');
         string who=split<0?"이야기":line.Substring(0,split);
         string words=line.Substring(split+1);
-        int face=who=="용사" && Age>=60?11:System.Array.IndexOf(faceNames,who);
+        int face=who=="용사" && Age>=58?11:System.Array.IndexOf(faceNames,who);
         const int left=68;
         Box(32,94,896,355,"0B0A205C");
         if(lastPortrait!=face){
