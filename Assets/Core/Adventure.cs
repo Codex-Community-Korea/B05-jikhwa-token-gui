@@ -84,10 +84,9 @@ public sealed partial class GameClock
         Label(97,278,"약속       "+promise,16,"FFF2C2");
         Label(97,316,"정문       "+(Arena.Count(4)==0?"열림":Arena.Cracked?"골렘을 공격하세요":$"균열까지 {Rules.crackYear-Years}년"),16,"FFF2C2");
         Label(97,354,"약사       "+(Reward?"보상 수령 완료":Crystal?"마을로 돌아가 보상 받기":"수정 수호자 처치하기"),16,"FFF2C2");
-        Label(502,240,$"금화 {Gold}     예금 {Balance}     회복약 {Potions}개",16,"A5EBDA");
-        Label(502,278,$"처치 {Kills}     별빛 수정  "+(Crystal?$"공격 +{Rules.crystalBonus}":"미획득"),16,"A5EBDA");
+        DrawJournalItems();
         Label(502,316,$"남은 수명 {Rules.ageLimit-Age}년    훈련 {Training}년",16,"A5EBDA");
-        Label(502,354,$"M  효과음  {(muted?"꺼짐":"켜짐")}",16,"A5EBDA");
+        Label(502,354,$"처치 {Kills}     M  효과음  {(muted?"꺼짐":"켜짐")}",16,"A5EBDA");
         Box(95,398,766,1,"355064");
         Label(97,417,"은행은 10년마다 금화 5개를 더해 줍니다. 약사에게 금화 6개로 회복약을 살 수 있습니다.",15,"C8D7E1");
         Label(97,453,"지역 이동 시 자동 저장됩니다. 시작 화면 또는 패배 화면에서 C로 이어 하세요.",15,"C8D7E1");

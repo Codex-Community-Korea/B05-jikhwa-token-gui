@@ -372,7 +372,7 @@ public sealed partial class GameClock : MonoBehaviour
         }
         Label(32,518,title && noticeTime>0?notice:title?"Enter 새 게임    /    F 저장 슬롯과 마왕전 체험    /    Esc 종료":Hint(),17,"FFE29D");
         Label(32,558,"WASD 이동   방향키 공격   J 베기   Space 구르기   Q 감기   E 감속   Enter 대화   F 저장   H 회복   Tab 수첩",15,"D9E9ED");
-        Label(34,48,$"금화 {Gold}     회복약 {Potions}     처치 {Kills}     {(Crystal?"별빛 수정 +5":"")}",14,"9BF0DE");
+        DrawItemBar();
         if(BestAge>0 && Arena.Room==1) Label(700,104,$"최연소 {BestAge}세",17,"FFD074");
         if(Age>=Rules.ageLimit-5) Label(48,159,$"{Rules.ageLimit}세에 수명 종료",17,"FFAD84");
         if(VictoryAge>0){
