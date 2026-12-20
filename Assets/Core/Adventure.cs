@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock
 {
@@ -16,7 +16,7 @@ public sealed partial class GameClock
     bool muted;
     const string MuteKey="FastForwardHero.Mute";
     void NewRun(){
-        Gold=12; Potions=1; Kills=0; Deposit=-1;
+        KnightYear=-1; Ally=Herb=false; Gold=12; Potions=1; Kills=0; Deposit=-1;
         Reward=Crystal=Journal=false;
     }
     public void UsePotion(){
@@ -57,8 +57,8 @@ public sealed partial class GameClock
         if(Crystal && !Reward){
             Reward=true; Gold+=12; Potions+=2;
             Notify("수정 동굴을 구해 주셨군요! 보상으로 금화 12개와 회복약 2개를 드릴게요.");
-        }else if(Gold<6) Notify("회복약 하나에 금화 6개가 필요합니다.");
-        else{ Gold-=6; Potions++; Notify($"회복약을 샀습니다. H로 사용하세요.    보유 {Potions}개"); }
+        }else if(Gold<Price) Notify("회복약 하나에 금화 "+Price+"개가 필요합니다.");
+        else{ Gold-=Price; Potions++; Notify($"회복약을 샀습니다. H로 사용하세요.    보유 {Potions}개"); }
         return true;
     }
     void Checkpoint(){
@@ -78,7 +78,7 @@ public sealed partial class GameClock
         Label(97,105,"모험 수첩    /    "+names[Arena.Room],23,"FFD077");
         Label(678,112,"Tab 또는 Esc   닫기",16,"BDE4E2");
         Label(97,154,"해뜰 마을   >   이끼 숲   >   용의 둥지   >   무너진 성   >   마왕의 방",18,"FFFFFF");
-        Label(97,186,"이끼 숲 위쪽의 수정 동굴은 선택 경로입니다. 마왕의 방에서는 돌아올 수 없습니다.",16,"A9CACF");
+        Label(97,186,"5년  마을 북동쪽 돌다리 → 둥지     /     30년  숲 서쪽 나무 → 성     /     마왕의 방은 귀환 불가",16,"A9CACF");
         Box(95,224,766,1,"355064");
         string sword=Blade?$"명검 장착   공격 +{Rules.bladeBonus}":ForgeYear<0?"대장간에 검 맡기기":SinceForge>=40?"수령 기한 종료":SinceForge<20?$"완성까지 {20-SinceForge}년":$"수령 가능   {40-SinceForge}년 후 소멸";
         string promise=SideOpen?"옆문 열림":HelpYear>=0?$"옆문까지 {20+HelpYear-Years}년":Years>=20?"약속 기한 종료":"꼬마 돕기   38세 전";
@@ -90,7 +90,7 @@ public sealed partial class GameClock
         Label(502,316,$"남은 수명 {Rules.ageLimit-Age}년    훈련 {Training}년",16,"A5EBDA");
         Label(502,354,$"처치 {Kills}     M  효과음  {(muted?"꺼짐":"켜짐")}",16,"A5EBDA");
         Box(95,398,766,1,"355064");
-        Label(97,417,"은행은 10년마다 금화 5개를 더해 줍니다. 약사에게 금화 6개로 회복약을 살 수 있습니다.",15,"C8D7E1");
+        Label(97,417,"마을 "+Town+" · 회복약 "+Price+"금     /     "+KnightStatus+"     /     마왕 "+(Years>=30?"8방향 폭발":Years>=20?"십자 폭발":"기본 돌진")+"",15,"C8D7E1");
         Label(97,453,"지역 이동 시 자동 저장됩니다. 시작 화면 또는 패배 화면에서 C로 이어 하세요.",15,"C8D7E1");
     }
     static void Vendor(int x,string name,string color){
@@ -148,17 +148,24 @@ public sealed partial class GameClock
         }
         if(ForgeYear>=0 && !Blade){
             Consider(ForgeYear+20,"명검 완성");
-            Consider(ForgeYear+40,"검 소멸");
+            Consider(ForgeYear+40,"대장장이 별세 · 검 소멸");
         }
         if(HelpYear>=0) Consider(HelpYear+20,"옆문 개방");
         if(HelpYear<0) Consider(20,"꼬마 성장");
         if(Arena.Count(4)>0) Consider(Rules.crackYear,"골렘 균열");
-        if(Arena.Count(5)>0){ Consider(Rules.hatchYear,"용 부화"); Consider(Rules.adultYear,"성체 성장"); }
+        if(Arena.Count(4)>0)Consider(50,"골렘 붕괴");
+        if(Arena.Count(5)>0){ if(!Arena.Hatched)Consider(Rules.hatchYear,"용 부화"); Consider(Rules.adultYear,"성체 3연화염"); }
         int slimes=Arena.Count(2);
         if(slimes>0 && slimes<Rules.slimeCap) Consider((Years/Rules.splitEvery+1)*Rules.splitEvery,"분열");
         if(Deposit>=0) Consider(Deposit+10*((Years-Deposit)/10+1),"이자");
-        Consider(10,"광장 나무 성장");
-        Consider(30,"황금빛 단풍");
+        Consider(5,"돌다리 복구");
+        if(!Ally && KnightYear>=0)Consider(KnightYear+10,"기사 합류");
+        Consider(10,"마을 번영 · 약값 4금");
+        Consider(20,"마왕 십자 폭발");
+        Consider(30,"마왕 8방향 폭발");
+        if(!Crystal)Consider(40,"마을 쇠퇴 · 약값 10금");
+        if(ForgeYear>=0 && Blade)Consider(ForgeYear+40,"대장장이 별세");
+        Consider(30,"나무길 개방");
         Consider(50,"광장의 고목");
         Consider(40,"묘지 확장");
         return $"{at-Years}년 후   {what}";

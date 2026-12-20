@@ -36,6 +36,10 @@ public sealed partial class GameClock {
     internal void BeginField(){
         Vector2 shift=Scroll;
 
+        if(shake>0 && !Ended){
+            float t=(float)(shake/.17);
+            shift+=new Vector2(Mathf.Sin(t*31),Mathf.Cos(t*24))*(4*t);
+        }
         GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(-shift.x,-shift.y,0));
     }
     internal static void EndField(Matrix4x4 original){

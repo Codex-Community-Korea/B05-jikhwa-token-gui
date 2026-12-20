@@ -2,11 +2,12 @@ using UnityEngine;
 using static WorldArt;
 public sealed partial class GameClock {
     static readonly string[] steps={"Walk0","Walk1","Walk2","Walk3"};
+    string HeroLook(string key)=>key+(Age>=75?"Age75":Age>=58?"Age58":Age>=38?"Age38":"");
     void DrawWorldHero(float x,float y){
         string art=stepTime>0 && roll<=0?steps[(int)(stepTime*10)%4]:"Hero";
         var tint=GUI.color;
         if(hurt>0) GUI.color=new Color(1,.56f,.54f,1);
-        AgeSprite(art,Age>=60?2:Age>=40?1:0,x,y-4,64,(slash>0?slashDir:facing).x<0);
+        Center(HeroLook(art),x,y-4,64,(slash>0?slashDir:facing).x<0);
         GUI.color=tint;
     }
     void VillageArt(){
