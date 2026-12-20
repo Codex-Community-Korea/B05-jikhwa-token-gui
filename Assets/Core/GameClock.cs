@@ -313,12 +313,9 @@ public sealed partial class GameClock : MonoBehaviour
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         Box(0,0,960,600,"101D2D");
-        Label(32,22,$"빨리감기 히어로   /   {names[Arena.Room]}",20,"FFD074");
-        Label(403,22,$"{Age}세      공격 {Attack}      이동 {Speed}%      E  {Reserve:0.0}초",20,"E9F7F5");
-        Box(32,72,896,5,"304553");
-        Box(32,72,896*(float)Progress,5,"FFBE60");
+        DrawStatus();
         Landscape();
-        Label(48,104,$"체력 {HP}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
+        Label(48,104,$"{names[Arena.Room]}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
         Label(48,130,Slowing?$"시간 감속   {Rules.slowRate*100:0.#}%":recovery>0?"구르기 대기":"구르기 준비",16,"72EDFA");
         if(Arena.Room==1){
         Box(32,378,896,44,Slowing?"205179":"593D40");
@@ -372,7 +369,6 @@ public sealed partial class GameClock : MonoBehaviour
         }
         Label(32,518,title && noticeTime>0?notice:title?"Enter 새 게임    /    F 저장 슬롯과 마왕전 체험    /    Esc 종료":Hint(),17,"FFE29D");
         Label(32,558,"WASD 이동   방향키 공격   J 베기   Space 구르기   Q 감기   E 감속   Enter 대화   F 저장   H 회복   Tab 수첩",15,"D9E9ED");
-        DrawItemBar();
         if(BestAge>0 && Arena.Room==1) Label(700,104,$"최연소 {BestAge}세",17,"FFD074");
         if(Age>=Rules.ageLimit-5) Label(48,159,$"{Rules.ageLimit}세에 수명 종료",17,"FFAD84");
         if(VictoryAge>0){
@@ -383,9 +379,7 @@ public sealed partial class GameClock : MonoBehaviour
             Label(208,387,PathRecords(),14,"FFD278");
             Label(262,344,$"{Route}     R 재시작    F 불러오기",17,"72EDFA");
         } else if(Ended){
-            Box(265,245,430,110,"101D2D");
-            Label(310,260,HP<=0?"쓰러졌습니다":$"{Rules.ageLimit}세에 수명이 다했습니다",23,"FF956D");
-            Label(310,302,"R 재시작   F 불러오기   C 이어하기",16,"FFFFFF");
+            DrawDefeat();
         }
         if(title){
             Box(32,94,896,416,"192D39");

@@ -19,6 +19,19 @@ public static class BadgeCheck {
         }
         if(count!=30) throw new System.Exception("Expected 30 badges");
         Debug.Log("BADGES_OK 30");
+        foreach(string id in new[]{"HudFrame","StatsBar"}){
+            var imp=(TextureImporter)AssetImporter.GetAtPath("Assets/Core/Resources/HeroUI/"+id+".png");
+            if(imp.mipmapEnabled || imp.filterMode!=FilterMode.Point || imp.textureCompression!=TextureImporterCompression.Uncompressed || imp.npotScale!=TextureImporterNPOTScale.None){
+                imp.npotScale=TextureImporterNPOTScale.None;
+                imp.mipmapEnabled=false; imp.filterMode=FilterMode.Point;
+                imp.textureCompression=TextureImporterCompression.Uncompressed;
+                imp.SaveAndReimport();
+            }
+            var tex=Resources.Load<Texture2D>("HeroUI/"+id);
+            if(!tex || tex.width!=(id=="HudFrame"?392:888) || tex.height!=(id=="HudFrame"?132:108))
+                throw new System.Exception("HUD art: "+id);
+        }
+        Debug.Log("HUD_OK");
         int itemCount=0;
         foreach(GameClock.ItemArt kind in System.Enum.GetValues(typeof(GameClock.ItemArt))){
             var path="Assets/Core/Resources/HeroItems/"+kind+".png";
