@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock {
     int interior;
@@ -39,9 +39,8 @@ public sealed partial class GameClock {
         return -1;
     }
     string IndoorHint(){
-        if(noticeTime>0)return notice;
         int i=Station();
-        if(i<0)return "위쪽 표시 앞에서 Z로 이용하세요.    /    아래쪽 문에서 Z로 나가기";
+        if(i<0)return null;
         if(i==3)return "Z   마을로 나가기";
         return "Z   "+(interior==1?SmithLabel(i):interior==2?MedicLabel(i):interior==3?BankLabel(i):places[4,i]);
     }
@@ -64,7 +63,7 @@ public sealed partial class GameClock {
         else if(i==0)ToggleMenu();
         else if(i==1){
             Say($"용사　{Age}세, 해뜰 마을. 검을 익힌 지 {Training}년. 지금까지 적 {Kills}마리를 쓰러뜨렸다.");
-            if(HelpYear>=0)Say(SideOpen?"용사　그 작은 아이가 성문을 지키고 있다. 스무 해 전의 약속을 기억해 줬다.":$"용사　{Rules.startAge+HelpYear}세에 만난 아이가 언젠가 성문을 열어 주겠다고 했다.");
+            if(HelpYear>=0)Say(SideOpen?"용사　그 꼬마가 마을 정찰대에 들어가 옛 수로를 찾아냈다. 스무 해 전의 약속을 기억해 줬다.":$"용사　{Rules.startAge+HelpYear}세에 만난 아이가 언젠가 마왕성으로 가는 샛길을 찾겠다고 했다.");
             if(ForgeYear>=0)Say(Blade?"용사　검을 쥐면 대장장이의 거친 손이 떠오른다.":ForgeClosed?"용사　식어 버린 화덕 옆에 편지 한 장만 남았다.":$"용사　{Rules.startAge+ForgeYear}세에 맡긴 검. 스무 해가 지나면 찾으러 가야지.");
             if(Crystal)Say("용사　수호자가 사라진 동굴에서 가져온 수정이 밤에도 빛난다.");
             if(gelQuest==2)Say("용사　약사가 내게 연고를 보여 주었다. 숲에서 묻혀 온 점액이 이렇게 쓰이다니.");
@@ -85,6 +84,79 @@ public sealed partial class GameClock {
         Box(x-10,y-7,w+20,h+20,"100D18");
         Box(x-5,y-4,w+10,h+10,"513744");
     }
+    // Each row is one pixel high. The counter hides the lower body.
+    static readonly string[] herbalist={
+        "        #######",
+        "      ##ttttttt##",
+        "     #twwwwwwwwwt#",
+        "    #twttttwwwwwtt#",
+        "    #tt#ppp####ttt#",
+        "   #tt#ppplpppp#tt#",
+        "   #tg#pllpplppp#t#",
+        "   #gg#pppspsspp#t#",
+        "   #gyg#pssffffp#t#",
+        "   #pgp#f#fff#ff#t#",
+        "   #plp#f#fff#ff#p#",
+        "   #pppsfrffffrf#lp#",
+        "    #lp#sfffffs#pp#",
+        "   #pp#tt#sss#tt#lp#",
+        "   #lp#wwtygytww#pp#",
+        "  #tp#ptwwtytwwtp#pt#",
+        "  #tw#pptwwtwwtpp#wt#",
+        "  #tt#lyppptpppyl#tt#",
+        "  #ss#pppptytpppp#ss#",
+        "  #ff#pppptytpppp#ff#",
+        "  ###################"
+    };
+    static readonly string[] teller={
+        "       ########",
+        "     ##bbbbbbbb##",
+        "    #bbdddbbddddb#",
+        "    #bdddbbbbbbbdb#",
+        "   #dbbb#ssssss#bb#",
+        "   #bbb#sfffffff#b#",
+        "    #bb#ffbbffbbfb#",
+        "    #db#yyyy#yyyyy#",
+        "    #sb#y#wfyfy#wy#",
+        "    #fs#yyyyfsyyyy#",
+        "     #sfffsfffsff#",
+        "      #sffbbbbbf#",
+        "     #yyssffffs#y#",
+        "    #ynnny#ss#ynny#",
+        "   #nnnyyn#ww#nyynn#",
+        "  #ndnnnyn#tt#nynnnd#",
+        "  #ndnn#yn#yy#ny#nnd#",
+        "  #nnnn#yn#ww#ny#nnn#",
+        "  #yyyy#ny#tt#yn#yyy#",
+        "  #ffff#ny#yy#yn#fff#",
+        "  ###################"
+    };
+    static readonly string[] clerkColors={"211527","E5B974","FFF1C6","714073","BD74B2","C97952","FFCF91","EC886B","468F61","FFCB54","302038","555071","363869"};
+    static void DrawClerk(int x,bool medic){
+        if(Event.current.type!=EventType.Repaint)return;
+        var rows=medic?herbalist:teller;
+        for(int j=0;j<rows.Length;j++){
+            string row=rows[j];
+            for(int k=0,end;k<row.Length;k=end){
+                end=k+1;
+                while(end<row.Length && row[end]==row[k])end++;
+                int index="#twplsfrgybdn".IndexOf(row[k]);
+                if(index>=0)Box(x-33+3*k,239+3*j,3*(end-k),3,clerkColors[index]);
+            }
+        }
+    }
+    static void ShopSign(int x,int y,bool active,string text){
+        var style=new GUIStyle(GUI.skin.label){fontSize=16,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter,padding=new RectOffset()};
+        if(korean)style.font=korean;
+        int half=Mathf.Max(50,Mathf.CeilToInt(style.CalcSize(new GUIContent(text)).x/2)+23);
+        Trim(x-half,y,half*2,36,active?"6A3926":"422532",active?"FFDD82":"C88B52");
+        foreach(int side in new[]{-1,1}){
+            int pin=x+side*(half-13);
+            Box(pin-2,y+16,5,5,"211527");Box(pin-2,y+15,4,4,active?"FFF1AC":"DFA55F");
+        }
+        style.normal.textColor=active?new Color32(255,240,157,255):new Color32(255,222,170,255);
+        GUI.Label(new Rect(x-half,y,half*2,36),text,style);
+    }
     void DrawInterior(){
         if(!rooms)rooms=Resources.Load<Texture2D>("HeroUI/Rooms");
         int tile=tiles[interior];
@@ -92,6 +164,7 @@ public sealed partial class GameClock {
         GUI.DrawTextureWithTexCoords(new Rect(80,80,800,451.2f),rooms,
             new Rect(tile%2*.5f, tile<2?.5f:0,.5f,.5f));
         if(interior==1 && !ForgeClosed) WorldArt.Center("NpcBlacksmith",ServiceX(0)+26,295,64);
+        if(interior==2 || interior==3)DrawClerk(ServiceX(1),interior==2);
         int selected=Station();
         for(int i=0;i<3;i++){
             int x=ServiceX(i);
@@ -99,7 +172,7 @@ public sealed partial class GameClock {
                 string label=interior==1 && i==0 && ForgeClosed?"편지":places[interior,i];
                 Tag(x,interior==1 && i==0?187:207,label);
             }
-            int y=interior==1 && i==0?225:selected==i?246:267;
+            int y=interior==1 && i==0?225:(interior==2 || interior==3) && i==1?226:selected==i?246:267;
             for(int j=0;j<3;j++){
                 int w=14-j*4;
                 Box(x-w/2-2,y+j*3-1,w+4,6,"352431");

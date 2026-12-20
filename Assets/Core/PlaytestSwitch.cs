@@ -8,7 +8,7 @@ public sealed class PlaytestSwitch : MonoBehaviour{
  const string FullKey="Hero.Fullscreen";
  bool switching;
  System.Collections.IEnumerator Start(){
-    if(Application.isEditor)yield break;
+    if(Application.isEditor || System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-noticeCapture")>=0)yield break;
     yield return null;
     bool force=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-fullPlay")>=0;
     bool check=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-checkDisplay")>=0;

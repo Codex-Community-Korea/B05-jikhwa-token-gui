@@ -2,7 +2,7 @@
 
 ## 적용 범위
 
-Unity 6000.3.28f1 프로젝트 Hero의 Assets/Core만 갱신했다. 현재 사본에는 Assets/Main.unity와 Core가 있고, 별도 Assets/World, WorldLab, WorldView, HudView가 없다. 외부 월드나 UI를 새로 만들지 않았다. Main 장면, 기존 .meta, 패키지, 공용 설정, 기존 Windows 배포본은 유지했다. 배포본 README의 공격 주기와 부화 시점은 이전 버전 기준이다.
+Unity 6000.4.5f1 Mac 통합판 기준이다. 수련장 안에서 Q로 넘긴 해에만 수련 공격력이 상승한다. 처치당 공격력 0.1을 얻고 GameClock.AttackTenths로 소수 단위를 읽는다. 치유초를 전달한 뒤 기사가 7.5 이내의 적을 골라 활로 12의 피해를 준다. 확정한 시간 이동은 해당 계절과 연도에 존재할 수 있는 일반 적을 다시 채운다. 단순히 저장을 불러올 때는 이 처리를 하지 않는다.
 
 ## 설정 변경
 
@@ -15,15 +15,15 @@ Unity 6000.3.28f1 프로젝트 Hero의 Assets/Core만 갱신했다. 현재 사�
 |---|---|---|
 | 플레이어 | startAge 18, ageLimit 80, maxHP 100, initialAttack 20, initialSpeed 5 | 80세 도달 시 종료. 이동 속도는 초당 월드 단위 |
 | 성장 | attackPerYear 1, speedLossPercent 1 | 훈련한 해만 공격 증가. 속도는 경과 1년마다 시작 속도의 1%씩 감소 |
-| 조작 | attackCooldown 0.5, rollCooldown 1.5, rollDuration 0.3 | 실제 초. 구르기 시작부터 재사용까지 1.5초 |
+| 조작 | attackCooldown 0.5, rollCooldown 1.2, rollDuration 0.15 | 실제 초. 구르기 시작부터 재사용까지 1.2초 |
 | 시간 | yearsPerSecond 2, secondsPerYear 1, slowRate 0.25 | Q로 연도와 계절을 선택. 매년 E 1초. E는 적과 투사체에만 적용 |
-| 슬라임 | slimeHP 40, slimeDamage 8, splitEvery 10, slimeCap 8 | 생존 개체만 분열 |
+| 슬라임 | slimeHP 40, slimeDamage 8, splitEvery 1, slimeCap 8 | 생존 개체만 분열 |
 | 골렘 | golemHP 200, golemDamage 25, immuneUntilCracked 켬, crackYear 30, crackedHP 1 | 30년 경과 시 면역 해제와 HP 1. 공격은 미구현 |
-| 해골 궁수 | archerHP 60, archerDamage 12, archerPeriod 1.5 | 적 시간 기준 첫 발과 반복 주기 |
+| 해골 궁수 | archerHP 60, archerDamage 12, archerPeriod 1.5, arrowSpeed 9.5, reflectedArrowSpeed 14 | 적 시간 기준 첫 발과 반복 주기 |
 | 용 | eggHP 20, hatchYear 20, youngHP 120, adultYear 40, adultHP 240, adultDamage 30 | 세계 시작부터 20년과 40년, 기본 나이 38세와 58세. 살아 있을 때만 다음 단계 최대 체력으로 전환 |
-| 마왕 | bossHP 1000, bossBasic 20, bossSpecial 35 | 기존 돌진과 탄막에 각각 적용 |
+| 마왕 | bossHP 1000, bossBasic 20, bossSpecial 35, projectileSpeedScale 1.15 | 돌진과 탄막에 각각 적용. 예고 시 정해진 위치와 방향을 발사까지 유지 |
 
-기존 명검 +10, 수정 +5, 시험 화살과 수정 수호자 피해 20, 구르기 무적 0.32초는 유지했다. 속도 11.05로 0.3초 구르면 3.315만큼 이동한다. 종료 후 0.5초 안에 Z를 새로 누르면 경로에서 0.6 이내의 적마다 일반 공격력만큼 한 번 피해를 준다. 일반 전투의 피격 무적과 기존 마을 사건의 날짜는 변경하지 않았다.
+기존 명검 +10, 수정 +5, 시험 화살과 수정 수호자 피해 20, 구르기 무적 0.32초는 유지했다. 속도 22.1로 0.15초 구르면 3.315만큼 이동한다. 종료 후 0.25초 안에 Z를 새로 누르면 0.18초간 검기가 출발점부터 도착점까지 이동한다. 경로 중심에서 좌우 1 이내의 적마다 일반 공격력만큼 한 번 피해를 준다. 일반 전투의 피격 무적과 기존 마을 사건의 날짜는 변경하지 않았다.
 
 ## 현서님과 공유할 인터페이스
 
@@ -49,6 +49,6 @@ Unity 6000.3.28f1 프로젝트 Hero의 Assets/Core만 갱신했다. 현재 사�
 
 ## 확인 결과
 
-Unity 배치 모드에서 HeroCheck.Run의 검사 129건을 통과했다. 목록은 Balance-v1-tests.txt에 있다. 기존 테스트의 23세와 60세 승리 기록은 첫 공격 이후 직접 피격 호출로 처치 이벤트를 검사하므로 사람의 실제 완주 결과를 뜻하지 않는다. 기존 저장 호환은 생성한 이전 형식의 테스트 데이터로 확인했다.
+기존 v1.0 검사는 HeroCheck.Run에서 수행했다. 기존 테스트의 23세와 60세 승리 기록은 첫 공격 이후 직접 피격 호출로 처치 이벤트를 검사하므로 사람의 실제 완주 결과를 뜻하지 않는다. 기존 저장 호환은 생성한 이전 형식의 테스트 데이터로 확인했다.
 
 실제 설정에 대한 초기 상태 검사를 거친다. 값이 v1.0과 다를 때 고정 기대값 회귀 검사는 메모리의 기본 프로필로 수행한다. 추가로 임시 난이도에서 분열 주기, 개체 수, 용 성장과 균열이 서로 독립적인지 검사한 뒤 실제 에셋으로 복귀한다. 테스트는 Main 장면을 새로 열므로 별도 작업 사본에서 실행한다.

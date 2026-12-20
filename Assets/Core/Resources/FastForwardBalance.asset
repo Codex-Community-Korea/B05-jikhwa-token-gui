@@ -20,14 +20,14 @@ MonoBehaviour:
   speedLossPercent: 1
   initialSpeed: 5
   attackCooldown: 0.5
-  rollCooldown: 1.5
-  rollDuration: 0.3
+  rollCooldown: 1.2
+  rollDuration: 0.15
   yearsPerSecond: 2
   secondsPerYear: 1
   slowRate: 0.25
   slimeHP: 40
   slimeDamage: 8
-  splitEvery: 10
+  splitEvery: 1
   slimeCap: 8
   golemHP: 200
   golemDamage: 25
@@ -36,6 +36,9 @@ MonoBehaviour:
   immuneUntilCracked: 1
   archerHP: 60
   archerDamage: 12
+  projectileSpeedScale: 1.15
+  arrowSpeed: 9.5
+  reflectedArrowSpeed: 14
   archerPeriod: 1.5
   eggHP: 20
   hatchYear: 30
@@ -51,5 +54,5 @@ MonoBehaviour:
   practiceDamage: 20
   wardenDamage: 20
   youngDamage: 20
-  rollSpeed: 11.05
+  rollSpeed: 22.1
   rollImmunity: 0.32

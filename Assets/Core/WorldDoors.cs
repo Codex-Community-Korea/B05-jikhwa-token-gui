@@ -28,16 +28,16 @@ public sealed partial class GameClock {
         new Door(5,2,.134f,.784f,"이끼 숲"),
         new Door(5,4,.859f,.231f,"무너진 성"),
         new Door(4,5,.5f,.86f,"용의 둥지"),
-        new Door(4,3,.09f,.406f,"성채 외벽"),
+        new Door(4,3,.09f,.406f,"성루 계단"),
         new Door(4,6,.506f,.38f,"정문"),
         new Door(4,6,.842f,.363f,"약속의 옆문"),
-        new Door(3,4,.155f,.625f,"무너진 성"),
-        new Door(3,6,.9f,.518f,"마왕의 방"),
+        new Door(3,4,.5f,.94f,"무너진 성"){point=new Vector2(0,-8.8f)},
+        new Door(3,6,.9f,.518f,"마왕성 안쪽"){point=new Vector2(7.1f,3.4f)},
         new Door(1,5,.6084f,.404f,"돌다리 → 둥지"),
         new Door(2,4,.348f,.536f,"나무길 → 성"),
-        new Door(3,6,.42f,.19f,"무너진 틈")
+        new Door(3,6,.42f,.19f,"무너진 틈"){point=new Vector2(-7.1f,3.4f)}
     };
-    bool Locked(Door d)=>d.label=="무너진 틈"?Years<40:d.room==1 && d.to==5 ? Years<5 :
+    bool Locked(Door d)=>d.room==3 && d.to==6 && d.label!="무너진 틈"?Arena.Count(3)>0:d.label=="무너진 틈"?Years<40:d.room==1 && d.to==5 ? Years<5 :
         d.room==2 && d.to==4 ? Years<30 :
         d.room==4 && d.to==6 && (d.label=="정문"?Arena.Count(4)>0:!SideOpen);
     bool FindDoor(out Door found){
@@ -50,7 +50,10 @@ public sealed partial class GameClock {
         if(room==4){
             float top=pos.x>9.6f?2.65f:2.32f;
             pos.y=Mathf.Min(pos.y,top);
-        }else if(room==3 && pos.x>6)pos.y=Mathf.Min(pos.y,Mathf.Max(-.24f,6-(pos.x-6)*2));
+        }else if(room==3){
+            pos.y=Mathf.Clamp(pos.y,-8.85f,3.65f);
+            if(pos.y< -3.15f && Mathf.Abs(pos.x)>1.48f)pos.y=-3.15f;
+        }else if(room==6)pos.y=Mathf.Clamp(pos.y,-5.85f,3.5f);
         return pos;
     }
     Vector2 arrivalInput,arrivalPoint;
@@ -81,6 +84,7 @@ public sealed partial class GameClock {
     }
     string LockHint(Door door){
         if(door.label=="무너진 틈")return $"성벽 붕괴까지 {40-Years}년";
+        if(door.room==3)return $"궁수 {Arena.Count(3)}명을 쓰러뜨리면 열립니다";
         if(door.room==1)return $"복구까지 {5-Years}년 · 동쪽 이끼 숲으로 우회 가능";
         if(door.room==2)return $"성장까지 {30-Years}년 · 북동쪽 용의 둥지로 우회 가능";
         return door.label=="정문"?(Arena.Cracked?"금이 간 골렘을 베거나 50년째까지 기다리세요.":$"골렘에 금이 가려면 {Rules.crackYear-Years}년 남았습니다."):
@@ -89,13 +93,14 @@ public sealed partial class GameClock {
     void Travel(){
         if(InYard || Ended || title || Journal || Slots.Open || !FindDoor(out var door) || Locked(door))return;
         if(door.to==6) Route=door.label=="무너진 틈"?"무너진 틈":door.room==3?"궁수의 외벽":door.label=="정문"?"골렘의 정문":"약속의 옆문";
+        if(door.to==6)scoutSupport=Route=="약속의 옆문" && Years>=30;
         Discharge();
         if(Ended)return;
         SelectRoom(door.to);
         // One-way shortcuts land just inside the ordinary entrance.
         if(door.room==1 && door.to==5)hero.position=Doors[5].point+new Vector2(1.72f,1.13f);
         if(door.room==2 && door.to==4)hero.position=Vector2.MoveTowards(Doors[7].point,Vector2.zero,1.9f);
-        foreach(var other in Doors){
+        if(door.to!=3)foreach(var other in Doors){
             if(other.room!=door.to || other.to!=door.room)continue;
             // Offsets follow the bends in each road, measured from the arch to the landing.
             if(other.room==5 && other.to==2)hero.position=other.point+new Vector2(1.72f,1.13f);
@@ -106,7 +111,7 @@ public sealed partial class GameClock {
         }
         noticeTime=0;Checkpoint();
         if(door.to==6 && Route=="약속의 옆문" && Years>=60 && heard.Add("heirGate"))LifeTalk(true);
-        if(door.to==6 && Route=="약속의 옆문") Notify(Years>=60?"스승님과의 약속을 지켰습니다.":"약속했잖아요. 제가 열어 드린다고.");
+        if(door.to==6 && Route=="약속의 옆문") Notify(Years>=60?"스승님의 지도가 길을 밝혀 주었습니다.":"마을 정찰대가 찾아낸 수로로 잠입했습니다.");
     }
     void DrawPassages(){
         foreach(var d in Doors){

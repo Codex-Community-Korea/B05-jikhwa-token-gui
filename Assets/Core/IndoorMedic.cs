@@ -2,7 +2,8 @@
 {
     // 0 available, 1 accepted, 2 delivered. Cleared forests also count on older saves.
     int gelQuest;
-    bool GelReady => Arena.Count(2) == 0;
+    bool collectedGel;
+    bool GelReady => collectedGel || Arena.Count(2) == 0;
 
     string MedicLabel(int station)
     {
@@ -24,7 +25,7 @@
             }
             Gold -= Price;
             Potions++;
-            Notify($"회복약 +1    /    보유 {Potions}병    /    남은 금화 {Gold}개    /    H로 사용");
+            Notify($"회복약 +1    /    보유 {Potions}병    /    남은 금화 {Gold}개");
             return;
         }
         if (station == 1)

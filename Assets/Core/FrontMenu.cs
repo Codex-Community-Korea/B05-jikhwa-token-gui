@@ -10,7 +10,7 @@ public sealed partial class GameClock {
     internal bool Defeated => !title && Ended && VictoryAge==0;
     int FrontCount => Defeated?2:frontPage==0?menuNames.Length:3;
     void OpenFront(int page){
-        frontPage=page;cursor=0;noticeTime=0;
+        pausePage=PausePage.Closed;frontPage=page;cursor=0;noticeTime=0;
     }
     void FrontInput(int vertical,int horizontal,bool accept,bool cancel){
         if(cancel){if(frontPage!=0){OpenFront(0);cursor=2;}return;}
@@ -29,7 +29,12 @@ public sealed partial class GameClock {
             return;
         }
         if(cursor==2){OpenFront(0);cursor=2;return;}
-        if(cursor==0){
+        ToggleOption(cursor);
+    }
+    string OptionLabel(int i)=>i==2?"돌아가기":i==0?
+        "화면 모드      "+(Screen.fullScreen?"전체화면":"창 모드"):"게임 소리      "+(muted?"꺼짐":"켜짐");
+    void ToggleOption(int i){
+        if(i==0){
             FindAnyObjectByType<PlaytestSwitch>()?.ToggleDisplay();
         }else{
             muted=!muted;
@@ -119,7 +124,7 @@ public sealed partial class GameClock {
         if(evt.type==EventType.Repaint){previousPointer=mouse;pointerSeen=true;}
         for(int i=0;i<count;i++){
             int y=Defeated?333+i*67:root?331+i*58:256+i*72;
-            var area=new Rect(root?350:220,y-27,root?260:520,54);
+            var area=new Rect(root?350:170,y-27,root?260:620,54);
             if(!Slots.Open && area.Contains(mouse)){
                 if(moved)cursor=i;
                 if(evt.type==EventType.MouseDown && evt.button==0){
@@ -127,14 +132,15 @@ public sealed partial class GameClock {
                 }
             }
             bool active=i==cursor;
-            string label=Defeated?defeatNames[i]:root?menuNames[i]:i==count-1?"돌아가기":
-                i==0?"화면 모드      "+(Screen.fullScreen?"전체화면":"창 모드"):"게임 소리      "+(muted?"꺼짐":"켜짐");
-            int size=root?(active?32:27):23;
+            string label=Defeated?defeatNames[i]:root?menuNames[i]:OptionLabel(i);
+            int size=root?(active?32:27):frontPage==1?20:23;
             foreach(var d in new[]{Vector2.left,Vector2.right,Vector2.up,Vector2.down})
                 CenterText(480+d.x*2,y+2+d.y*2,label,size,"241629");
             CenterText(480,y,label,size,active?"FFCD66":"FFF4DA");
             if(!active)continue;
-            int offset=root?100:154;
+            var measure=new GUIStyle(GUI.skin.label){fontSize=size,fontStyle=FontStyle.Bold};
+            if(korean)measure.font=korean;
+            int offset=Mathf.CeilToInt(measure.CalcSize(new GUIContent(label)).x/2)+38;
             for(int side=-1;side<=1;side+=2)for(int j=0;j<5;j++){
                 int h=3*(5-j);
                 Box(479+side*(offset-j*3),y+3-h,3,2*h,"44233A");

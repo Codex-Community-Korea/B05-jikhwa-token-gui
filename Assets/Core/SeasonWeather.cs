@@ -27,8 +27,9 @@ public sealed partial class GameClock {
         void Paint(string key,Texture2D src,int scale,bool house=false){
             if(landscapes.ContainsKey(key))return;
             int w=src.width/scale,h=src.height/scale;
-            if(key=="ForestMap" || key=="DragonRoost"){
-                var limits=FieldLimit(key=="ForestMap"?2:5);
+            int room=key switch {"ForestMap"=>2,"RuinsApproach"=>4,"DragonRoost"=>5,_=>0};
+            if(room!=0){
+                var limits=FieldLimit(room);
                 float density=Mathf.Min(Screen.width/960f,Screen.height/600f)/DotSize;
                 w=Mathf.RoundToInt((limits.x*100+96)*density);
                 h=Mathf.RoundToInt((limits.y*100+66)*density);
@@ -69,6 +70,7 @@ public sealed partial class GameClock {
         if(Event.current.type!=EventType.Repaint)return;
         Rect rect=ScreenRect;
         int season=Season;
+        if(Arena.Room==6)return;
         bool cave=Arena.Room==7;
         if(Inside || InYard || cave){
             Box(rect.x,rect.y,rect.width,rect.height,roomLight[season]);

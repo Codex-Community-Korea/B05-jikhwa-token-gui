@@ -12,9 +12,14 @@ public sealed partial class GameClock : MonoBehaviour
     public static HeroBalance Rules => HeroBalance.Current;
     public int Age => Rules.startAge + Years;
     public float MoveSpeed => Rules.initialSpeed * Speed / 100f;
-    public int Attack => Rules.Power(Training,Blade,Crystal)+EdgeBonus+(Ally?5:0)+(Route=="약속의 옆문" && Years>=30?5:0);
+    // The integer event remains compatible with the team HUD. Sword hits carry the tenths.
+    static string Tenths(int value)=>$"{value/10}.{value%10}";
+    public int AttackTenths=>Attack*10+Kills%10;
+    string AttackText=>Tenths(AttackTenths);
+    public int Attack => Kills/10+Rules.Power(Training,Blade,Crystal)+EdgeBonus+(Ally?5:0)+(scoutSupport?5:0);
     public int Speed => Rules.SpeedPercent(Years);
     double bank;
+    bool evaded;
     public float Reserve => (float)bank;
     public bool Ended => VictoryAge>0 || Age >= Rules.ageLimit || HP<=0;
     public double Progress { get; private set; }
@@ -31,12 +36,12 @@ public sealed partial class GameClock : MonoBehaviour
     static readonly Vector2 dummy = new Vector2(1.55f,-6);
     Vector2 facing = Vector2.right, rollDir, slashDir;
     double cooldown, roll, recovery, immunity, flash, hurt, slash;
-    bool trained;
+    bool scoutSupport;
     double hitStop,chainTime,shake;
     int chain,swing;
     public int Combo=>chain;
     public double HitStop=>hitStop;
-    void ClearCombat(){ClearTrail();hitStop=chainTime=shake=0;chain=swing=0;}
+    void ClearCombat(){trailCount=0;ClearTrail();hitStop=chainTime=shake=0;chain=swing=0;}
     void HitPause(bool heavy){
         hitStop=heavy?.08:.05;
         if(heavy){shake=.17;PlayTone(6);}
@@ -58,13 +63,13 @@ public sealed partial class GameClock : MonoBehaviour
         public int interior,edge,gel;
         public int years,training,hp,helpStamp,forgeStamp;
         public bool herb,ally; public int knightStamp;
-        public bool blade,crystal,reward;
+        public bool blade,crystal,reward,collectedGel;
         public int schema,gold,potions,depositStamp,kills;
         public string route;
         // Links this snapshot to its run; no permanent achievement state lives in a save slot.
         public string achievementRun;
         public double reserve,progress,cooldown,roll,recovery,immunity;
-        public bool trained,insideHall;
+        public bool scoutSupport,insideHall,evaded;
         public Vector3 position;
         public Vector2 facing,rollDir;
         public float arrow;
@@ -72,28 +77,31 @@ public sealed partial class GameClock : MonoBehaviour
             training>=0 && training<=years && reserve>=0 && reserve<=years*(double)Rules.secondsPerYear+1e-6 && progress>=0 && progress<1;
     }
     public PlayerState CapturePlayer(){
-        return new PlayerState{achievementRun=Achievements.RunToken,schema=2,herb=Herb,ally=Ally,knightStamp=KnightYear+1,gold=Gold,potions=Potions,kills=Kills,depositStamp=Deposit+1,crystal=Crystal,reward=Reward,helpStamp=HelpYear+1,forgeStamp=ForgeYear+1,blade=Blade,route=Route,years=Years,training=Training,hp=HP,reserve=bank,progress=Progress,
-            cooldown=cooldown,roll=roll,recovery=recovery,immunity=immunity,trained=trained,
-            interior=interior,edge=edgeLevel,gel=gelQuest,insideHall=InYard,position=hero.position,facing=facing,rollDir=rollDir,arrow=ArrowX};
+        return new PlayerState{achievementRun=Achievements.RunToken,schema=4,evaded=evaded,herb=Herb,ally=Ally,knightStamp=KnightYear+1,gold=Gold,potions=Potions,kills=Kills,depositStamp=Deposit+1,crystal=Crystal,reward=Reward,helpStamp=HelpYear+1,forgeStamp=ForgeYear+1,blade=Blade,route=Route,years=Years,training=Training,hp=HP,reserve=bank,progress=Progress,
+            cooldown=cooldown,roll=roll,recovery=recovery,immunity=immunity,scoutSupport=scoutSupport,
+            interior=interior,edge=edgeLevel,gel=gelQuest,collectedGel=collectedGel,insideHall=InYard,position=hero.position,facing=facing,rollDir=rollDir,arrow=ArrowX};
     }
     public bool RestorePlayer(PlayerState state){
         if(state==null || !state.Valid || !hero) return false;
         jump=JumpMode.None;darkness=0;OpenFront(0);
-        VictoryAge=0;
+        VictoryAge=0;ceremony=Ceremony.None;previewFeast=false;
         NewRun();
         if(state.schema>=2){
-            Herb=state.herb; Ally=state.ally; KnightYear=state.knightStamp-1; Gold=state.gold; Potions=state.potions; Kills=state.kills;
+            Herb=state.herb; Ally=state.ally && !Herb; KnightYear=state.knightStamp-1; Gold=state.gold; Potions=state.potions; Kills=Mathf.Max(0,state.kills);
             Deposit=state.depositStamp-1; Crystal=state.crystal; Reward=state.reward;
         }
         HelpYear=state.helpStamp-1; ForgeYear=state.forgeStamp-1; Blade=state.blade;
-        ClearStory();Route=state.route??""; noticeTime=0; title=false;
+        lootTime=0;seenLock=null;ClearStory();Route=state.route??""; noticeTime=0; title=false;
         Years=state.years; Training=state.training; HP=state.hp; bank=state.reserve;
-        Progress=state.progress; trained=state.trained; Slowing=false;
+        Progress=state.progress; scoutSupport=Route=="약속의 옆문" && (state.schema>=4?state.scoutSupport:Years>=30); Slowing=false;
         ClearCombat();arrivalInput=Vector2.zero;InYard=Arena.Room==1 && state.insideHall;
-        edgeLevel=Mathf.Clamp(state.edge,0,3);gelQuest=Mathf.Clamp(state.gel,0,2);
+        edgeLevel=Mathf.Clamp(state.edge,0,3);gelQuest=Mathf.Clamp(state.gel,0,2);collectedGel=state.collectedGel || Arena.Count(2)==0;
         interior=Arena.Room==1 && !InYard && state.interior>=1 && state.interior<=4?state.interior:0;
         hero.position=Inside?IndoorFloor(state.position):Arena.Room==1 && !InYard && !OnRoad(state.position)?spawn:CastleFloor(Arena.Room,state.position); facing=state.facing; rollDir=state.rollDir;
-        StopPractice(); cooldown=state.cooldown; roll=state.roll;
+        StopPractice(); cooldown=state.cooldown;evaded=state.evaded;
+        // Preserve remaining distance when loading a roll from the old 0.30 s speed.
+        roll=state.schema<3 ? state.roll*.5 : state.roll;
+        if(roll>1e-7)rollPath.Add(hero.position);
         recovery=state.recovery; immunity=state.immunity;
         slash=flash=hurt=0;
         if(feedback) feedback.ResetView();
@@ -103,8 +111,9 @@ public sealed partial class GameClock : MonoBehaviour
     }
     public void SelectRoom(int room){
         if(Slots.Open || room<1 || room>7 || room==Arena.Room || Ended) return;
-        ClearCombat();arrivalInput=Vector2.zero;interior=0;InYard=false;StopPractice(); Arena.Enter(room);
-        hero.position=spawn;
+        trailCount=0;seenLock=null;ClearCombat();arrivalInput=Vector2.zero;interior=0;InYard=false;StopPractice(); Arena.Enter(room);
+        hero.position=room==6?new Vector2(0,-4.5f):room==3?new Vector2(0,-7.1f):(Vector2)spawn;
+        if(room==6 || room==3)facing=Vector2.up;
         roll=slash=0;
     }
     const string RecordKey="FastForwardHero.YoungestVictory.v1";
@@ -113,7 +122,7 @@ public sealed partial class GameClock : MonoBehaviour
     void OnDefeated(string id){
         Collect(id);
         if(id=="demon-king"){
-            VictoryAge=Age;
+            VictoryAge=Age;BeginCelebration();
             RecordPath(Route,Age);
             if(BestAge==0 || VictoryAge<BestAge){
                 BestAge=VictoryAge;
@@ -133,7 +142,7 @@ public sealed partial class GameClock : MonoBehaviour
         title=Application.isPlaying;
         if(Application.isPlaying){
             ReadRecords(); InitAudio(); muted=PlayerPrefs.GetInt(MuteKey,0)==1; speaker.mute=muted;
-            korean=Font.CreateDynamicFontFromOSFont("Apple SD Gothic Neo",20);
+            korean=Font.CreateDynamicFontFromOSFont(new[]{"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans CJK KR","Arial"},20);
             Application.targetFrameRate=60;
         }
         if(Application.isPlaying) BestAge=PlayerPrefs.GetInt(RecordKey,0);
@@ -145,35 +154,35 @@ public sealed partial class GameClock : MonoBehaviour
     public void Restart(){
         ClearStory();
         jump=JumpMode.None;darkness=0;OpenFront(0);
-        VictoryAge=0;
-        HelpYear=ForgeYear=-1; Blade=false; Route=""; noticeTime=0; title=false;
+        VictoryAge=0;ceremony=Ceremony.None;previewFeast=false;
+        lootTime=0;seenLock=null;HelpYear=ForgeYear=-1; Blade=false; Route=""; noticeTime=0; title=false;
         NewRun(); Arena.Reset();
         Years=Training=0;
         HP=Rules.maxHP;
         Progress=cooldown=roll=recovery=immunity=flash=hurt=slash=0;
         bank=0;
         StopPractice();
-        ClearCombat();arrivalInput=Vector2.zero;InYard=false;Slowing=trained=false;
+        ClearCombat();arrivalInput=Vector2.zero;InYard=false;Slowing=scoutSupport=false;
         facing=Vector2.right;
         hero.position=spawn;
         if(feedback) feedback.ResetView();
         BeginAchievementRun();
         Publish();
     }
-    public void Tick(double dt, Vector2 move, Vector2 aim, bool strike, bool dodge, bool fast, bool slow, bool sprint=false,bool freshAttack=true){
-        if(Journal || Slots.Open || !hero || Ended || dt<=0) return;
+    public void Tick(double dt, Vector2 move, Vector2 aim, bool strike, bool dodge, bool fast, bool slow, bool freshAttack=true){
+        if(PauseOpen || Journal || Slots.Open || !hero || Ended || dt<=0) return;
         ObserveTown();
         if(!slow || Reserve<=0)Discharge();
         if(Ended)return;
         fxClock+=(float)dt*WorldRate;
-        if(move.sqrMagnitude>0){ facing=move.normalized; stepTime+=(float)dt*(sprint?1.65f:1); }else stepTime=0;
+        if(move.sqrMagnitude>0){ facing=move.normalized; stepTime+=(float)dt; }else stepTime=0;
         if(dodge && recovery<=1e-7){
             PlayTone(5); rollDir=facing;
             ClearTrail();rollPath.Add(hero.position);
-            roll=Rules.rollDuration; immunity=Rules.rollImmunity; recovery=Rules.rollCooldown; slash=0;
+            evaded=false;roll=Rules.rollDuration; immunity=Rules.rollImmunity; recovery=Rules.rollCooldown; slash=0;
         }
-        if(strike && freshAttack && TrailReady && roll<=1e-7){
-            Slowing=slow && Reserve>0;
+        // Sample the press only once. Holding Z across the end of a roll is not a new press.
+        if(strike && freshAttack && TrailReady){
             CutTrail();
             strike=false;
         }
@@ -193,7 +202,7 @@ public sealed partial class GameClock : MonoBehaviour
             float s=(float)step;
             Vector2 pos=hero.position;
             if(roll>1e-7) pos+=rollDir*(Rules.rollSpeed*s);
-            else pos+=Vector2.ClampMagnitude(move,1)*(MoveSpeed*s*(sprint?1.65f:1)*(Arena.Warping?.52f:1));
+            else pos+=Vector2.ClampMagnitude(move,1)*(MoveSpeed*s*(Arena.Warping?.52f:1));
             var bounds=Limits;
             pos.x=Mathf.Clamp(pos.x,-bounds.x,bounds.x);
             pos.y=Mathf.Clamp(pos.y,-bounds.y,bounds.y);
@@ -202,27 +211,31 @@ public sealed partial class GameClock : MonoBehaviour
                 pos.x=Mathf.Clamp(pos.x,-7.25f,7.25f);
                 pos.y=Mathf.Clamp(pos.y,-9.3f,-4.99f);
             }else if(Arena.Room==1)pos=WalkRoad(hero.position,pos);
-            else pos=ForestFloor(hero.position,CastleFloor(Arena.Room,pos));
-            hero.position=pos;
-            RecordRoll(pos,step);
+            else{
+                if(Arena.Room==3 && hero.position.y< -3.15f)pos.x=Mathf.Clamp(pos.x,-1.48f,1.48f);
+                pos=ForestFloor(hero.position,CastleFloor(Arena.Room,pos));
+            }
+            hero.position=pos;FollowKnight(pos);
             if(!title && AutoTravel(move))break;
+            bool blockAttack=roll>1e-7 || trailTime>0 || WaveActive;
+            RecordRoll(pos,step);
+            if(Ended)break;
             chainTime-=step;shake-=step;
             if(chainTime<=0)chain=0;
-            if(strike && cooldown<=1e-7 && roll<=1e-7){
+            if(strike && cooldown<=1e-7 && !blockAttack){
                 cooldown=Rules.attackCooldown; slash=.19; PlayTone(0);
                 slashDir=aim.sqrMagnitude>.001f ? aim.normalized : facing;
                 Vector2 to=dummy-pos;
                 swing=0;
                 if(Arena.Room!=1){
                     swing=chain%3+1;
-                    if(Arena.Strike(pos,slashDir,Attack,swing==3,Slowing)){
+                    if(Arena.Strike(pos,slashDir,Attack,swing==3,Slowing,Kills%10)){
                         chain=swing;chainTime=Rules.attackCooldown+.42;
                         HitPause(swing==3 && !Slowing);
                     }else chain=0;
                 }
                 else if(InYard && to.magnitude<=2.1f && (to.magnitude<.25f || Vector2.Dot(to.normalized,slashDir)>=.42f)){
                     flash=.22; Impact(dummy,Attack);
-                    if(!Slowing) trained=true;
                 }
             }
             if(Ended) break;
@@ -230,14 +243,28 @@ public sealed partial class GameClock : MonoBehaviour
             if(Arena.Room==1){
 
             if(ArrowPractice){
-            ArrowX-=6*s*WorldRate;
+            ArrowX-=Rules.arrowSpeed*s*WorldRate;
             if(ArrowX < -8.6f) ArrowX=8.5f;
             if(!Invincible && Mathf.Abs(pos.y-Lane)<.43f && Mathf.Abs(pos.x-ArrowX)<.48f){
                 HP=Mathf.Max(0,HP-Rules.practiceDamage); hurt=.3; immunity=.75; PlayTone(1); ArrowX=8.5f;
             }
             }
-            } else if(Arena.Step(s*WorldRate,pos) && !Invincible){
-                HP=Mathf.Max(0,HP-Arena.LastDamage); hurt=.3; immunity=.75; PlayTone(1);
+            } else {
+                bool phasing=roll>0 || (Invincible && recovery>Rules.rollCooldown-Rules.rollImmunity);
+                if(Ally)Arena.StepBow(s*WorldRate,companion);
+                if(Ended)break;
+                bool hit=Arena.Step(s*WorldRate,pos,phasing);
+                if(hit && !Invincible){
+                    HP=Mathf.Max(0,HP-Arena.LastDamage); hurt=.3; immunity=.75; PlayTone(1);
+                }else if(roll>0 && !evaded && (Arena.DodgedProjectile || (hit && Arena.Room==6))){
+                    evaded=true;
+                    double cap=Years*(double)Rules.secondsPerYear;
+                    if(bank<cap){
+                        bank=System.Math.Min(cap,bank+.5);
+                        Publish();PlayTone(7);
+                        if(feedback)feedback.PowerUp();
+                    }
+                }
             }
             if(HP<previousHP){
                 if(feedback) feedback.Hit(pos,-(previousHP-HP));
@@ -250,7 +277,7 @@ public sealed partial class GameClock : MonoBehaviour
                 if(bank<=1e-8){bank=0;Discharge();}
                 Publish();
             } else if(fast) Advance(step);
-            cooldown-=step; recovery-=step; roll-=step; immunity-=step;
+            cooldown-=step; recovery-=step; roll=roll-step>1e-7?roll-step:0; immunity-=step;
             slash-=step; flash-=step; hurt-=step;
         }
         if(Ended || Reserve<=0) Slowing=false;
@@ -258,21 +285,21 @@ public sealed partial class GameClock : MonoBehaviour
     void Publish() => StatsChanged.Invoke(Age, Attack, Speed, Reserve);
     public void Advance(double seconds)
     {
-        if (Journal || Slots.Open || Ended || !(seconds > 0)) return;
+        if (PauseOpen || Journal || Slots.Open || Ended || !(seconds > 0)) return;
         Progress += seconds * Rules.yearsPerSecond;
         while (Progress >= 1-1e-7 && !Ended)
         {
             Progress=System.Math.Max(0,Progress-1);
             bank+=Rules.secondsPerYear;
-            if(trained){
+            if(CanTrain){
                 int before=Attack;
                 Training++;
                 if(jump!=JumpMode.Black && feedback && Attack>before) feedback.PowerUp();
             }
-            trained=false;
             Years++; if(jump!=JumpMode.Black)PlayTone(3);
+            bool blocked=Arena.Room==4 && !Arena.Collapsed;
             Arena.AdvanceYear(Years);
-            if(KnightYear>=0 && Years-KnightYear>=10 && !Ally)JoinKnight();
+            if(blocked && Arena.Collapsed)Announce("정문 개방","이끼에 뒤덮인 골렘이 무너졌습니다.");
             YearAdvanced.Invoke(Years);
             Publish();
         }
@@ -302,7 +329,7 @@ public sealed partial class GameClock : MonoBehaviour
         }
         Trim(32,466,896,118,"191829","C6935A");
         Label(58,481,intro?IntroSpeaker:"수련 교관",18,"FFCC74");
-        Label(757,482,"Esc   건너뛰기",15,"B9BCCF");
+        Label(757,482,"X   건너뛰기",15,"B9BCCF");
         Label(58,520,intro?IntroHint:LessonHint,19,"FFF1DC");
         for(int i=0;i<7;i++)Box(60+i*20,565,15,3,i<lesson?"FFD074":"574153");
     }
@@ -319,8 +346,7 @@ public sealed partial class GameClock : MonoBehaviour
         int horizontal=(k.rightArrowKey.wasPressedThisFrame?1:0)-(k.leftArrowKey.wasPressedThisFrame?1:0);
         int vertical=(k.downArrowKey.wasPressedThisFrame?1:0)-(k.upArrowKey.wasPressedThisFrame?1:0);
         bool accept=k.zKey.wasPressedThisFrame;
-        bool back=k.escapeKey.wasPressedThisFrame, strike=Held(Key.Z);
-        bool sprint=Held(Key.LeftShift)||Held(Key.RightShift);
+        bool back=k.xKey.wasPressedThisFrame, strike=Held(Key.Z);
         bool dodge=k.spaceKey.wasPressedThisFrame, fast=k.qKey.wasPressedThisFrame, slow=Held(Key.E), reset=k.rKey.wasPressedThisFrame;
 #else
         bool Held(KeyCode key) => Input.GetKey(key);
@@ -331,8 +357,7 @@ public sealed partial class GameClock : MonoBehaviour
         int horizontal=(Input.GetKeyDown(KeyCode.RightArrow)?1:0)-(Input.GetKeyDown(KeyCode.LeftArrow)?1:0);
         int vertical=(Input.GetKeyDown(KeyCode.DownArrow)?1:0)-(Input.GetKeyDown(KeyCode.UpArrow)?1:0);
         bool accept=Input.GetKeyDown(KeyCode.Z);
-        bool back=Input.GetKeyDown(KeyCode.Escape), strike=Held(KeyCode.Z);
-        bool sprint=Held(KeyCode.LeftShift)||Held(KeyCode.RightShift);
+        bool back=Input.GetKeyDown(KeyCode.X), strike=Held(KeyCode.Z);
         bool dodge=Input.GetKeyDown(KeyCode.Space), fast=Input.GetKeyDown(KeyCode.Q), slow=Held(KeyCode.E), reset=Input.GetKeyDown(KeyCode.R);
 #endif
         if(!hero) return;
@@ -344,6 +369,10 @@ public sealed partial class GameClock : MonoBehaviour
 #else
         bool help=Input.GetKeyDown(KeyCode.F1);
 #endif
+        if(Celebrating){
+            StepFeast(Time.captureFramerate>0?Time.deltaTime:Time.unscaledDeltaTime,accept,back,arrows);
+            return;
+        }
         if(TimeSelecting){
             if(jump==JumpMode.Choose)PickTime(horizontal,-vertical,accept,back);
             else StepJump(Time.unscaledDeltaTime);
@@ -354,12 +383,12 @@ public sealed partial class GameClock : MonoBehaviour
             else FrontInput(vertical,horizontal,accept,false);
             return;
         }
-        if(helpOpen){
-            if(help || back)helpOpen=false;
+        if(PauseOpen){
+            PauseInput(vertical,horizontal,accept,back || (help && pausePage==PausePage.Keys));
             return;
         }
-        if(help && !title && !Ended && !Journal && !Slots.Open && speech.Count==0 && (lesson==0 || lesson==8)){
-            helpOpen=true; return;
+        if((back || help) && !title && !Ended && !Journal && !Slots.Open && speech.Count==0 && (lesson==0 || lesson==8)){
+            OpenPause(!back && help);return;
         }
         if(Reading(accept,back))return;
 
@@ -376,9 +405,10 @@ public sealed partial class GameClock : MonoBehaviour
             arrows=Vector2.zero;accept=false;continued=false;
         }
         if(lesson>=1 && lesson<=7){
+            if(back && PlayingIntro){SeekIntro(5);return;}
             if(back){
                 if(InYard) SwitchHall();
-                lesson=8;trained=false;waitForRelease=true;
+                lesson=8;waitForRelease=true;
             }else if(lesson<=4) TickIntro(accept,Time.unscaledDeltaTime);
             else RunPractice(Mathf.Min(.25f,Time.unscaledDeltaTime),accept,dodge);
             return;
@@ -403,7 +433,6 @@ public sealed partial class GameClock : MonoBehaviour
         }
         if(menu){ ToggleMenu(); return; }
         if(Slots.Open){
-            if(reset && !title){ Slots.Toggle(); OpenFront(0); title=true; return; }
             Slots.Navigate(this,horizontal,vertical,accept,back);
             return;
         }
@@ -412,25 +441,29 @@ public sealed partial class GameClock : MonoBehaviour
             return;
         }
         if(VictoryAge>0){ noticeTime-=Time.unscaledDeltaTime; if(reset) BeginStory(); else if(back){OpenFront(0);title=true;} return; }
-        if(back){ ToggleMenu(); return; }
         if(journal){ Notebook(); return; }
         if(practice) TogglePractice();
         if(heal) UsePotion();
-        PlayField(Mathf.Min(.25f,Time.unscaledDeltaTime),arrows,accept,continued,dodge,slow,sprint);
+        PlayField(Mathf.Min(.25f,Time.captureFramerate>0?Time.deltaTime:Time.unscaledDeltaTime),arrows,accept,continued,dodge,slow);
     }
-    void PlayField(double dt,Vector2 arrows,bool accept,bool continued,bool dodge,bool slow,bool sprint){
+    void PlayField(double dt,Vector2 arrows,bool accept,bool continued,bool dodge,bool slow){
         if(accept && CanInteract && !(TrailReady && Arena.Room!=1)){ConfirmInteraction();return;}
         attackHeld=accept || continued;
         int beforeRoom=Arena.Room,beforeTraining=Training;
-        noticeTime-=Time.unscaledDeltaTime;
-        KeyboardTick(dt,arrows,attackHeld,dodge,slow,sprint,accept);
+        bool approaching=Arena.Waiting;
+        noticeTime-=(float)dt;lootTime-=(float)dt;
+        KeyboardTick(dt,arrows,attackHeld,dodge,slow,accept);
         if(lesson==8 && (Arena.Room!=1 || Inside || InYard || Ended || arrows.sqrMagnitude>0))lesson=0;
-        if(!TimeSelecting)StoryEvents(beforeRoom,beforeTraining);
+        if(!TimeSelecting){
+            if(approaching && !Arena.Waiting && beforeRoom==6 && Arena.Room==6)ChallengeKing();
+            StoryEvents(beforeRoom,beforeTraining);
+            CheckLockedPassage();
+        }
 
     }
     bool attackHeld;
-    public void KeyboardTick(double dt,Vector2 move,bool attack,bool dodge,bool slow,bool sprint=false,bool freshAttack=true){
-        Tick(dt,move,Vector2.zero,attack,dodge,false,slow,sprint,freshAttack);
+    public void KeyboardTick(double dt,Vector2 move,bool attack,bool dodge,bool slow,bool freshAttack=true){
+        Tick(dt,move,Vector2.zero,attack,dodge,false,slow,freshAttack);
     }
     internal static void RotateLocal(float degrees,Vector2 center){
         Vector3 pivot=center;
@@ -461,12 +494,17 @@ public sealed partial class GameClock : MonoBehaviour
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         Box(0,0,960,600,"101D2D");
-        if(title || VictoryAge>0){
+        if(ceremony==Ceremony.Return && !previewFeast){
+            DrawFront();WhiteCurtain(1-ceremonyTime/.65f);GUI.matrix=old;return;
+        }
+        if(Celebrating && ceremony!=Ceremony.FadeOut && ceremony!=Ceremony.Return){DrawFestival();GUI.matrix=old;return;}
+        if(title || (VictoryAge>0 && !Celebrating)){
             if(title) DrawFront(); else DrawVictory();
             if(Slots.Open) Slots.Draw(this);
-            DrawStory();GUI.matrix=old;
+            DrawStory();GUI.matrix=old;if(feedback && speech.Count==0)feedback.DrawOverlay();
             return;
         }
+        if(PlayingIntro){DrawFilm(filmTime,true);GUI.matrix=old;return;}
         var view=GUI.matrix;
         BeginField();
         ExtendRoom();
@@ -492,8 +530,8 @@ public sealed partial class GameClock : MonoBehaviour
             for(int i=0;i<4;i++) Box(a+33+2*i,b-7+2*i,3,14-4*i,"FFDD84");
             GUI.matrix=board;
         }
-        DrawKnight(a,b);
         WorldArt.Center("Shadow",a,b+22,14);
+        DrawKnight();
         if(roll>0) RotateLocal((float)(360*roll/Rules.rollDuration),new Vector2(a,b));
         DrawWorldHero(a,b);
         GUI.matrix=board;
@@ -515,8 +553,16 @@ public sealed partial class GameClock : MonoBehaviour
             GUI.matrix=board;
         }
 
+        if(Arena.Room==1 && !Inside && !InYard)TownHouses(true);
         EndField(view);
         Weather();
+        if(ceremony==Ceremony.Return){WhiteCurtain(1-ceremonyTime/.65f);GUI.matrix=old;return;}
+        if(ceremony==Ceremony.FadeOut){
+            var boss=Pixel(PracticeArena.Throne)-Scroll;
+            if(!previewFeast)WorldArt.Center("DemonKingFallen",boss.x,boss.y,105);
+            FadeCurtain((ceremonyTime-.24f)/.83f);
+            GUI.matrix=old;return;
+        }
         if(Defeated || TimeSelecting){
             if(Defeated && !Slots.Open)DrawFront();
             if(Slots.Open)Slots.Draw(this);
@@ -530,29 +576,16 @@ public sealed partial class GameClock : MonoBehaviour
             DrawLesson();
             GUI.matrix=old;return;
         }
+        if(PauseOpen){DrawPause();GUI.matrix=old;return;}
         if(!Slots.Open)DrawStatus();
         if(speech.Count>0){DrawStory();GUI.matrix=old;return;}
         if(!Ended && !Journal && !Slots.Open){
-            if(helpOpen) DrawHelp();
-            else {
-                DrawCompass();
-                DrawTalkPrompt();
-                if(Arena.Room!=1)Arena.DrawHint();
-                if(Arena.StoredHits>0 || chain>0){
-                    Box(40,101,275,32,"171527EB");
-                    Label(49,104,Arena.StoredHits>0?$"시간 베기  {Arena.StoredHits}타   피해 {Arena.StoredDamage}":chain==3?"회전 베기   치명타 ×2":$"{chain}타   /   3타 회전 베기",15,"78F5FF");
-                }
-                if(Inside || AtKnight || AtHerb || AtStall || AtStudent || noticeTime>0 || FindDoor(out _))
-                {
-                    float line=Inside?540:(HeroPoint-Scroll).y>465?145:512;
-                    Box(26,line,708,35,"171527E8");
-                    string hint=Hint();
-                    Label(34,line+4,hint,15,"FFE1A1");
-                }
-            }
+            DrawCompass();
+            DrawTalkPrompt();
+            DrawFieldNotice();
         }
         if(Journal) DrawJournal();
         if(Slots.Open) Slots.Draw(this);
-        DrawStory();GUI.matrix=old;
+        DrawStory();GUI.matrix=old;if(feedback && speech.Count==0)feedback.DrawOverlay();
     }
 }

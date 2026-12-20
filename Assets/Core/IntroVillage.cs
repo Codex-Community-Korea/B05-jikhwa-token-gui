@@ -1,9 +1,24 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 
 public sealed partial class GameClock
 {
-    int introLine;
+    static readonly float[] shotEnds={4.5f,8f,12.5f,16f,21f};
+    int shot,introLine;
+    float filmTime;
+    internal bool PlayingIntro=>lesson>=1 && lesson<=3;
+    void SeekIntro(int index){
+        shot=index;
+        lesson=index==0?1:index<4?2:index==4?3:4;
+        introLine=Mathf.Clamp(index-1,0,2);
+        filmTime=index==0?0:shotEnds[index-1];
+
+        if(filmMusic){
+            if(index==5)filmMusic.Stop();
+            else if(filmMusic.clip){filmMusic.time=filmTime;if(!filmMusic.isPlaying)filmMusic.Play();}
+        }
+    }
+
     string IntroSpeaker => lesson==1 ? "해뜰 마을" :
         lesson==2 ? (introLine==1 ? "마왕" : "용사") :
         lesson==3 ? "모래시계 획득" : "용사";
@@ -11,8 +26,8 @@ public sealed partial class GameClock
     string IntroHint {
         get {
             if(lesson==4)
-                return Years>0 ? $"벌써 {Age}살이야! 수련장에 가 보자.   [Z]" :
-                    $"Q로 시간 선택을 열고 1년 뒤로 이동하세요.";
+                return Years>0 ? $"{Age}살이 됐는데 공격력은 {Attack} 그대로네. 수련장으로 가 보자!   [Z]" :
+                    "마을에서 Q로 1년을 넘겨 보세요. 나이는 늘지만 공격력은 그대로입니다.";
             string line=lesson==1 ? "빵 굽는 냄새가 골목을 채운다. 그때 종소리가 뚝 끊겼다." :
                 lesson==3 ? "마왕이 떠난 자리에 작은 모래시계가 남았다. 손에 쥐니 따뜻하다." :
                 introLine==0 ? "마왕! 이 마을은 내가 지키겠어!" :
@@ -30,22 +45,20 @@ public sealed partial class GameClock
             lesson=5;
             return;
         }
-        if(!next)return;
-        if(lesson==1){introLine=0;PlayTone(1);}
-        if(lesson==2 && ++introLine<3)return;
-        if(lesson==2)PlayTone(3);
-        lesson++;
+        filmTime+=dt;
+        if(next)SeekIntro(shot+1);
+        else if(filmTime>=shotEnds[shot]){
+            float elapsed=filmTime;
+            int index=shot+1;
+            while(index<5 && elapsed>=shotEnds[index])index++;
+            shot=index;lesson=index==0?1:index<4?2:index==4?3:4;
+            introLine=Mathf.Clamp(index-1,0,2);
+            if(index==5)SeekIntro(5);
+        }
+
     }
     void DrawIntro(){
-        if(lesson<2 || lesson>4)return;
-        float t=Time.unscaledTime;
-        if(lesson==2){
-            Box(ScreenRect.x,ScreenRect.y,ScreenRect.width,ScreenRect.height,"23163780");
-            Box(548,333,120,8,"200F29");
-            WorldArt.Center(introLine==1?"DemonKingAttack":"DemonKing",608,267+5*Mathf.Sin(t*3),152);
-            return;
-        }
-        float x=lesson==3?608:480, y=220+4*Mathf.Sin(3*t);
+        float x=480,y=220+4*Mathf.Sin(3*Time.unscaledTime);
         Box(x-24,y-28,48,56,"25162BCC");
         Box(x-18,y-24,36,48,"86E6EB");
         Box(x-15,y-22,30,44,"213552");

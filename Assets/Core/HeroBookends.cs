@@ -28,6 +28,6 @@ public sealed partial class GameClock {
         Label(253,479,"C   자동 저장 이어하기",16,"FFE1A1");
         Trim(456,468,265,50,"211E2B");
         Label(476,479,"F   저장 슬롯",16,"FFE1A1");
-        Label(54,540,noticeTime>0?notice:"Esc   타이틀로",16,"FFE1A1");
+        CenterText(480,550,noticeTime>0?notice:$"왕실의 보물 포함   금화 {Gold:N0}     ·     공격력 {AttackText}     ·     X   타이틀로",16,"FFE1A1");
     }
 }

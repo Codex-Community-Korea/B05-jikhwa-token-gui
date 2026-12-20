@@ -39,12 +39,12 @@ public static class HeroCheck {
   Check(g.Age==28 && g.Attack==30 && g.Speed==90 && g.Reserve==10,"training");
   g.TogglePractice();float x=g.ArrowX;
   g.Tick(.5,r,r,false,false,true,true);
-  Check(Mathf.Abs(g.ArrowX-x+.75f)<.01 && Mathf.Abs(g.hero.position.x-2.25f)<.01,"slow arrow full movement");
+  Check(Mathf.Abs(g.ArrowX-x+GameClock.Rules.arrowSpeed*.125f)<.01 && Mathf.Abs(g.hero.position.x-2.25f)<.01,"slow arrow full movement");
   g.Tick(2.5,z,r,false,false,true,true);
   Check(g.Age==28 && Mathf.Abs(g.Reserve-7)<.001,"E priority");
   g.Restart();
   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.Tick(5,z,-r,true,false,true,false);
-  Check(g.Attack==20 && g.Years==10,"miss");
+  Check(g.Attack==30 && g.Years==10,"training is location based even on miss");
   g.Restart();
   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
   g.Tick(1.5,z,r,false,false,false,false);
@@ -53,7 +53,7 @@ public static class HeroCheck {
   Check(g.HP==0 && g.Ended,"death");
   g.Restart();
   if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
-  g.Tick(1.3,z,r,false,false,false,false);
+  g.Tick(7.8/GameClock.Rules.arrowSpeed,z,r,false,false,false,false);
   g.Tick(.22,r,r,false,true,false,false);
   Check(g.HP==100 && g.Invincible && g.hero.position.x>2,"roll");
   g.Advance(40);
@@ -73,8 +73,17 @@ public static class HeroCheck {
     Check(reachable.Contains(Vector2Int.RoundToInt(target*25)),"walk from plaza to "+target);
   foreach(var grass in new[]{new Vector2Int(42,-36),new Vector2Int(-135,-36),new Vector2Int(60,140)})
     Check(reachable.Contains(grass),"walk from plaza onto grass "+grass);
-  foreach(var pt in new[]{new Vector2Int(506,373),new Vector2Int(616,401),new Vector2Int(549,401),new Vector2Int(133,44),new Vector2Int(637,437)})
+  foreach(var pt in new[]{new Vector2Int(506,373),new Vector2Int(616,401),new Vector2Int(133,44)})
     Check(!GameClock.OnRoad(new Vector2(pt.x-549,389-pt.y)/25),"solid village landmark "+pt);
+  foreach(var pt in new[]{new Vector2Int(549,401),new Vector2Int(465,335),new Vector2Int(414,412),new Vector2Int(302,426)})
+   Check(reachable.Contains(new Vector2Int(pt.x-549,389-pt.y)),"former planter or fence "+pt);
+  foreach(var h in WorldArt.Current.houses){
+    if(h.key=="Fountain")continue;
+    int cx=Mathf.RoundToInt(h.x*1098f/2840),y=Mathf.RoundToInt(h.y*758f/2048);
+    int half=Mathf.RoundToInt(WorldArt.Get(h.key).height*.185f);
+    Check(!GameClock.OnRoad(new Vector2(cx-549,389-y-half*.6f)/25),"wall blocked "+h.key);
+    Check(reachable.Contains(new Vector2Int(cx-549,389-y+half/2)),"walk behind "+h.key);
+  }
   Check(GameClock.OnRoad(new Vector2(9,2)),"no ground color restriction");
   void WalkStraight(Vector2 start,Vector2 dir,float distance){
     g.hero.position=start;
@@ -141,7 +150,7 @@ public static class HeroCheck {
   Check(a.Count(4)==1,"shield");
   g.Advance(15);
   Check(a.Count(2)==8 && !a.Hatched && a.Cracked,"offscreen evolution");
-  g.Tick(.5,z,r,true,false,false,false);
+  g.Tick(.6,z,r,true,false,false,false); // Include hit-stop from the blocked swing.
   Check(last=="golem" && a.Count(4)==0,"golem break");
   g.Restart();
   g.SelectRoom(2);
@@ -154,41 +163,41 @@ public static class HeroCheck {
   Check(a.Projectiles==7,"breath");
   g.Tick(.7,z,r,false,false,false,false);
   Check(g.HP==80,"fire damage");
-  g.SelectRoom(3);
+  g.SelectRoom(3);g.hero.position=z;
   g.Tick(2,z,r,false,false,false,true);
   Check(a.Projectiles==0,"slow archer");
   g.Tick(1.1,z,r,false,false,false,false);
-  Check(a.Projectiles==3,"volley");
+  Check(a.Projectiles==1,"first staggered arrow");
   g.hero.position=r*3.5f;
   g.Tick(1.5,z,r,true,false,false,false);
-  Check(last=="archer" && a.Count(3)==0,"archer kill");
+  Check(last=="archer" && a.Count(3)==2,"archer kill");
   g.SelectRoom(5);
   g.hero.position=r*2.5f;
   g.Tick(3.2,z,r,true,false,false,false);
   Check(last=="dragon" && a.Count(5)==0,"dragon kill");
 
   g.Restart();
-  g.SelectRoom(6);
+  g.SelectRoom(6);g.hero.position=z;
   g.Tick(.8,z,r,false,false,false,false);
   Check(a.Phase==PracticeArena.Pattern.Warn,"warning");
   g.Tick(1.3,z,r,false,false,false,false);
   Check(g.HP==80 && a.Phase==PracticeArena.Pattern.Aim,"charge");
-  g.Tick(.9,z,r,false,false,false,false);
+  g.Tick(.75,z,r,false,false,false,false);
   Check(a.Projectiles==9 && a.Phase==PracticeArena.Pattern.Recover,"fan");
   g.Tick(2.4,z,r,false,false,false,false);
   Check(a.Phase==PracticeArena.Pattern.Warn,"repeat");
   g.Restart();
-  g.SelectRoom(6);
+  g.SelectRoom(6);g.hero.position=z;
   g.Tick(1,z,r,false,false,false,false);
-  g.Tick(1,Vector2.up,r,false,false,false,false);
+  g.Tick(1,r,r,false,false,false,false);
   Check(g.HP==100,"sidestep");
   foreach(int years in new[]{42,5,42}){
     g.Restart();
     if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.Tick(years*.5,z,r,true,false,true,false);
-    g.SelectRoom(6);
+    g.SelectRoom(6);g.hero.position=z;
     g.Tick(1.8,z,r,false,false,false,true);
     Check(a.Phase==PracticeArena.Pattern.Watch,"slow pattern");
-    g.hero.position=r*3.5f;
+    g.hero.position=PracticeArena.Throne-r*1.5f;
     // Exercise the clock's first strike, then isolate defeat and record logic from boss AI.
     g.Tick(.1,z,r,true,false,false,true);
     g.Tick(.01,z,r,false,false,false,false);
@@ -247,9 +256,9 @@ public static class HeroCheck {
     h.Toggle();
     Check(h.Load(g,2),"load pre-crack");
     Debug.Log($"STATE {a.Count(4)} {a.Cracked} {a.Count(5)} {g.Years} {g.Progress} {a.Count(2)} {g.hero.position.x}");
-    Check(a.Count(4)==1 && !a.Cracked && a.Count(5)==0 && g.Years==29 && g.Progress==.5 && a.Count(2)==4 && g.hero.position.x==1.5f,"restore before split");
+    Check(a.Count(4)==1 && !a.Cracked && a.Count(5)==0 && g.Years==29 && g.Progress==.5 && a.Count(2)==8 && g.hero.position.x==1.5f,"restore before split");
     g.Advance(.25);
-    Check(a.Cracked && a.Count(2)==8 && !a.Hatched,"one split after restore");
+    Check(a.Cracked && a.Count(2)==8 && !a.Hatched,"split cap after restore");
    }
    g.Advance(60); h.Toggle();
    Check(g.Ended && !h.Store(g,0) && h.Load(g,0) && !g.Ended,"death load");
@@ -261,7 +270,7 @@ public static class HeroCheck {
    Check(g.Attack==21,"Z forward attack");
    g.Restart();
    if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.06,-r,false,false,false);
-   g.KeyboardTick(.04,z,true,false,false);g.Advance(.5);
+   g.KeyboardTick(.04,z,true,false,false);
    Check(g.Attack==20 && g.hero.position.x<0 && g.CapturePlayer().facing==-r,"released left still attacks left");
    g.Restart();
    if(!g.InYard){g.hero.position=GameClock.HallDoor;g.ConfirmInteraction();}g.hero.position=GameClock.Yard;g.KeyboardTick(.01,GameClock.Direction(1,1),false,false,false);g.KeyboardTick(.01,z,true,false,false);g.Advance(.5);
@@ -310,6 +319,9 @@ public static class HeroCheck {
    Check(a.Room==6 && g.Route=="골렘의 정문","main route");
    g.Restart(); Edge(1);Edge(-1); Check(a.Room==1,"round trip");
    g.Advance(2.5);Edge(1);Edge(1);Edge(1);Edge(1,2);Edge(1);
+   Check(a.Room==3 && a.Count(3)==3,"wall gate guarded");
+   foreach(var p in new[]{new Vector2(5,0),new Vector2(-5,-.4f),new Vector2(0,3.25f)})a.Slash(p,r,100);
+   Edge(1);
    Check(a.Room==6 && g.Age==23 && g.Route=="궁수의 외벽","wall route");
    g.Restart();
    Npc(4); Check(g.Gold==2 && g.Balance==10,"deposit");
@@ -332,9 +344,9 @@ public static class HeroCheck {
    g.Tick(1.65,z,z,false,false,false,false);
    Check(a.Projectiles==8,"radial burst");
    g.Restart();g.SelectRoom(7);
-   string oldSnapshot=a.Capture().Replace("\"version\":2","\"version\":0");
+   string oldSnapshot=a.Capture().Replace("\"version\":4","\"version\":0");
    Check(a.Restore(oldSnapshot,0) && a.Count(7)==1,"warden no duplicate");
-   string legacy=a.Capture().Replace("\"version\":2","\"version\":0");
+   string legacy=a.Capture().Replace("\"version\":4","\"version\":0");
    legacy=System.Text.RegularExpressions.Regex.Replace(legacy,@",\{""room"":7,(?:[^{}]|\{[^{}]*\})*\}","");
    Check(!legacy.Contains("warden") && a.Restore(legacy,0) && a.Count(7)==1,"legacy cave migration");
    // Isolate the reward from knockback between hits.
@@ -349,7 +361,7 @@ public static class HeroCheck {
    var oldPlayer=new GameClock.PlayerState{years=10,hp=80};
    g.RestorePlayer(oldPlayer);Check(g.Gold==12 && g.Potions==1 && !g.Reward,"legacy inventory");
    g.Restart();
-   Check(g.NextChange().Contains("5년 후"),"first change");
+   Check(g.NextChange().Contains("1년 후"),"first change");
    Npc(-2);Npc(-5);g.Advance(9.5);
    Check(g.NextChange().Contains("1년 후") && g.NextChange().Contains("명검 완성") && g.NextChange().Contains("옆문"),"simultaneous deadlines");
    g.Advance(21);

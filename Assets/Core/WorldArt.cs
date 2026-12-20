@@ -30,13 +30,21 @@ public sealed class WorldArt : ScriptableObject {
         var tex=Get(key);float width=Mathf.Round(height*tex.width/tex.height);
         Draw(key,x-width/2,y-height/2,width,height,flip);
     }
+    public static void CombatSprite(string key,float x,float y,bool flip=false){
+        var tex=Get(key);
+        int stride=key=="ForestSlime"?1:2;
+        var rect=GameClock.DotRect(new Rect(x,y,0,0),tex.width/stride,tex.height/stride);
+        GUI.DrawTextureWithTexCoords(rect,tex,flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));
+    }
     public static void Monster(string key,Vector2 p,float height,bool flash,float health,bool flip=false){
         Center("Shadow",p.x,p.y+height*.36f,Mathf.Max(9,height*.19f));
         var previous=GUI.color;
         if(flash) GUI.color=new Color(1,.58f,.55f,.88f);
-        Center(key,p.x,p.y,height,flip);
+        if(key=="ForestSlime" || key=="SkeletonArcher" || key=="SkeletonArcherAttack" || key.StartsWith("RuinsGolem"))
+            CombatSprite(key,p.x,p.y,flip);
+        else Center(key,p.x,p.y,height,flip);
         GUI.color=previous;
-        float top=p.y-height/2-10;
+        float top=p.y-height/2-(key=="ForestSlime"?14:10);
         GameClock.Box(p.x-24,top,48,7,"171527");
         GameClock.Box(p.x-23,top+1,46f*health,5,"FF8064");
     }

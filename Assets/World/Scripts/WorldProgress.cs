@@ -9,7 +9,7 @@ namespace FastForwardHero.World
     public sealed class WorldProgress
     {
         public const int SlimeLimit = 8;
-        public const int SlimeInterval = 10;
+        public const int SlimeInterval = 1;
         public const int DragonHatchYear = 30;
         public const int GolemCrackYear = 30;
         public const int GolemCollapseYear = 50;

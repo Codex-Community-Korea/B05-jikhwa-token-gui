@@ -23,6 +23,12 @@ public sealed partial class GameClock {
         for(int i=0;i<points.Length;i+=2)
             Barrier(5,points[i]-2,points[i+1],points[i]+2,points[i+1]);
     }
+    static float WallLine(string key)=>key switch{
+        "Inn" or "Guild" or "Forge" or "Market"=>.08f,
+        "Mill" or "Chapel" or "Alchemy"=>.12f,
+        "Home15" or "Home22"=>-.055f,
+        _=>.02f
+    };
     static void BlockHouses(){
         if(groundReady)return;
         // Keep gates and bridges open between the wall segments.
@@ -50,19 +56,6 @@ public sealed partial class GameClock {
         Barrier(12,716,26,847,24,895,44);Barrier(10,808,47,829,46);
         Barrier(13,9,14,55,7);Barrier(12,4,22,2,78);
         Barrier(14,1,582,58,640);Barrier(12,208,647,224,644);
-        // Plaza planters, flower beds and planted borders.
-        foreach(int x in new[]{381,450})foreach(int y in new[]{287,344})
-            Barrier(6,x-6,y,x+6,y);
-        foreach(var bed in new[]{
-            (325,352,355),(461,349,491),(138,353,160),(48,413,65),(85,413,103),
-            (129,281,148),(168,281,187),(48,223,66),(244,291,259),(198,123,216),
-            (515,260,535),(560,260,576),(580,131,599),(729,123,747),
-            (698,282,722),(705,355,723),(692,414,709),(729,414,746),
-            (242,429,264),(330,437,348),(375,437,394),(146,539,164),
-            (301,590,317),(541,582,559),(792,580,807)})
-            Barrier(4,bed.Item1,bed.Item2,bed.Item3,bed.Item2);
-        Barrier(7,248,366,268,366);Barrier(6,64,465,84,465);
-        Barrier(6,567,455,582,455);Barrier(6,813,457,826,457);
         foreach(var h in WorldArt.Current.houses){
             var tex=WorldArt.Get(h.key);
             int x=Mathf.RoundToInt(h.x*1098f/2840),y=Mathf.RoundToInt(h.y*758f/2048);
@@ -70,8 +63,12 @@ public sealed partial class GameClock {
                 Barrier(15,406,324,424,324);
                 continue;
             }
-            int w=Mathf.RoundToInt(tex.width*.185f),height=Mathf.RoundToInt(tex.height*.185f);
-            for(int i=x-w;i<=x+w;i++)for(int j=y-height;j<=y+height;j++)blocked[i,j]=true;
+            // Only the wall below the eaves occupies the ground. The roof can hide the walker.
+            float width=h.key switch {"Market"=>.175f,"Chapel"=>.114f,"Mill"=>.115f,"Inn"=>.135f,_=>.15f};
+            int w=Mathf.RoundToInt(tex.width*width);
+            int top=y+Mathf.RoundToInt(tex.height*WallLine(h.key)*.37f);
+            int bottom=y+Mathf.RoundToInt(tex.height*.176f);
+            for(int i=x-w;i<=x+w;i++)for(int j=top;j<=bottom;j++)blocked[i,j]=true;
         }
         groundReady=true;
     }
@@ -89,7 +86,7 @@ public sealed partial class GameClock {
     public static readonly Vector2 HallDoor=new Vector2(-8.72f,2.04f);
     public static readonly Vector2 HallExit=new Vector2(-6.5f,-6);
     void SwitchHall(){
-        ClearTrail();InYard=!InYard;trained=false;
+        ClearTrail();InYard=!InYard;
         hero.position=InYard?Yard:HallDoor+Vector2.down*1.52f;
         facing=Vector2.right;
         StopPractice();roll=slash=flash=noticeTime=0;

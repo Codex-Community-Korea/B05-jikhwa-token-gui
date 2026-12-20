@@ -18,7 +18,7 @@ public sealed class HeroFeedback : MonoBehaviour {
     }
     void EnterRoom(){
         room=game.Arena.Room;
-        bossEnd=room==6 && game.Arena.Phase==PracticeArena.Pattern.Watch ? clock+.6f : 0;
+        bossEnd=room==6 && !game.Arena.Waiting && game.Arena.Phase==PracticeArena.Pattern.Watch ? clock+.6f : 0;
         vanishing.Clear();
         healEnd=powerEnd=0;
     }
@@ -33,6 +33,7 @@ public sealed class HeroFeedback : MonoBehaviour {
     }
     public void Award(AchievementView name)=>awards.Enqueue(name);
     public void Hit(Vector2 at,int damage){
+        if(room!=game.Arena.Room)ResetView();
         if(hits.Count>=24) hits.RemoveAt(0);
         hits.Add(new Burst{at=new Vector2(480+at.x*50,300-at.y*50),kind=damage>0?game.Arena.ImpactKind:PracticeArena.HitKind.Normal,damage=damage,born=clock});
     }
@@ -40,8 +41,8 @@ public sealed class HeroFeedback : MonoBehaviour {
         EnterRoom(); hits.Clear(); red=0; roomTime=0; hp=game.HP; room=game.Arena.Room; phase=game.Arena.Phase;
     }
     void LateUpdate(){
-        if(!game || game.title || game.Defeated || game.TimeSelecting || game.Slots.Open || game.Journal) return;
-        float dt=Time.unscaledDeltaTime;
+        if(!game || game.title || game.Celebrating || game.PlayingIntro || game.Defeated || game.TimeSelecting || game.Slots.Open || game.PauseOpen || game.Journal) return;
+        float dt=Time.captureFramerate>0?Time.deltaTime:Time.unscaledDeltaTime;
         clock+=dt; awardTime-=dt; roomTime-=dt; red-=dt;
         if(awardTime<=0 && awards.Count>0){message=awards.Dequeue();awardTime=2;}
         if(room!=game.Arena.Room){EnterRoom();hits.Clear();roomTime=.32f;}
@@ -54,8 +55,8 @@ public sealed class HeroFeedback : MonoBehaviour {
             if(clock-vanishing[i].born>=.42f) vanishing.RemoveAt(i);
         for(int i=hits.Count-1;i>=0;i--) if(clock-hits[i].born>.55f) hits.RemoveAt(i);
     }
-    void OnGUI(){
-        if(!game || game.title || game.Defeated || game.TimeSelecting || game.ReadingDialogue || !game.showDebug || game.Journal || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
+    public void DrawOverlay(){
+        if(!game || game.title || game.Celebrating || game.PlayingIntro || game.Defeated || game.TimeSelecting || game.ReadingDialogue || !game.showDebug || game.Journal || game.PauseOpen || game.Slots.Open || Event.current.type!=EventType.Repaint) return;
         var old=GUI.matrix; int depth=GUI.depth;
         GUI.depth=-12;
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
@@ -78,8 +79,11 @@ public sealed class HeroFeedback : MonoBehaviour {
                 float t=(clock-h.born)/.55f;
                 var p=h.at;
                 if(t<.44f) HeroFX.Draw(HeroFX.Kind.Impact,p,80,Mathf.Min(7,(int)(t*8/.44f)));
-                float y=Mathf.Max(155+game.Scroll.y,p.y-65-30*t);
-                if(h.kind!=PracticeArena.HitKind.Normal)y=Mathf.Max(155+game.Scroll.y,y-30);
+                bool special=h.kind!=PracticeArena.HitKind.Normal;
+                float lift=h.damage<0?51:room==4?99:room==6?82:room==5 && game.Arena.Adult?102:room==2?55:63;
+                float y=p.y-lift-32*(1-(1-t)*(1-t));
+                float hud=(game.HeroPoint-game.Scroll).y<110?18:96;
+                y=Mathf.Max(hud+game.Scroll.y,y);
                 if(h.kind!=PracticeArena.HitKind.Normal){
                     bool echo=h.kind==PracticeArena.HitKind.Echo;
                     string col=echo?"72F5FF":"FFBA47";
@@ -88,18 +92,22 @@ public sealed class HeroFeedback : MonoBehaviour {
                         float dist=22+85*t;
                         Box(p.x+dist*Mathf.Cos(theta),p.y+dist*Mathf.Sin(theta),i%2==0?8:4,6,col);
                     }
-                    string mark=(echo?"시간 베기  ":"치명타  ")+h.damage;
-                    Label(p.x-48,y+2,mark,21,"151322");Label(p.x-49,y,mark,21,col);
-                    continue;
                 }
-                string value=h.damage==0?"방어":"-"+Mathf.Abs(h.damage);
-                Label(p.x-12,y+2,value,19,"191529");Label(p.x-13,y,value,19,h.damage==0?"8DE9FF":h.damage<0?"FF8064":"FFED95");
+                string value=h.damage==0?"방어":h.damage.ToString();
+                string color=h.damage==0?"8DE9FF":h.damage<0?"FF8064":
+                    h.kind==PracticeArena.HitKind.Echo?"72F5FF":special?"FFBA47":"FFED95";
+                int size=(special?27:22)+(t<.19f?4:0);
+                float x=Mathf.Clamp(p.x,game.Scroll.x+23,game.Scroll.x+937);
+                foreach(var offset in new[]{Vector2.left,Vector2.right,Vector2.up,Vector2.down})
+                    CenterText(x+offset.x*2,y+offset.y*2,value,size,"170F21");
+                CenterText(x,y,value,size,color);
             }
         }
         EndField(view);
         if(awardTime>0){
             float x=628+315*Mathf.Clamp01(1-awardTime*6);
-            float y=game.VictoryAge>0 ? 26 : 451;
+            var player=game.HeroPoint-game.Scroll;
+            float y=game.VictoryAge>0?26:player.y<110?328:player.x>580 && player.y>396?226:435;
             Box(x,y,294,48,"211E2B");Box(x,y,4,48,"F6CA73");
             DrawBadge(message,x+11,y+8);
             Label(x+51,y+10,"업적   "+message.Name,16,"FFDA88");

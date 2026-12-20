@@ -6,10 +6,10 @@ public sealed partial class GameClock
     bool lessonRolled;
 
     string LessonHint => lesson switch {
-        5 => "검을 들어 보게. Z로 허수아비를 베어 보게.",
-        6 => "좋아! Q로 시간 선택을 열고 1년 수련을 확인하게.",
+        5 => "먼저 Z로 허수아비를 베어 보게. 검을 휘두르는 연습이야.",
+        6 => $"수련장 안에서만 Q로 1년을 넘길 때마다 공격력이 {Rules.attackPerYear} 올라. 지금 해 보게.",
         7 => lessonRolled ? "잘 피했군! 마을로 돌아가 보세." :
-            $"수련 {Training-trainingAtFirstHit}년 성공! 이번엔 Space를 눌러 앞으로 굴러 보게.",
+            $"공격력 {Attack-Rules.attackPerYear} → {Attack}! 다음부턴 여기서 바로 Q를 쓰면 돼. 이제 Space로 굴러 보게.",
         _ => ""
     };
 
@@ -25,13 +25,12 @@ public sealed partial class GameClock
                 break;
             case 6:
                 if(Training<=trainingAtFirstHit) return;
-                trained=false;
                 facing=Vector2.right;
                 lessonRolled=false;
                 lesson=7;
                 break;
             case 7:
-                if(roll>0) lessonRolled=true;
+                if(recovery>0) lessonRolled=true;
                 if(!lessonRolled || recovery>Rules.rollCooldown-.85) return;
                 SwitchHall();
                 lesson=8;

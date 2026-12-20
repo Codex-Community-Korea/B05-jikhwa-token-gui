@@ -33,6 +33,7 @@ public sealed partial class GameClock {
         if(feedback) feedback.Award(item);
     }
     void Impact(Vector2 at,int damage){
+        if(damage==0 && Arena.Room==4){HitPause(false);shake=.095;}
         if(feedback) feedback.Hit(at,damage);
         if(Time.unscaledTime-lastImpact>.055f){
             PlayTone(damage>0?6:7);
@@ -42,7 +43,7 @@ public sealed partial class GameClock {
     void LateUpdate(){
         PrepareSeason();
         if(layers==null) return;
-        bool menu=Journal || Slots.Open;
+        bool menu=Journal || Slots.Open || PauseOpen;
         bool slow=!menu && !title && Slowing;
         bool end=Ended && !title;
         if(menuSound!=menu) PlayTone(13);
@@ -50,7 +51,9 @@ public sealed partial class GameClock {
         if(end && !endSound && VictoryAge==0) PlayTone(11);
         menuSound=menu; slowSound=slow; endSound=end;
         int room=Arena.Room;
-        int wanted=title?0:end?-1:room==1?0:room==6?3:room==2 || room==7?1:2;
+        if(!PlayingIntro && filmMusic && filmMusic.isPlaying)filmMusic.Stop();
+        if(filmMusic)filmMusic.mute=muted;
+        int wanted=PlayingIntro?-1:Celebrating && ceremony!=Ceremony.FadeOut?0:title?0:end?-1:room==1?0:room==6 && !Arena.Waiting?3:room==2 || room==7?1:2;
         if(!title && wanted>=0)wanted+=Years>=50?8:Years>=20?4:0;
         if(active!=wanted){
             active=wanted;
@@ -65,6 +68,7 @@ public sealed partial class GameClock {
             var layer=layers[i];
             layer.mute=muted;
             float target=i!=active?0:menu?.045f:slow?.11f:.19f;
+            if(PlayingIntro)layer.volume=0;
             layer.volume=Mathf.MoveTowards(layer.volume,target,Time.unscaledDeltaTime*.42f);
             layer.pitch=Mathf.MoveTowards(layer.pitch,slow?.78f:1,Time.unscaledDeltaTime*1.8f);
             if(target==0 && layer.volume==0 && layer.isPlaying) layer.Stop();
@@ -76,6 +80,7 @@ public sealed partial class GameClock {
     }
     internal void CueWarning()=>PlayTone(9);
     void DisposeSound(){
+        if(filmMusic && filmMusic.clip)Destroy(filmMusic.clip);
         if(layers==null) return;
         Arena.Struck-=Impact;
         if(feedback) Arena.Vanished-=feedback.Vanish;

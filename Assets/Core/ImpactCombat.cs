@@ -32,9 +32,10 @@ public sealed partial class PracticeArena {
         }
         Vanished?.Invoke(m.p);
         Defeated?.Invoke(m.id);
-        if(Count(Room)==0)shots.Clear();
+        if(Count(Room)==0){shots.Clear();pending.Clear();}
     }
-    public bool Strike(Vector2 pos,Vector2 dir,int power,bool spin,bool store){
+    public bool Strike(Vector2 pos,Vector2 dir,int power,bool spin,bool store,int tenths=0){
+        if(!Alert(pos))return false;
         bool hit=Counter(pos,dir,power,spin);
         for(int i=mobs.Count-1;i>=0;i--){
             var m=mobs[i];
@@ -42,18 +43,24 @@ public sealed partial class PracticeArena {
             var d=m.p-pos;
             if(d.magnitude>(spin?2.45f:2.1f) || (!spin && d.magnitude>=.25f && Vector2.Dot(d.normalized,dir)<.42f))continue;
             var dirToMob=d.sqrMagnitude<.001f?dir:d.normalized;
-            hit|=ApplyBlade(i,spin?2*power:power,store,spin?HitKind.Critical:HitKind.Normal,dirToMob,spin?.82f:.21f);
+            hit|=ApplyBlade(i,spin?2*power:power,store,spin?HitKind.Critical:HitKind.Normal,dirToMob,spin?.82f:.21f,spin?tenths*2:tenths);
         }
         ChainSlimes();
         return hit;
     }
-    bool ApplyBlade(int index,int damage,bool store,HitKind kind,Vector2 direction,float force){
+    bool ApplyBlade(int index,int damage,bool store,HitKind kind,Vector2 direction,float force,int tenths=0){
         var m=mobs[index];
         if(Room==4 && GolemImmune){
-            BurstAt(m.p-direction.normalized*.65f,"96E8FF","",39);
+            m.flash=.13f;
+            var contact=m.p-direction.normalized*.65f;
+            BurstAt(contact,"96E8FF","",51);
+            BurstAt(contact,"FFF6CB","",27);
             Struck?.Invoke(m.p,0);
-            return false;
+            return true;
         }
+        damageTenths+=tenths;
+        damage+=damageTenths/10;
+        damageTenths%=10;
         if(store){
             m.stored+=damage;m.marks++;m.flash=.12f;
             StoredDamage+=damage;StoredHits++;
@@ -102,16 +109,22 @@ public sealed partial class PracticeArena {
     }
     void Preview(Mob m,Vector2 p){
         if(m.marks>0){
-            Box(p.x-43,p.y-95,86,26,"12273F");
-            Label(p.x-39,p.y-94,$"{m.marks}타 {m.stored}",15,"76FAFF");
+            for(int i=0;i<Mathf.Min(m.marks,6);i++)Box(p.x-16+i*6,p.y+25,4,4,"76FAFF");
         }
-        if(Room==6?Phase!=Pattern.Aim:timer>.55f || !(Room==3 || Room==7 || Room==5 && Hatched))return;
+        if(Room==3){
+            if(Waiting || m.drawTime>.55f)return;
+            int spread=Count(3)==1?1:0;
+            for(int i=-spread;i<=spread;i++)
+                WarnRay(p,Quaternion.Euler(0,0,i*17)*m.aim,39,1100);
+            return;
+        }
+        if(Room==6 || timer>.55f || !(Room==7 || Room==5 && Hatched))return;
         var old=GUI.matrix;
         for(int i=0;i<RayCount(m);i++){
             var ray=Ray(m,i);
             RotateLocal(Mathf.Atan2(-ray.y,ray.x)*Mathf.Rad2Deg,p);
             float w=Room==5?52:39;
-            float length=Room==6?1000:Room==7?1000:2100;
+            float length=Room==7?1000:2100;
             Box(p.x,p.y-w/2,length,w,"FF53331B");
             Box(p.x,p.y-1,length,2,"FFB56B99");
             for(int j=1;j<7;j++)Box(p.x+j*34,p.y-3,10,6,"FF915ACF");

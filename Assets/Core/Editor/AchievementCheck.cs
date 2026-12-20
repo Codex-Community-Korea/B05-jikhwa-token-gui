@@ -32,7 +32,7 @@ public static class AchievementCheck {
             void Npc(float x){ g.hero.position=x==-2?GameClock.ChildSpot:x==-5?GameClock.SmithSpot:x==4?GameClock.BankSpot:GameClock.MedicSpot;g.Interact();Tick(); }
             void Kill(int room,float x){
                 g.SelectRoom(room);
-                g.Arena.Slash(r*x,r,10000);
+                g.Arena.Slash(room==6?PracticeArena.Throne:r*x,r,10000);
             }
             void Win()=>Kill(6,4);
             void Exit(float y=0){g.hero.position=GameClock.Doors[g.Arena.Room==3?12:y<0?10:y>0?8:9].point;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}
@@ -50,6 +50,7 @@ public static class AchievementCheck {
             g.Tick(.55,z,r,true,false,true,false);
             g.Tick(.1,z,z,false,false,false,true);
             Check(m.TookDamage && m.Trained && m.UsedSlow && Got("scar") && Got("lesson") && Got("slow"),"hit train slow");
+            g.hero.position=GameClock.HallExit;Tick();
             g.Advance(50);
             Check(Got("fallen") && m.FailedRuns==1,"age death");
             g.Restart();
@@ -72,7 +73,9 @@ public static class AchievementCheck {
             g.Restart();g.Advance(30.5);Win();
             Check(Got("elder") && Got("last_year") && Got("untouched") && Got("realtime") && Got("untrained"),"clean victory");
             Check(m.GetHint("untouched",true)==null && m.TotalClears==2,"second clear hint locked");
-            g.Restart();g.Advance(5);g.SelectRoom(4);Exit(2);Exit();Win();
+            g.Restart();g.Advance(5);g.SelectRoom(4);Exit(2);
+            foreach(var point in new[]{new Vector2(5,0),new Vector2(-5,-.4f),new Vector2(0,3.25f)})g.Arena.Slash(point,r,10000);
+            Exit();Win();
             Check(m.TotalClears==3 && Got("veteran") && !string.IsNullOrEmpty(m.GetHint("untouched",true)),"third clear hint");
             Check(m.YoungestClearAge==18 && m.OldestClearAge==79,"age range");
             g.Restart(); Kill(5,3); Kill(2,3); Kill(3,4);
@@ -120,7 +123,7 @@ public static class AchievementCheck {
         var g=UnityEngine.Object.FindFirstObjectByType<GameClock>();
         g.UseAchievementTestStore(suffix);
         typeof(GameClock).GetMethod("Start",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(g,null);g.Restart();g.SelectRoom(6);
-        g.Arena.Slash(Vector2.right*4,Vector2.right,10000);
+        g.Arena.Slash(PracticeArena.Throne,Vector2.right,10000);
         var m=g.Achievements;
         Check(m.TotalClears==1 && m.Get("victory").Unlocked,"session write");
         Debug.Log("STAMP "+m.Get("victory").FirstUnlockedUtc);

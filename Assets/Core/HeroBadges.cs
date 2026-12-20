@@ -24,7 +24,7 @@ public sealed partial class GameClock {
         foreach(var a in items) if(a.Unlocked) earned++;
         Box(52,66,856,470,"211E2B");Box(52,66,856,4,"BA8758");
         Label(84,83,$"업적 도감    {earned} / {items.Length}",22,"FFE1A1");
-        Label(700,88,"Tab 또는 Esc   닫기",16,"E8D6C1");
+        Label(700,88,"Tab 또는 X   닫기",16,"E8D6C1");
         for(int i=0;i<6;i++){
             int index=(journalPage-1)*6+i;
             if(index>=items.Length) break;

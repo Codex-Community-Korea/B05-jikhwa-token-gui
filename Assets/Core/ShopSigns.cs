@@ -16,7 +16,7 @@ public sealed partial class GameClock {
             best=dist;
             name=place.key switch{
                 "Inn"=>"수련장","Home15"=>"용사의 집","Guild"=>"은행","Forge"=>"대장간",
-                "Alchemy"=>"약국","Chapel"=>"예배당","Mill"=>"풍차","Market"=>"시장",
+                "Alchemy"=>"약국","Chapel"=>"예배당","Mill"=>"풍차","Market"=>Years<30?"광장 떡집":"새잎 약초상",
                 "Garden"=>"정원집",_=>"민가"
             };
         }

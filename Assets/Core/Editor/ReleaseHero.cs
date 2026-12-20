@@ -6,9 +6,6 @@ public static class ReleaseHero {
         BadgeCheck.Run();
         AchievementCheck.All();
         FeedbackCheck.Run();
-        BuildStory();
-    }
-    public static void BuildStory(){
         StoryCheck.Run();
         ChoiceCheck.Run();
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
@@ -18,9 +15,9 @@ public static class ReleaseHero {
         PlayerSettings.resizableWindow=true;
         PlayerSettings.productName="Fast Forward Hero";
         PlayerSettings.companyName="HeroTeam";
-        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene("Assets/Main.unity",true)};
+        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene("Assets/Main.unity",true),new EditorBuildSettingsScene("Assets/World/Scenes/WorldLab.unity",true)};
         AssetDatabase.SaveAssets();
-        var report=BuildPipeline.BuildPlayer(new[]{"Assets/Main.unity"},"../Windows/FastForwardHero.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
+        var report=BuildPipeline.BuildPlayer(new[]{"Assets/Main.unity","Assets/World/Scenes/WorldLab.unity"},"../Windows/FastForwardHero.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
         if(report.summary.result!=BuildResult.Succeeded) throw new System.Exception("Build failed");
         Debug.Log("WINDOWS_OK");
     }
