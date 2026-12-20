@@ -62,13 +62,25 @@ public sealed partial class GameClock {
         PathStrip(11,241,235,164,213,127,161,100,153);
         PathStrip(9,197,222,197,173);
         PathStrip(9,103,273,95,275);
+    }
+    static bool groundReady;
+    static void BlockHouses(){
+        if(groundReady)return;
+        var ground=Resources.Load<TextAsset>("VillageGround").bytes;
+        for(int y=0;y<758;y++)for(int x=0;x<1098;x++){
+            int bit=y*1098+x;
+            road[x,y]|=(ground[bit>>3]&(1<<(bit&7)))!=0;
+        }
+        // Tree trunks, not their seasonal canopies.
+        foreach(int center in new[]{616,360}){
+            int baseY=center==616?401:421;
+            for(int i=-7;i<=7;i++)for(int j=-5;j<=5;j++)road[center+i,baseY+j]=false;
+        }
         for(int y=321;y<=420;y++)for(int x=423;x<=590;x++){
             if(new Vector2((x-506)*.75f,y-373).sqrMagnitude<20*20 ||
               (Mathf.Abs(x-464)<17 || Mathf.Abs(x-549)<17) && (Mathf.Abs(y-335)<10 || Mathf.Abs(y-401)<10))
                 road[x,y]=false;
         }
-    }
-    static void BlockHouses(){
         // Use the same centers and sprite sizes as VillageArt.
         foreach(var h in WorldArt.Current.houses){
             var tex=WorldArt.Get(h.key);
@@ -76,6 +88,7 @@ public sealed partial class GameClock {
             int w=Mathf.RoundToInt(tex.width*.185f),height=Mathf.RoundToInt(tex.height*.185f);
             for(int i=x-w;i<=x+w;i++)for(int j=y-height;j<=y+height;j++)road[i,j]=false;
         }
+        groundReady=true;
     }
     public static bool OnRoad(Vector2 p){
         int x=Mathf.RoundToInt(549+25*p.x),y=Mathf.RoundToInt(389-25*p.y);

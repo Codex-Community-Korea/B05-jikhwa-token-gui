@@ -65,6 +65,8 @@ public static class HeroCheck {
   }
   foreach(var target in new[]{GameClock.HallDoor,GameClock.BankSpot,GameClock.MedicSpot,GameClock.SmithSpot,GameClock.ChildSpot,GameClock.Doors[0].point})
     Check(reachable.Contains(Vector2Int.RoundToInt(target*25)),"walk from plaza to "+target);
+  foreach(var grass in new[]{new Vector2Int(42,-36),new Vector2Int(-135,-36),new Vector2Int(60,140)})
+    Check(reachable.Contains(grass),"walk from plaza onto grass "+grass);
   Check(!GameClock.OnRoad(new Vector2(-1.72f,.8f)) && !GameClock.OnRoad(new Vector2(9,2)),"block fountain and water");
   g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
   Check(g.InYard,"enter hall");
