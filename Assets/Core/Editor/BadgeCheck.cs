@@ -32,6 +32,14 @@ public static class BadgeCheck {
                 throw new System.Exception("HUD art: "+id);
         }
         Debug.Log("HUD_OK");
+        var world=WorldArt.Current;
+        if(world.images.Length!=69 || world.houses.Length!=33) throw new System.Exception("World art counts");
+        foreach(var image in world.images){
+            if(!image || image.filterMode!=FilterMode.Point || WorldArt.Get(image.name)!=image)
+                throw new System.Exception("World texture: "+image);
+        }
+        foreach(var site in world.houses) WorldArt.Get(site.key);
+        Debug.Log("WORLD_ART_OK 69 / 33");
         int itemCount=0;
         foreach(GameClock.ItemArt kind in System.Enum.GetValues(typeof(GameClock.ItemArt))){
             var path="Assets/Core/Resources/HeroItems/"+kind+".png";

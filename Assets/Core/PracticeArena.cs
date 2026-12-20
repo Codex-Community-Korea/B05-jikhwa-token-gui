@@ -310,6 +310,7 @@ public sealed class PracticeArena
             Room==3?"해골 궁수   /   세 발을 피하세요":
             Room==4?(Cracked?"골렘   /   지금 공격하세요":$"골렘   /   균열까지 {Rules.crackYear-year}년"):
             Adult?"성체 드래곤   /   화염을 피하세요":Hatched?$"어린 용   /   성체까지 {Rules.adultYear-year}년":$"용의 알   /   부화까지 {Rules.hatchYear-year}년";
+        if(Room!=6) Box(476,100,440,35,"211E2BE6");
         if(Room!=6) Label(480,103,Clear?"모두 처치했습니다":mobs.TrueForAll(m=>m.room!=Room)?"적을 처치했습니다":hint,18,"FFD074");
         foreach(var m in mobs){
             if(m.room!=Room) continue;
@@ -322,6 +323,13 @@ public sealed class PracticeArena
                     if(a.x<40 || a.x>918 || a.y<100 || a.y>500) break;
                     Box(a.x,a.y,7,4,"FF8561");
                 }
+            }
+            if(Room==2 || Room==4 || Room==5){
+                string art=Room==2?"ForestSlime":Room==4?(Cracked?"RuinsGolemCracked":"RuinsGolem"):
+                    Hatched?"ForestDragon":"ForestEgg";
+                float height=Room==2?32:Room==4?76:!Hatched?38:Adult?68:48;
+                WorldArt.Monster(art,p,height,m.flash>0,(float)m.hp/m.max);
+                continue;
             }
             Box(x-22,y+15,44,7,"133B39");
             string c=m.flash>0?"FFFFFF":Room==2?"85DE63":Room==3?"EEE7D1":Room==4?"889DB1":Hatched?"EE5D49":"FFDA92";
@@ -337,25 +345,11 @@ public sealed class PracticeArena
                     float angle=i*Mathf.PI/4;
                     Box(x+32*Mathf.Cos(angle)-3,y+32*Mathf.Sin(angle)-3,6,6,gem);
                 }
-            }else if(Room==2){
-                Box(x-20,y-6,40,22,c); Box(x-14,y-14,28,10,c); Box(x-10,y-10,8,4,"DAFFC4");
             }else if(Room==3){
                 Box(x-13,y-24,26,27,c); Box(x-8,y,16,16,"66488E");
                 Box(x-24,y-10,5,23,"F5A758"); Box(x-19,y,15,4,"F5A758");
-            }else if(Room==4){
-                Box(x-24,y-26,48,44,c); Box(x-35,y-8,10,25,c); Box(x+25,y-8,10,25,c);
-                if(Cracked) for(int j=0;j<6;j++) Box(x-4+(j%2)*5,y-25+7*j,6,8,"FFBD57");
-            }else if(!Hatched){
-                Box(x-16,y-11,32,26,c); Box(x-11,y-21,22,40,c);
-                Box(x-8,y-9,9,9,"D6785A"); Box(x+4,y+4,8,7,"D6785A");
-            }else{
-                for(int sign=-1;sign<=1;sign+=2){
-                    for(int j=0;j<4;j++) Box(x+sign*(18+8*j)-4,y-16-j*5,9,30-j*4,"B1394B");
-                    Box(x+sign*13-4,y-32,8,16,"FFD285");
-                }
-                Box(x-18,y-20,36,38,c); Box(x-11,y+6,22,10,"FFBE65");
             }
-            if(Room!=7 && (Room!=5 || Hatched)){
+            if(Room!=7){
                 Box(x-10,y-6,6,7,"152338"); Box(x+4,y-6,6,7,"152338");
             }
             Box(x-22,y-43,44,5,"172536"); Box(x-22,y-43,44f*m.hp/m.max,5,"FF8064");

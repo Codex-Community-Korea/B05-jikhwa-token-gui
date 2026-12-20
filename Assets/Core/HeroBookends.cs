@@ -4,7 +4,7 @@ public sealed partial class GameClock {
     void DrawBookend(bool won){
         if(!dusk) dusk=Resources.Load<Texture2D>("HeroUI/Dusk");
         if(!dawn) dawn=Resources.Load<Texture2D>("HeroUI/Dawn");
-        if(!portrait) portrait=Resources.Load<Texture2D>("HeroUI/Hero");
+        if(!portrait) portrait=WorldArt.Get("Hero");
         GUI.DrawTexture(new Rect(0,0,960,600),won?dawn:dusk);
         Box(699,447,76,6,"100E1B");
         GUI.DrawTexture(new Rect(655,294,160,160),portrait);

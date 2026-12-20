@@ -102,65 +102,12 @@ public sealed partial class GameClock
         float left=x>480?x-116:x+24;
         Box(left,y-17,92,32,"1C2639"); Label(left+6,y-13,title,15,c);
     }
-    static void Pine(int x,int y,bool night){
-        Box(x-6,y-22,12,27,"6F4839");
-        for(int j=0;j<3;j++){
-            int w=30-j*6;
-            Box(x-w,y-34-j*16,w*2,20,night?"183D43":"286A51");
-            Box(x-w+3,y-37-j*16,w*2-6,6,night?"2D675E":"68A759");
-        }
-    }
     void Landscape(){
         int room=Arena.Room;
         if(room==7){ Cavern(); return; }
-        bool stone=room==3 || room==4 || room==6;
-        string dark=room==6?"30213B":stone?"354058":room==1?"467657":"204449";
-        string light=room==6?"402A48":stone?"414E64":room==1?"4C8059":"25534E";
-        Box(32,94,896,416,dark);
-        for(int i=0;i<28;i++) for(int j=0;j<13;j++){
-            int x=32+i*32,y=94+j*32;
-            Box(x,y,31,31,(i+j)%2==0?dark:light);
-            if(!stone && (i*17+j*13)%13==0){
-                Box(x+10,y+13,3,6,"83B976"); Box(x+16,y+10,3,9,"A9D081");
-            }
-        }
-        if(stone){
-            Box(36,253,888,94,room==6?"652E4B":"55394B");
-            for(int i=-1;i<=1;i+=2){
-                Box(36,300+i*42,888,3,"CE9461");
-                for(int j=0;j<8;j++){
-                    int x=75+j*113,y=300+i*166;
-                    Box(x-17,y-13,34,36,"20293C"); Box(x-21,y-18,42,10,"61647B");
-                    Box(x-9,y-31,18,18,"E86D45"); Box(x-5,y-37,10,19,"FFCD65");
-                }
-            }
-        }else{
-            for(int i=0;i<13;i++){
-                Pine(67+i*68,177+(i%3)*10,room!=1);
-                Pine(67+i*68,502-(i%3)*6,room!=1);
-            }
-        }
-        if(room==1){
-            string roof=Years<10?"B9503F":"395C99";
-            Box(176,184,106,86,"C99A63"); Box(214,217,30,53,"472F31");
-            for(int i=0;i<6;i++) Box(161+i*9,193-i*8,136-i*18,9,roof);
-            Box(183,214,20,21,"FFE18D");
-            bool gone=ForgeYear>=0 && SinceForge>=40 && !Blade;
-            if(!gone){
-                Box(216,237,28,28,"543747"); Box(218,223,24,18,"EDAF74");
-                Box(215,219,30,9,"41333B"); Box(222,237,16,8,"FFFFFF");
-            }
-            Label(194,273,gone?"빈 대장간":"대장간",15,"FFF1B2");
-            Box(368,240,24,22,Years<20?"F3BD44":"759CC6");
-            Box(370,225,20,18,"FFCD90"); Box(368,220,24,10,Years<20?"A44234":"C3DDEC");
-            Label(350,269,Years<20?"꼬마":"성문지기",15,"FFF1B2");
-            for(int i=0;i<(Years>=40?5:1);i++){
-                Box(648+i*30,189,18,26,"829590"); Box(652+i*30,185,10,8,"A1B2AA");
-            }
-        }
-        if(room==1){ Vendor(680,"은행","E0AE4B"); Vendor(798,"약사","76CBBB"); }
+        WorldField(room);
         if(room==2){
-            Box(416,97,128,42,"192231"); Label(428,104,"수정 동굴 ↑",17,"C7B3FF");
+            Box(340,97,124,42,"192231"); Label(348,104,"수정 동굴 ↑",17,"C7B3FF");
         }
         if(previous[room]!=0) Gate(58,300,"돌아가기");
         if(room==4){
@@ -168,10 +115,10 @@ public sealed partial class GameClock
             Gate(900,300,"정문",Arena.Count(4)==0);
             Gate(900,412,"옆문",SideOpen);
             if(SideOpen){
-                Box(767,400,23,27,"749AC4"); Box(768,385,21,16,"FFC991"); Box(764,380,29,10,"D2DFEE");
+                WorldArt.Center("NpcGuard",755,401,56);
             }
         }else if(next[room]!=0) Gate(900,300,names[next[room]]);
-        Box(40,100,280,58,"172637");
+        Box(40,100,276,58,"211E2BE6");
     }
 }
 

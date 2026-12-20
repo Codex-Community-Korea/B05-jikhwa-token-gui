@@ -255,7 +255,17 @@ public sealed partial class GameClock : MonoBehaviour
             muted=!muted; speaker.mute=muted;
             PlayerPrefs.SetInt(MuteKey,muted?1:0); PlayerPrefs.Save();
         }
-        if(Journal){ if(back || journal) Notebook(); else if(horizontal!=0) journalPage=(journalPage+horizontal+6)%6; return; }
+        if(Journal){
+            if(back || journal) Notebook();
+            else if(accept){
+                mapOpen=!mapOpen;
+                if(mapOpen){showFuture=Years>=10;district=0;}
+            }else if(mapOpen){
+                if(horizontal!=0) showFuture=horizontal>0;
+                district=(district+vertical+districts.Length)%districts.Length;
+            }else if(horizontal!=0) journalPage=(journalPage+horizontal+6)%6;
+            return;
+        }
         if(menu){ ToggleMenu(); return; }
         if(Slots.Open){
             if(reset && !title){ Slots.Toggle(); title=true; return; }
@@ -324,18 +334,18 @@ public sealed partial class GameClock : MonoBehaviour
         Label(48,104,$"{names[Arena.Room]}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
         Label(48,130,Slowing?$"시간 감속   {Rules.slowRate*100:0.#}%":recovery>0?"구르기 대기":"구르기 준비",16,"72EDFA");
         if(Arena.Room==1){
-        Box(32,378,896,44,Slowing?"205179":"593D40");
-        for(int i=0;i<22;i++) Box(42+i*40,399,18,2,"95675A");
+        Box(32,378,896,44,Slowing?"205179B0":"492C39A8");
+        for(int i=0;i<22;i++) Box(42+i*40,399,18,2,"E2A073");
         float ax=480+ArrowX*50;
         HeroFX.Draw(HeroFX.Kind.Arrow,new Vector2(ax,400),64,fxFrame,180);
-        Label(746,345,"<   화살 주의",15,"FFD9CA");
+        Tag(804,343,"<  화살 주의");
         float tx=480+dummy.x*50;
         Box(tx-5,285,10,45,"75492E"); Box(tx-29,289,58,7,"C08951");
         Box(tx-15,277,30,34,flash>0?"FFFFFF":"E8B258");
         Box(tx-10,288,20,16,"AC4132"); Box(tx-5,292,10,8,"FFE1AF");
         Box(tx-11,256,22,20,"F2C271"); Box(tx-18,256,36,5,"825230");
         Box(tx-10,247,20,10,"BD7D38");
-        Label(tx-42,212,flash>0?$"피해 {Attack}":"허수아비",16,"FFE19B");
+        Tag(tx,216,flash>0?$"피해 {Attack}":"허수아비");
         } else Arena.Draw(fxFrame);
         float a=480+hero.position.x*50,b=300-hero.position.y*50;
         if(!title && !Ended && !Slots.Open && !Journal){
@@ -356,15 +366,9 @@ public sealed partial class GameClock : MonoBehaviour
             for(int i=0;i<4;i++) Box(a+33+2*i,b-7+2*i,3,14-4*i,"FFDD84");
             GUI.matrix=board;
         }
+        WorldArt.Center("Shadow",a,b+22,14);
         if(roll>0) RotateLocal((float)(360*roll/Rules.rollDuration),new Vector2(a,b));
-        Box(a-18,b+16,36,6,"193839");
-        float stride=Mathf.Sin(stepTime*17)*4;
-        Box(a-12,b+5+stride,9,14,"142535"); Box(a+3,b+5-stride,9,14,"142535");
-        Box(a-14,b-6,28,17,"E45946"); Box(a-21,b-6,12,8,"FF9351");
-        string hair=Age>=58?"F0F1E6":Age>=38?"998888":"462E39";
-        Box(a-13,b-25,26,20,"FFDA98"); Box(a-15,b-28,30,9,hair);
-        Box(a-13,b-20,6,8,hair); Box(a-2,b-16,4,6,"182A39"); Box(a+8,b-16,4,6,"182A39");
-        Box(a+16,b-17,5,22,Blade?"FFD156":"D0F8FF"); Box(a+12,b+2,13,4,"FFC24D");
+        DrawWorldHero(a,b);
         GUI.matrix=board;
         if(slash>0){
             float angle=Mathf.Atan2(-slashDir.y,slashDir.x)*Mathf.Rad2Deg;

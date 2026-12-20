@@ -66,11 +66,13 @@ public sealed partial class GameClock
             Notify("자동 저장에 실패했습니다. F로 직접 저장하세요.");
     }
     public void Notebook(){
-        if(!title && !Ended && !Slots.Open){journalPage=0; Journal=!Journal;Slowing=false;}
+        if(!title && !Ended && !Slots.Open){mapOpen=false; journalPage=0; Journal=!Journal;Slowing=false;}
     }
     void DrawJournal(){
+        if(mapOpen){DrawAtlas();return;}
         if(journalPage!=0){ DrawBadgePage(); return; }
-        Label(360,522,"좌우 방향키   업적 도감 보기",17,"FFE1A1");
+        Box(32,511,896,40,"211E2B");
+        Label(252,518,"Enter   마을 지도         좌우 방향키   업적 도감 보기",17,"FFE1A1");
         Box(67,86,826,430,"111C30");
         Box(67,86,826,5,"F3CA78");
         Label(97,105,"모험 수첩    /    "+names[Arena.Room],23,"FFD077");
