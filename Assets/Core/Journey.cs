@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock
 {
@@ -10,8 +10,8 @@ public sealed partial class GameClock
     int SinceForge => Years-ForgeYear;
     string notice="";
     float noticeTime;
-    static readonly Vector2 smith=new Vector2(-5,1);
-    static readonly Vector2 child=new Vector2(-2,1);
+    static Vector2 smith=>SmithSpot;
+    static Vector2 child=>ChildSpot;
     static readonly string[] names={"","해뜰 마을","이끼 숲","성채 외벽","무너진 성","용의 둥지","마왕의 방","수정 동굴"};
     static readonly int[] previous={0,0,1,4,5,2,0,2};
     static readonly int[] next={0,2,5,6,0,4,0,0};
@@ -20,7 +20,9 @@ public sealed partial class GameClock
     }
     bool Near(Vector2 point)=>Vector2.Distance(hero.position,point)<1.4f;
     public void Interact(){
-        if(Ended || Slots.Open || Arena.Room!=1) return;
+        if(Ended || Slots.Open || Journal || title)return;
+        if(InYard || FindDoor(out _) || (Arena.Room==1 && Near(HallDoor)))return;
+        if(Arena.Room!=1)return;
         if(VisitMarket()) return;
         if(Near(child)){
             if(HelpYear>=0) Notify(SideOpen?"약속대로 성의 옆문을 열어 뒀어요.":$"제가 문을 열려면 {20-Years+HelpYear}년 더 기다려 주세요.");
@@ -39,88 +41,30 @@ public sealed partial class GameClock
             else{ Blade=true; Notify($"명검을 받았습니다! 공격력 +{Rules.bladeBonus}"); Publish(); }
         }else Notify("마을 왼쪽의 대장간이나 꼬마에게 가까이 다가가세요.");
     }
-    // Exits use the player's feet, independent of the character art.
-    public void Travel(float horizontal,float vertical=0){
-        if(Ended || Journal || Slots.Open) return;
-        int room=Arena.Room;
-        Vector2 p=hero.position;
-        if(room==2 && vertical>0 && p.y>=3.44f && Mathf.Abs(p.x)<1.3f){
-            SelectRoom(7); hero.position=new Vector2(-6.8f,0); noticeTime=0; Checkpoint(); return;
-        }
-        if(horizontal==0) return;
-        if(horizontal<0 && p.x<=-7.94f && Mathf.Abs(p.y)<1 && previous[room]!=0){
-            SelectRoom(previous[room]);
-            hero.position=new Vector2(6.8f,room==3?2.25f:0);
-            if(room==7) hero.position=new Vector2(0,2.5f);
-            noticeTime=0; Checkpoint();
-            return;
-        }
-        if(horizontal<0 || p.x<7.94f || room==6) return;
-        int dest=next[room];
-        if(room==4){
-            if(noticeTime>0 && Mathf.Abs(p.y)<=1.25f && Arena.Count(4)>0) return;
-            if(p.y>1.25f) dest=3;
-            else if(p.y< -1.25f){
-                if(!SideOpen){ if(noticeTime>0) return; Notify(HelpYear<0?"어린 시절 꼬마와 맺은 약속이 필요합니다.":$"약속까지 {20+HelpYear-Years}년 남았습니다."); return; }
-                Route="약속의 옆문"; dest=6;
-            } else{
-                if(Arena.Count(4)>0){ Notify(Arena.Cracked?"금이 간 골렘을 한 번 베세요.":$"골렘에 금이 가려면 {Rules.crackYear-Years}년이 더 필요합니다."); return; }
-                Route="골렘의 정문"; dest=6;
-            }
-        }else if(Mathf.Abs(p.y)>=1) return;
-        if(room==3) Route="궁수의 외벽";
-        if(dest==0) return;
-        SelectRoom(dest);
-        if(dest!=6) hero.position=new Vector2(-6.8f,0);
-        noticeTime=0;
-        Checkpoint();
-        if(Route=="약속의 옆문") Notify("약속했잖아요. 제가 열어 드린다고.");
-    }
     string Hint(){
+        if(InYard && Near(HallExit))return "왼쪽 문으로 나가면 마을로 이동합니다.";
+        if(InYard)return ArrowPractice?"T   훈련 종료    /    허수아비 아래에서 Space로 화살 회피    /    왼쪽 출구":"J + Q   허수아비 수련     /     T   회피 훈련     /     왼쪽 출구로 이동";
+        if(Arena.Room==1 && Near(HallDoor))return "문에 다가가면 수련장으로 이동합니다.";
+        if(FindDoor(out var door))return Locked(door)?door.label+" 잠김    "+LockHint(door):door.label+"   가까이 가면 자동 이동";
         if(noticeTime>0) return notice;
         switch(Arena.Room){
             case 1:
                 if(Near(banker)) return Deposit<0?"Enter   금화 10개 예금    /    10년마다 이자 5개":$"Enter   예금 찾기    /    현재 {Balance}개";
                 if(Near(medic)) return Crystal&&!Reward?"Enter   수정 동굴 보상 받기":"Enter   회복약 구입   금화 6개    /    의뢰   수정 수호자 처치";
-                if(Near(smith)) return Blade?$"명검 장착 중   +{Rules.bladeBonus}":ForgeYear<0?"Enter   검 맡기기    /    20년 후 수령":SinceForge>=40?"문을 닫은 대장간":SinceForge>=20?$"Enter   명검 받기    /    {40-SinceForge}년 뒤 소멸":$"명검 완성까지 {20-SinceForge}년";
+                if(Near(smith)) return ForgeYear>=0 && SinceForge>=40?"Enter   대장장이의 편지":Blade?$"명검 장착 중   +{Rules.bladeBonus}":ForgeYear<0?"Enter   검 맡기기    /    20년 후 수령":SinceForge>=40?"문을 닫은 대장간":SinceForge>=20?$"Enter   명검 받기    /    {40-SinceForge}년 뒤 소멸":$"명검 완성까지 {20-SinceForge}년";
                 if(Near(child)) return HelpYear<0 && Years<20?"Enter   꼬마의 열쇠 찾아주기":"Enter   대화하기";
-                return "허수아비 왼쪽에서 Q + 오른쪽 방향키로 훈련하세요. 오른쪽으로 걸으면 숲입니다.";
+                return "북쪽 은행    남서쪽 대장간    서쪽 수련장    남동쪽 약사    동쪽 다리로 이동";
             case 7: return Crystal?"별빛 수정 획득! 마을 약사에게 보상을 받으세요.":"수호자가 빛나면 고리 모양 탄막을 피하세요. 왼쪽은 이끼 숲입니다.";
-            case 2: return $"슬라임은 {Rules.splitEvery}년마다 분열합니다. 위로 가면 수정 동굴, 오른쪽은 용의 둥지입니다.";
-            case 5: return $"알은 {Rules.startAge+Rules.hatchYear}세에 부화하고 {Rules.startAge+Rules.adultYear}세에 성체가 됩니다. 오른쪽 길은 성입니다.";
-            case 4: return "오른쪽 위는 외벽, 가운데는 골렘의 정문, 아래는 약속의 옆문입니다.";
-            case 3: return "궁수를 쓰러뜨리거나 화살을 피해 오른쪽 끝으로 달리세요.";
+            case 2: return $"슬라임은 {Rules.splitEvery}년마다 분열합니다. 동쪽 동굴은 수정 동굴, 북동쪽 아치는 용의 둥지입니다.";
+            case 5: return $"알은 {Rules.startAge+Rules.hatchYear}세에 부화하고 {Rules.startAge+Rules.adultYear}세에 성체가 됩니다. 북동쪽 아치에서 성으로 이동하세요.";
+            case 4: return "왼쪽 계단은 외벽, 중앙 성문은 정문, 오른쪽 작은 문은 약속의 옆문입니다.";
+            case 3: return "궁수를 쓰러뜨리거나 화살을 피해 오른쪽 성문으로 가세요.";
             default: return "붉은 돌진 경로를 피하고 탄막이 끝나면 공격하세요. E를 누르면 적이 느려집니다.";
         }
     }
-    void Gate(float x,float y,string title,bool open=true){
-        string c=open?"FFE291":"DF8894";
-        Box(x-19,y-36,38,72,"192231");
-        for(int i=-1;i<=1;i+=2) Box(x-21,y+32*i,42,5,c);
-        Box(x-12,y-3,24,6,c);
-        for(int i=0;i<5;i++) Box(x+(x>480?1:-1)*(10-i*2),y-2-i*2,4,4+i*4,c);
-        float left=x>480?x-116:x+24;
-        Box(left,y-17,92,32,"1C2639"); Label(left+6,y-13,title,15,c);
-    }
     void Landscape(){
         int room=Arena.Room;
-        if(room==7){ Cavern(); return; }
-        WorldField(room);
-        if(room==2){
-            Box(340,97,124,42,"192231"); Label(348,104,"수정 동굴 ↑",17,"C7B3FF");
-        }
-        if(previous[room]!=0) Gate(58,300,"돌아가기");
-        if(room==4){
-            Gate(900,188,"외벽");
-            Gate(900,300,"정문",Arena.Count(4)==0);
-            Gate(900,412,"옆문",SideOpen);
-            if(SideOpen){
-                WorldArt.Center("NpcGuard",755,401,56);
-            }
-        }else if(next[room]!=0) Gate(900,300,names[next[room]]);
-        Box(40,100,276,58,"211E2BE6");
+        if(room==7) Cavern(); else WorldField(room);
+        Signs();
     }
 }
-
-
-

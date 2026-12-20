@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public static class BalanceCheck {
     static void Check(bool ok,string name){
@@ -23,6 +23,7 @@ public static class BalanceCheck {
         int HP(string id)=>a.TryGetHealth(id,out var hp,out _)?hp:0;
         Check(g.Age==18 && g.HP==100 && g.Attack==20 && g.MoveSpeed==5,"start");
         Check(HP("slime-0")==40 && HP("golem")==200 && HP("archer")==60 && HP("egg")==20 && HP("demon-king")==1000,"spawn");
+        g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);
         g.Tick(.3,z,r,false,true,false,false);
         Check(Mathf.Abs(g.hero.position.x-3.9f)<.001f,"roll duration");
         g.Tick(1.2,z,r,false,true,false,false);
@@ -67,6 +68,7 @@ public static class BalanceCheck {
         var legacy=a.Capture().Replace("\"hp\":1000,\"max\":1000","\"hp\":180,\"max\":360");
         Check(legacy.Contains("\"max\":360") && a.Restore(legacy,0) && HP("demon-king")==500,"legacy hp fraction");
         g.Restart();
+        if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;
         for(int i=0;i<300;i++) g.Tick(1.0/60,z,r,true,false,true,false);
         Check(g.Training==10 && g.Attack==30 && g.Years==10,"training at 60fps");
     }

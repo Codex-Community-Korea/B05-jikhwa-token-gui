@@ -10,8 +10,8 @@ public sealed partial class GameClock
     public bool Reward {get; private set;}
     public bool Journal {get;private set;}
     public int Balance=>Deposit<0?0:10+5*((Years-Deposit)/10);
-    static readonly Vector2 banker=new Vector2(4,1);
-    static readonly Vector2 medic=new Vector2(6.35f,1);
+    static Vector2 banker=>BankSpot;
+    static Vector2 medic=>MedicSpot;
     float stepTime;
     bool muted;
     const string MuteKey="FastForwardHero.Mute";
@@ -113,7 +113,7 @@ public sealed partial class GameClock
             }
         }
         for(int i=0;i<8;i++) Box(246+i*65,313,22,3,"645F89");
-        Gate(58,300,"이끼 숲");
+
         Box(40,100,280,58,"172637");
     }
 
@@ -157,11 +157,10 @@ public sealed partial class GameClock
         int slimes=Arena.Count(2);
         if(slimes>0 && slimes<Rules.slimeCap) Consider((Years/Rules.splitEvery+1)*Rules.splitEvery,"분열");
         if(Deposit>=0) Consider(Deposit+10*((Years-Deposit)/10+1),"이자");
-        Consider(10,"지붕 변화");
+        Consider(10,"광장 나무 성장");
+        Consider(30,"황금빛 단풍");
+        Consider(50,"광장의 고목");
         Consider(40,"묘지 확장");
         return $"{at-Years}년 후   {what}";
     }
 }
-
-
-

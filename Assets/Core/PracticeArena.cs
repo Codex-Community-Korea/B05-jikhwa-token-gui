@@ -298,29 +298,31 @@ public sealed class PracticeArena
                 LastDamage=Mathf.Max(LastDamage,damage);
                 shots.RemoveAt(i);
             }
-            else if(Mathf.Abs(b.p.x)>8.8f || Mathf.Abs(b.p.y)>4) shots.RemoveAt(i);
+            else if(Mathf.Abs(b.p.x)>FieldLimit(Room).x+.8f || Mathf.Abs(b.p.y)>FieldLimit(Room).y+.5f) shots.RemoveAt(i);
             else shots[i]=b;
         }
         return LastDamage>0;
     }
 
     static Vector2 ScreenPoint(Vector2 p)=>new Vector2(480+p.x*50,300-p.y*50);
-    public void Draw(int fxFrame=0){
+    public void DrawHint(){
         string hint=Room==7?"수정 수호자   /   방사형 탄막":Room==2?$"슬라임   /   {Rules.splitEvery}년마다 분열":
             Room==3?"해골 궁수   /   세 발을 피하세요":
             Room==4?(Cracked?"골렘   /   지금 공격하세요":$"골렘   /   균열까지 {Rules.crackYear-year}년"):
             Adult?"성체 드래곤   /   화염을 피하세요":Hatched?$"어린 용   /   성체까지 {Rules.adultYear-year}년":$"용의 알   /   부화까지 {Rules.hatchYear-year}년";
         if(Room!=6) Box(476,100,440,35,"211E2BE6");
         if(Room!=6) Label(480,103,Clear?"모두 처치했습니다":mobs.TrueForAll(m=>m.room!=Room)?"적을 처치했습니다":hint,18,"FFD074");
+    }
+    public void Draw(int fxFrame=0){
         foreach(var m in mobs){
             if(m.room!=Room) continue;
             if(Room==6){ DrawBoss(m); continue; }
             var p=ScreenPoint(m.p);
             float x=p.x,y=p.y;
             if((Room==3 || (Room==5 && Hatched)) && timer<=.55f){
-                for(int i=1;i<44;i++){
+                for(int i=1;i<76;i++){
                     var a=ScreenPoint(m.p+target*(i*.38f));
-                    if(a.x<40 || a.x>918 || a.y<100 || a.y>500) break;
+                    if(Mathf.Abs(a.x-480)>FieldLimit(Room).x*50+40 || Mathf.Abs(a.y-300)>FieldLimit(Room).y*50+25) break;
                     Box(a.x,a.y,7,4,"FF8561");
                 }
             }
