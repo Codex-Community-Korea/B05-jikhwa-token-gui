@@ -3,6 +3,7 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 public static class ReleaseHero {
     public static void Build(){
+        BadgeCheck.Run();
         AchievementCheck.All();
         FeedbackCheck.Run();
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");

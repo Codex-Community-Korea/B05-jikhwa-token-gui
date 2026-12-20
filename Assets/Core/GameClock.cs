@@ -249,7 +249,7 @@ public sealed partial class GameClock : MonoBehaviour
             muted=!muted; speaker.mute=muted;
             PlayerPrefs.SetInt(MuteKey,muted?1:0); PlayerPrefs.Save();
         }
-        if(Journal){ if(back || journal) Notebook(); return; }
+        if(Journal){ if(back || journal) Notebook(); else if(horizontal!=0) journalPage=(journalPage+horizontal+6)%6; return; }
         if(menu){ ToggleMenu(); return; }
         if(Slots.Open){
             if(reset && !title){ Slots.Toggle(); title=true; return; }

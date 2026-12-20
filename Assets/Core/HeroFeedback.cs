@@ -7,15 +7,15 @@ public sealed class HeroFeedback : MonoBehaviour {
     GameClock game;
     struct Burst {public Vector2 at; public int damage; public float born;}
     readonly List<Burst> hits=new List<Burst>();
-    readonly Queue<string> awards=new Queue<string>();
+    readonly Queue<AchievementView> awards=new Queue<AchievementView>();
     float clock,awardTime,roomTime,red;
     int hp,room;
     PracticeArena.Pattern phase;
-    string message;
+    AchievementView message;
     public void Bind(GameClock owner){
         game=owner; hp=game.HP; room=game.Arena.Room;
     }
-    public void Award(string name)=>awards.Enqueue(name);
+    public void Award(AchievementView name)=>awards.Enqueue(name);
     public void Hit(Vector2 at,int damage){
         if(hits.Count>=24) hits.RemoveAt(0);
         hits.Add(new Burst{at=new Vector2(480+at.x*50,300-at.y*50),damage=damage,born=clock});
@@ -66,7 +66,8 @@ public sealed class HeroFeedback : MonoBehaviour {
         if(awardTime>0){
             float x=628+315*Mathf.Clamp01(1-awardTime*6);
             Box(x,451,294,48,"132137");Box(x,451,4,48,"F6CA73");
-            Label(x+14,461,"업적   "+message,16,"FFDA88");
+            DrawBadge(message,x+11,459);
+            Label(x+51,461,"업적   "+message.Name,16,"FFDA88");
         }
         GUI.matrix=old; GUI.depth=depth;
     }

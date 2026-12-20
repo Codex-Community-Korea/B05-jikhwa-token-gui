@@ -29,7 +29,7 @@ public sealed partial class GameClock {
     }
     void OnAward(AchievementView item){
         PlayTone(10);
-        if(feedback) feedback.Award(item.Name);
+        if(feedback) feedback.Award(item);
     }
     void Impact(Vector2 at,int damage){
         if(feedback) feedback.Hit(at,damage);
