@@ -27,7 +27,7 @@ public static class HeroCheck {
  static void RunBaseline(){
   EditorSceneManager.OpenScene("Assets/Main.unity");
   var g=Object.FindFirstObjectByType<GameClock>();
-  g.SendMessage("Start");
+  g.InitializeCore();
   var z=Vector2.zero; var r=Vector2.right;
   g.Tick(5,z,r,true,false,true,false);
   Check(g.Age==28 && g.Attack==30 && g.Speed==90 && g.Reserve==10,"training");

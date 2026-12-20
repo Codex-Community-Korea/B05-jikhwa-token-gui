@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class GameClock {
     AudioSource speaker;
@@ -10,11 +10,26 @@ public sealed partial class GameClock {
     float lastImpact=-10;
     bool slowSound,menuSound,endSound;
 
+    public float BgmVolume {get;private set;}=.6f;
+    public float SfxVolume {get;private set;}=.18f;
+    void SetMix(float musicLevel,float effectLevel){
+        BgmVolume=Mathf.Clamp01(musicLevel);
+        SfxVolume=Mathf.Clamp01(effectLevel);
+        if(speaker) speaker.volume=SfxVolume;
+    }
+    public void SetBgmVolume(float value){
+        SetMix(value,SfxVolume);
+        PlayerPrefs.SetFloat("FFH.Bgm",BgmVolume);
+    }
+    public void SetSfxVolume(float value){
+        SetMix(BgmVolume,value);
+        PlayerPrefs.SetFloat("FFH.Sfx",SfxVolume);
+    }
     void InitAudio(){
         if(!FindFirstObjectByType<AudioListener>()) gameObject.AddComponent<AudioListener>();
         speaker=gameObject.AddComponent<AudioSource>();
         speaker.spatialBlend=0;
-        speaker.volume=.34f;
+        SetMix(PlayerPrefs.GetFloat("FFH.Bgm",.6f),PlayerPrefs.GetFloat("FFH.Sfx",.18f));
         effects=new AudioClip[14];
         for(int i=0;i<effects.Length;i++) effects[i]=HeroScore.Effect(i);
         music=new AudioClip[4]; layers=new AudioSource[4];
@@ -62,14 +77,14 @@ public sealed partial class GameClock {
             var layer=layers[i];
             layer.mute=muted;
             float target=i!=active?0:menu?.045f:slow?.11f:.19f;
-            layer.volume=Mathf.MoveTowards(layer.volume,target,Time.unscaledDeltaTime*.42f);
+            layer.volume=Mathf.MoveTowards(layer.volume,target*BgmVolume/.6f,Time.unscaledDeltaTime*.42f);
             layer.pitch=Mathf.MoveTowards(layer.pitch,slow?.78f:1,Time.unscaledDeltaTime*1.8f);
             if(target==0 && layer.volume==0 && layer.isPlaying) layer.Stop();
         }
     }
     void PlayTone(int id){
         if(!speaker) return;
-        speaker.PlayOneShot(effects[id],id==3?.38f:id==0?.55f:1);
+        speaker.PlayOneShot(effects[id],(.34f/.18f)*(id==3?.38f:id==0?.55f:1));
     }
     internal void CueWarning()=>PlayTone(9);
     void DisposeSound(){

@@ -8,7 +8,7 @@ public static class BalanceCheck {
     public static void Profile(HeroBalance b){
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
         var g=Object.FindFirstObjectByType<GameClock>();
-        g.SendMessage("Start");
+        g.InitializeCore();
         Check(g.Age==b.startAge && g.HP==b.maxHP && g.Attack==b.initialAttack &&
               Mathf.Approximately(g.MoveSpeed,b.initialSpeed),"active player profile");
         Check(g.Arena.TryGetHealth("demon-king",out var boss,out _) && boss==b.bossHP &&

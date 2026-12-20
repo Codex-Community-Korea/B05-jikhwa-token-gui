@@ -16,7 +16,7 @@ public static class AchievementCheck {
             EditorSceneManager.OpenScene("Assets/Main.unity");
             var g=UnityEngine.Object.FindFirstObjectByType<GameClock>();
             g.UseAchievementTestStore(suffix);
-            g.SendMessage("Start");
+            g.InitializeCore();
             var m=g.Achievements;
             var h=new Hourglass(temp);
             var r=Vector2.right;
@@ -119,7 +119,7 @@ public static class AchievementCheck {
         EditorSceneManager.OpenScene("Assets/Main.unity");
         var g=UnityEngine.Object.FindFirstObjectByType<GameClock>();
         g.UseAchievementTestStore(suffix);
-        g.SendMessage("Start");g.Restart();g.SelectRoom(6);
+        g.InitializeCore();g.Restart();g.SelectRoom(6);
         g.Arena.Slash(Vector2.right*4,Vector2.right,10000);
         var m=g.Achievements;
         Check(m.TotalClears==1 && m.Get("victory").Unlocked,"session write");

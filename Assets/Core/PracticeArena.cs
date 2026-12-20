@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 using static GameClock;
 
@@ -15,6 +15,8 @@ public sealed class PracticeArena
         public string id;
         public Vector2 p;
         public float flash;
+        [System.NonSerialized] public Vector2 recoil;
+        public Vector2 Position => p+recoil;
         public Mob(int room,string id,int health,Vector2 pos){
             this.room=room; this.id=id; hp=max=health; p=pos;
         }
@@ -24,6 +26,15 @@ public sealed class PracticeArena
     readonly List<Mob> mobs=new List<Mob>();
     readonly List<Shot> shots=new List<Shot>();
     int serial,year;
+    public int SimulatedYears => year;
+    public CoreWorldState ProjectWorld(int years){
+        if(year!=years) throw new System.InvalidOperationException("Core year mismatch");
+        var state=new CoreWorldState{elapsedYears=years,nextSlimeId=serial+2,
+            dragonDefeated=Count(5)==0,golemDefeated=Count(4)==0};
+        foreach(var mob in mobs)
+            if(mob.room==2 && CoreWorldState.Slime(mob.id,out int n)) state.slimes.Add(n);
+        return state;
+    }
     float timer;
     Vector2 target;
     public int Projectiles => shots.Count;
@@ -140,16 +151,20 @@ public sealed class PracticeArena
         if(Room==3) timer=Mathf.Min(timer,Rules.archerPeriod);
     }
     public event System.Action<Vector2,int> Struck;
+    public event System.Action<string,Vector2,int,bool,bool> Impact;
     public void Slash(Vector2 pos,Vector2 dir,int power){
         for(int i=mobs.Count-1;i>=0;i--){
             var m=mobs[i];
             if(m.room!=Room) continue;
-            var d=m.p-pos;
+            var d=m.Position-pos;
             if(d.magnitude>2.1f || (d.magnitude>=.25f && Vector2.Dot(d.normalized,dir)<.42f)) continue;
             m.flash=.14f;
-            if(Room==4 && GolemImmune){ Struck?.Invoke(m.p,0); continue; }
-            Struck?.Invoke(m.p,Mathf.Min(m.hp,power));
+            if(Room==4 && GolemImmune){ Impact?.Invoke(m.id,m.Position,0,true,false); Struck?.Invoke(m.Position,0); continue; }
+            Struck?.Invoke(m.Position,Mathf.Min(m.hp,power));
+            var point=m.Position;
+            m.recoil=(d.sqrMagnitude>.0001f?d.normalized:dir.normalized)*.3f;
             m.hp-=power;
+            Impact?.Invoke(m.id,point,power,false,m.hp<=0);
             if(m.hp>0) continue;
             mobs.RemoveAt(i);
             Defeated?.Invoke(m.id);
@@ -166,7 +181,7 @@ public sealed class PracticeArena
     }
     bool BossStep(Mob m,float dt,Vector2 player){
         timer-=dt;
-        Vector2 delta=player-m.p;
+        Vector2 delta=player-m.Position;
         Vector2 dir=delta.sqrMagnitude<.001f?Vector2.left:delta.normalized;
         switch(Phase){
             case Pattern.Watch:
@@ -182,12 +197,12 @@ public sealed class PracticeArena
             case Pattern.Charge:
                 m.p=Vector2.MoveTowards(m.p,destination,14*dt);
                 if(m.p==destination) Begin(Pattern.Aim,.85f);
-                return (m.p-player).magnitude<.73f;
+                return (m.Position-player).magnitude<.73f;
             case Pattern.Aim:
                 if(timer<=0){
                     for(int i=-4;i<=4;i++){
                         Vector2 v=Quaternion.Euler(0,0,15*i)*dir;
-                        shots.Add(new Shot{p=m.p,v=v*5.4f});
+                        shots.Add(new Shot{p=m.Position,v=v*5.4f});
                     }
                     Begin(Pattern.Recover,1.65f);
                 }
@@ -199,7 +214,7 @@ public sealed class PracticeArena
         return false;
     }
     void DrawBoss(Mob m){
-        var p=ScreenPoint(m.p);
+        var p=ScreenPoint(m.Position);
         float x=p.x,y=p.y;
         string status=Phase==Pattern.Warn?"회피 준비":Phase==Pattern.Charge?"돌진":
             Phase==Pattern.Aim?"탄막 9발":Phase==Pattern.Recover?"반격 기회":"경계";
@@ -237,15 +252,15 @@ public sealed class PracticeArena
     }
     void WardenStep(Mob m,float dt,Vector2 player){
         timer-=dt;
-        if(timer>.55f && (player-m.p).magnitude>1.4f)
+        if(timer>.55f && (player-m.Position).magnitude>1.4f)
             m.p=Vector2.MoveTowards(m.p,player,1.9f*dt);
         if(timer>0) return;
-        Vector2 direction=(player-m.p).normalized;
+        Vector2 direction=(player-m.Position).normalized;
         if(direction==Vector2.zero) direction=Vector2.left;
         int rays=m.hp<=70?12:8;
         for(int i=0;i<rays;i++){
             Vector2 v=Quaternion.Euler(0,0,i*360f/rays)*direction;
-            shots.Add(new Shot{p=m.p,v=v*3.85f});
+            shots.Add(new Shot{p=m.Position,v=v*3.85f});
         }
         timer=2.1f;
     }
@@ -254,9 +269,10 @@ public sealed class PracticeArena
         foreach(var m in mobs){
             if(m.room!=Room) continue;
             m.flash-=dt;
+            m.recoil=Vector2.MoveTowards(m.recoil,Vector2.zero,dt*1.5f);
             if(Room==7){ WardenStep(m,dt,player); continue; }
             if(Room==6){ if(BossStep(m,dt,player)) LastDamage=Rules.bossBasic; continue; }
-            Vector2 delta=player-m.p;
+            Vector2 delta=player-m.Position;
             if(Room==2){
                 var v=delta.normalized*1.15f;
                 foreach(var other in mobs){
@@ -297,7 +313,7 @@ public sealed class PracticeArena
     }
 
     static Vector2 ScreenPoint(Vector2 p)=>new Vector2(480+p.x*50,300-p.y*50);
-    public void Draw(int fxFrame=0){
+    public void Draw(int fxFrame=0,TimeFeedback fx=null){
         string hint=Room==7?"수정 수호자   /   방사형 탄막":Room==2?$"슬라임   /   {Rules.splitEvery}년마다 분열":
             Room==3?"해골 궁수   /   세 발을 피하세요":
             Room==4?(Cracked?"골렘   /   지금 공격하세요":$"골렘   /   균열까지 {Rules.crackYear-year}년"):
@@ -305,12 +321,13 @@ public sealed class PracticeArena
         if(Room!=6) Label(480,103,Clear?"모두 처치했습니다":mobs.TrueForAll(m=>m.room!=Room)?"적을 처치했습니다":hint,18,"FFD074");
         foreach(var m in mobs){
             if(m.room!=Room) continue;
+            fx?.Ghost(m.id,ScreenPoint(m.Position));
             if(Room==6){ DrawBoss(m); continue; }
-            var p=ScreenPoint(m.p);
+            var p=ScreenPoint(m.Position);
             float x=p.x,y=p.y;
             if((Room==3 || (Room==5 && Hatched)) && timer<=.55f){
                 for(int i=1;i<44;i++){
-                    var a=ScreenPoint(m.p+target*(i*.38f));
+                    var a=ScreenPoint(m.Position+target*(i*.38f));
                     if(a.x<40 || a.x>918 || a.y<100 || a.y>500) break;
                     Box(a.x,a.y,7,4,"FF8561");
                 }

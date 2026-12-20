@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using static GameClock;
 
-// Temporary practice menu. The shared world can use CapturePlayer/RestorePlayer directly.
+// Sole gameplay save owner. World state is projected from this pair on load.
 public sealed class Hourglass {
     [System.Serializable]
     class Save {
@@ -57,7 +57,7 @@ public sealed class Hourglass {
         try{
             var s=JsonUtility.FromJson<Save>(PlayerPrefs.GetString(prefix+"auto"));
             return s!=null && s.version==1 && s.player!=null && s.player.Valid &&
-                g.Arena.Restore(s.arena,s.player.years) && g.RestorePlayer(s.player);
+                g.RestoreRun(s.player,s.arena);
         }catch(System.ArgumentException){ return false; }
     }
     public bool Store(GameClock g,int i){
@@ -77,9 +77,9 @@ public sealed class Hourglass {
     public bool Load(GameClock g,int i,bool original=false){
         if(!Open || !g.hero || i<0 || i>2 || (i==0 && original)) return false;
         var s=original?Demo(i):slots[i];
-        if(s==null || !s.player.Valid || !g.Arena.Restore(s.arena,s.player.years)) return false;
+        if(s==null || !g.RestoreRun(s.player,s.arena)) return false;
         Open=false; confirm=-1;
-        return g.RestorePlayer(s.player);
+        return true;
     }
     int row,column=1;
     bool overwrite;

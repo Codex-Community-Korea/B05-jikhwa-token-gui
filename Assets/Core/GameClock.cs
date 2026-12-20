@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.Events;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -62,8 +62,19 @@ public sealed partial class GameClock : MonoBehaviour
             cooldown=cooldown,roll=roll,recovery=recovery,immunity=immunity,trained=trained,
             position=hero.position,facing=facing,rollDir=rollDir,arrow=ArrowX};
     }
+    // Validate both halves before publishing any restored state.
+    public bool RestoreRun(PlayerState state,string arenaJson){
+        if(!hero || state==null || !state.Valid || string.IsNullOrEmpty(arenaJson)) return false;
+        if(!Arena.Restore(arenaJson,state.years)) return false;
+        return RestorePlayer(state);
+    }
     public bool RestorePlayer(PlayerState state){
         if(state==null || !state.Valid || !hero) return false;
+        // Older player-only imports have no encounter history.
+        if(Arena.SimulatedYears!=state.years){
+            Arena.Reset();
+            Arena.AdvanceYear(state.years);
+        }
         VictoryAge=0;
         NewRun();
         if(state.schema>=2){
@@ -78,8 +89,10 @@ public sealed partial class GameClock : MonoBehaviour
         ArrowX=state.arrow; cooldown=state.cooldown; roll=state.roll;
         recovery=state.recovery; immunity=state.immunity;
         slash=flash=hurt=0;
+        ResetFeedback();
         if(feedback) feedback.ResetView();
         RestoreAchievementRun(state);
+        WorldRestored?.Invoke();
         Publish();
         return true;
     }
@@ -110,9 +123,14 @@ public sealed partial class GameClock : MonoBehaviour
     }
     public bool title {get; private set;}
     static Font korean;
-    void Start() {
+    void Start()=>InitializeCore();
+    bool initialized;
+    public void InitializeCore() {
+        if(initialized) return;
+        initialized=true;
         title=Application.isPlaying;
         if(Application.isPlaying){
+            if(!GetComponent<CoreRenderer>()) gameObject.AddComponent<CoreRenderer>();
             ReadRecords(); InitAudio(); muted=PlayerPrefs.GetInt(MuteKey,0)==1; speaker.mute=muted;
             korean=Font.CreateDynamicFontFromOSFont(new[]{"Malgun Gothic","맑은 고딕","Arial"},20);
             Application.targetFrameRate=60;
@@ -120,6 +138,7 @@ public sealed partial class GameClock : MonoBehaviour
         if(Application.isPlaying) BestAge=PlayerPrefs.GetInt(RecordKey,0);
         if(hero) spawn=hero.position;
         Arena.Defeated+=OnDefeated;
+        Arena.Impact+=OnImpact;
         ConnectAchievements();
         Publish();
     }
@@ -135,12 +154,15 @@ public sealed partial class GameClock : MonoBehaviour
         Slowing=trained=false;
         facing=Vector2.right;
         hero.position=spawn;
+        ResetFeedback();
         if(feedback) feedback.ResetView();
         BeginAchievementRun();
+        WorldReset?.Invoke();
         Publish();
     }
     public void Tick(double dt, Vector2 move, Vector2 aim, bool strike, bool dodge, bool fast, bool slow){
         if(Journal || Slots.Open || !hero || Ended || dt<=0) return;
+        if(!fast) releaseQ=false;
         ObserveTown();
         fxClock+=(float)dt*WorldRate;
         if(move.sqrMagnitude>0){ facing=move.normalized; stepTime+=(float)dt; }else stepTime=0;
@@ -151,6 +173,8 @@ public sealed partial class GameClock : MonoBehaviour
         // Subdivide long frames so arrows and attack windows cannot skip the player.
         while(dt>1e-10 && !Ended){
             Slowing=slow && Reserve>0;
+            winding=fast && !releaseQ && !Slowing;
+            fx.Mode(winding,Slowing,hero.position);
             double step=System.Math.Min(dt,1.0/120);
             if(Slowing) step=System.Math.Min(step,bank);
             if(roll>1e-7) step=System.Math.Min(step,roll);
@@ -164,13 +188,13 @@ public sealed partial class GameClock : MonoBehaviour
             pos.y=Mathf.Clamp(pos.y,-3.5f,3.5f);
             hero.position=pos;
             if(strike && cooldown<=1e-7 && roll<=1e-7){
-                cooldown=Rules.attackCooldown; slash=.19; PlayTone(0);
+                cooldown=Rules.attackCooldown; fx.Swing(); slash=.19; PlayTone(0);
                 slashDir=aim.sqrMagnitude>.001f ? aim.normalized : facing;
                 Vector2 to=dummy-pos;
                 if(Arena.Room!=1) Arena.Slash(pos,slashDir,Attack);
                 else if(to.magnitude<=2.1f && (to.magnitude<.25f || Vector2.Dot(to.normalized,slashDir)>=.42f)){
-                    flash=.22; Impact(dummy,Attack);
-                    if(fast && !Slowing) trained=true;
+                    flash=.22; Impact(dummy,Attack); OnImpact("dummy",dummy,Attack,false,false);
+                    if(winding) trained=true;
                 }
             }
             if(Ended) break;
@@ -185,6 +209,7 @@ public sealed partial class GameClock : MonoBehaviour
                 HP=Mathf.Max(0,HP-Arena.LastDamage); hurt=.3; immunity=.75; PlayTone(1);
             }
             if(HP<previousHP){
+                fx.PlayerHit(pos);
                 if(feedback) feedback.Hit(pos,-(previousHP-HP));
                 Achievements.Damage();
                 if(HP==0) Achievements.Defeat();
@@ -193,11 +218,14 @@ public sealed partial class GameClock : MonoBehaviour
                 Achievements.Slow();
                 bank=System.Math.Max(0,bank-step);
                 Publish();
-            } else if(fast) Advance(step);
+            } else if(winding) Advance(step);
+            if(liveFrame && fx.Stop>0) dt=0;
             cooldown-=step; recovery-=step; roll-=step; immunity-=step;
             slash-=step; flash-=step; hurt-=step;
         }
         if(Ended || Reserve<=0) Slowing=false;
+        if(Ended || releaseQ) winding=false;
+        fx.Mode(winding,Slowing,hero.position);
     }
     void Publish() => StatsChanged.Invoke(Age, Attack, Speed, Reserve);
     public void Advance(double seconds)
@@ -214,6 +242,11 @@ public sealed partial class GameClock : MonoBehaviour
             Arena.AdvanceYear(Years);
             YearAdvanced.Invoke(Years);
             Publish();
+            if(Age==70 || Age==75 || Age==79) AgeReached.Invoke(Age);
+            if(Age>=Rules.ageLimit){ fx.Expire(); LifetimeEnded.Invoke(); }
+            if(stopAt79 && Age==79 && !Ended){
+                releaseQ=true; winding=false; Progress=0; break;
+            }
         }
         if (Ended) Progress = 0;
     }
@@ -246,7 +279,9 @@ public sealed partial class GameClock : MonoBehaviour
         bool dodge=Input.GetKeyDown(KeyCode.Space), fast=Held(KeyCode.Q), slow=Held(KeyCode.E), reset=Input.GetKeyDown(KeyCode.R);
 #endif
         if(!hero) return;
-        winding=fast && !(slow && Reserve>0);
+        float available=fx.Elapse(Time.unscaledDeltaTime);
+        if(!fast) releaseQ=false;
+        if(title || Journal || Slots.Open) { winding=false; fx.Clear(); }
         if(mute && speaker){
             muted=!muted; speaker.mute=muted;
             PlayerPrefs.SetInt(MuteKey,muted?1:0); PlayerPrefs.Save();
@@ -274,134 +309,11 @@ public sealed partial class GameClock : MonoBehaviour
         if(heal) UsePotion();
         if(accept) Interact();
         noticeTime-=Time.unscaledDeltaTime;
-        KeyboardTick(Mathf.Min(.25f,Time.unscaledDeltaTime),d,arrows,strike,dodge,fast,slow);
-        Travel(d.x,d.y);
+        if(available<=0) return;
+        LiveTick(Mathf.Min(.25f,available),d,arrows,strike,dodge,fast,slow);
+        if(fx.Stop<=0) Travel(d.x,d.y);
     }
     public void KeyboardTick(double dt,Vector2 move,Vector2 arrows,bool attack,bool dodge,bool fast,bool slow){
         Tick(dt,move,arrows,attack || arrows.sqrMagnitude>0,dodge,fast,slow);
     }
-    internal static void RotateLocal(float degrees,Vector2 center){
-        Vector3 pivot=center;
-        GUI.matrix=GUI.matrix*Matrix4x4.Translate(pivot)*Matrix4x4.Rotate(Quaternion.Euler(0,0,degrees))*Matrix4x4.Translate(-pivot);
-    }
-    internal static void Box(float x,float y,float w,float h,string hex)
-    {
-        ColorUtility.TryParseHtmlString("#"+hex,out var color);
-        GUI.color=color;
-        GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);
-        GUI.color=Color.white;
-    }
-    internal static void Label(float x,float y,string s,int size,string color)
-    {
-        var style=new GUIStyle(GUI.skin.label){fontSize=size,fontStyle=FontStyle.Bold};
-        if(korean) style.font=korean;
-        ColorUtility.TryParseHtmlString("#"+color,out var c);
-        style.normal.textColor=c;
-        GUI.Label(new Rect(x,y,900,55),s,style);
-    }
-    float fxClock;
-    int fxFrame => (int)(fxClock*18);
-    void OnGUI()
-    {
-        if (!showDebug || !hero) return;
-        var old=GUI.matrix;
-        float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
-        GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
-        Box(0,0,960,600,"101D2D");
-        Label(32,22,$"빨리감기 히어로   /   {names[Arena.Room]}",20,"FFD074");
-        Label(403,22,$"{Age}세      공격 {Attack}      이동 {Speed}%      E  {Reserve:0.0}초",20,"E9F7F5");
-        Box(32,72,896,5,"304553");
-        Box(32,72,896*(float)Progress,5,"FFBE60");
-        Landscape();
-        Label(48,104,$"체력 {HP}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
-        Label(48,130,Slowing?$"시간 감속   {Rules.slowRate*100:0.#}%":recovery>0?"구르기 대기":"구르기 준비",16,"72EDFA");
-        if(Arena.Room==1){
-        Box(32,378,896,44,Slowing?"205179":"593D40");
-        for(int i=0;i<22;i++) Box(42+i*40,399,18,2,"95675A");
-        float ax=480+ArrowX*50;
-        HeroFX.Draw(HeroFX.Kind.Arrow,new Vector2(ax,400),64,fxFrame,180);
-        Label(746,345,"<   화살 주의",15,"FFD9CA");
-        float tx=480+dummy.x*50;
-        Box(tx-5,285,10,45,"75492E"); Box(tx-29,289,58,7,"C08951");
-        Box(tx-15,277,30,34,flash>0?"FFFFFF":"E8B258");
-        Box(tx-10,288,20,16,"AC4132"); Box(tx-5,292,10,8,"FFE1AF");
-        Box(tx-11,256,22,20,"F2C271"); Box(tx-18,256,36,5,"825230");
-        Box(tx-10,247,20,10,"BD7D38");
-        Label(tx-42,212,flash>0?$"피해 {Attack}":"허수아비",16,"FFE19B");
-        } else Arena.Draw(fxFrame);
-        float a=480+hero.position.x*50,b=300-hero.position.y*50;
-        if(!title && !Ended && !Slots.Open && !Journal){
-            if(Slowing) HeroFX.Draw(HeroFX.Kind.Slow,new Vector2(a,b),116,(int)(fxClock*10));
-            else if(winding) HeroFX.Draw(HeroFX.Kind.Fast,new Vector2(a,b-52),52,fxFrame);
-        }
-        if(Invincible) Box(a-24,b+21,48,4,hurt>0?"FF6047":"89FFFF");
-        var board=GUI.matrix;
-        if(roll<=0){
-            Vector2 look=slash>0 ? slashDir : facing;
-            RotateLocal(Mathf.Atan2(-look.y,look.x)*Mathf.Rad2Deg,new Vector2(a,b));
-            for(int i=0;i<4;i++) Box(a+33+2*i,b-7+2*i,3,14-4*i,"FFDD84");
-            GUI.matrix=board;
-        }
-        if(roll>0) RotateLocal((float)(360*roll/Rules.rollDuration),new Vector2(a,b));
-        Box(a-18,b+16,36,6,"193839");
-        float stride=Mathf.Sin(stepTime*17)*4;
-        Box(a-12,b+5+stride,9,14,"142535"); Box(a+3,b+5-stride,9,14,"142535");
-        Box(a-14,b-6,28,17,"E45946"); Box(a-21,b-6,12,8,"FF9351");
-        string hair=Age>=58?"F0F1E6":Age>=38?"998888":"462E39";
-        Box(a-13,b-25,26,20,"FFDA98"); Box(a-15,b-28,30,9,hair);
-        Box(a-13,b-20,6,8,hair); Box(a-2,b-16,4,6,"182A39"); Box(a+8,b-16,4,6,"182A39");
-        Box(a+16,b-17,5,22,Blade?"FFD156":"D0F8FF"); Box(a+12,b+2,13,4,"FFC24D");
-        GUI.matrix=board;
-        if(slash>0){
-            float angle=Mathf.Atan2(-slashDir.y,slashDir.x)*Mathf.Rad2Deg;
-            HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),208,Mathf.Clamp((int)((.19-slash)*8/.19),0,7),angle);
-            RotateLocal(angle+64-(float)slash*670,new Vector2(a,b));
-            Box(a+15,b-3,74,7,"FFFFFF");
-            GUI.matrix=board;
-        }
-        Label(32,518,title && noticeTime>0?notice:title?"Enter 새 게임    /    F 저장 슬롯과 마왕전 체험    /    Esc 종료":Hint(),17,"FFE29D");
-        Label(32,558,"WASD 이동   방향키 공격   J 베기   Space 구르기   Q 감기   E 감속   Enter 대화   F 저장   H 회복   Tab 수첩",15,"D9E9ED");
-        Label(34,48,$"금화 {Gold}     회복약 {Potions}     처치 {Kills}     {(Crystal?"별빛 수정 +5":"")}",14,"9BF0DE");
-        if(BestAge>0 && Arena.Room==1) Label(700,104,$"최연소 {BestAge}세",17,"FFD074");
-        if(Age>=Rules.ageLimit-5) Label(48,159,$"{Rules.ageLimit}세에 수명 종료",17,"FFAD84");
-        if(VictoryAge>0){
-            Box(190,202,580,232,"211A34");
-            Box(190,202,580,5,"FFD074");
-            Label(282,222,"승리   /   마왕을 쓰러뜨렸다",26,"FFD074");
-            Label(282,281,$"{VictoryAge}세 클리어     최연소 {BestAge}세",23,"FFFFFF");
-            Label(208,387,PathRecords(),14,"FFD278");
-            Label(262,344,$"{Route}     R 재시작    F 불러오기",17,"72EDFA");
-        } else if(Ended){
-            Box(265,245,430,110,"101D2D");
-            Label(310,260,HP<=0?"쓰러졌습니다":$"{Rules.ageLimit}세에 수명이 다했습니다",23,"FF956D");
-            Label(310,302,"R 재시작   F 불러오기   C 이어하기",16,"FFFFFF");
-        }
-        if(title){
-            Box(32,94,896,416,"192D39");
-            Box(130,112,700,376,"121E31"); Box(130,112,700,6,"FFBC63");
-            Label(182,149,"빨리감기 히어로",38,"FFD074");
-            Label(184,221,$"{Rules.startAge}세의 용사, {Rules.ageLimit}세가 되기 전에 마왕을 물리치세요.",20,"FFFFFF");
-            Label(184,268,"Q를 누르면 시간이 흐르고 이동 속도가 줄어듭니다.",17,"CAE4EA");
-            Label(184,300,$"허수아비를 베며 시간을 감으면 매년 공격력이 {Rules.attackPerYear} 오릅니다.",17,"CAE4EA");
-            Label(184,332,"마을 왼쪽에서 약속을 맺고 오른쪽 길로 떠나세요.",17,"CAE4EA");
-            Box(184,390,591,2,"34516A");
-            Label(184,410,"Enter 새 게임      C 자동 저장 이어하기      F 모래시계",17,"FFDB8A");
-        }
-        if(title) Label(166,452,PathRecords(),14,"A2E2D8");
-        if(winding && !title && !Ended && !Slots.Open && !Journal){
-            Box(32,511,896,36,"142238");
-            Label(42,516,NextChange(),16,"FFD278");
-        }
-        if(Journal) DrawJournal();
-        if(Slots.Open) Slots.Draw(this);
-        GUI.matrix=old;
-    }
 }
-
-
-
-
-
-
-
-
