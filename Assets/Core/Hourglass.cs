@@ -109,14 +109,14 @@ public sealed class Hourglass {
         }
     }
     static void Choice(float x,float y,float width,string title,bool active){
-        Box(x,y,width,40,active?"FFD074":"344B60");
-        Label(x+12,y+7,title,16,active?"182638":"DAE8EF");
+        Trim((int)x,(int)y,(int)width,40,active?"FFCA68":"30293B",active?"FFE1A1":"685C6D");
+        Label(x+12,y+7,title,16,active?"452A40":"E8D6C1");
     }
     public void Draw(GameClock g){
-        Box(90,78,780,448,"101929");
-        Box(90,78,780,5,"FFD074");
+        Box(0,0,960,600,"0C0B16BA");
+        Trim(90,78,780,448,"211E2B");
         Label(120,97,"모래시계    /    일시정지",22,"FFD074");
-        Label(120,130,"방향키 선택      Enter 확인      Esc 뒤로      F 닫기      R 타이틀",16,"ACD9EE");
+        Label(120,130,"방향키 선택      Enter 확인      Esc 뒤로      F 닫기",16,"ACD9EE");
         if(confirm>=0){
             Label(174,235,$"{confirm+1}번 슬롯에 현재 상태를 덮어쓸까요?",22,"FFFFFF");
             Choice(210,319,240,"덮어쓰기",overwrite);
@@ -125,15 +125,15 @@ public sealed class Hourglass {
         }
         for(int i=0;i<3;i++){
             int y=166+i*77;
-            Box(120,y,720,68,"21374A");
-            if(row==i) Box(120,y,5,68,"FFD074");
+            Trim(120,y,720,68,row==i?"3C2C40":"292536",row==i?"FFCA51":"574151");
+            if(row==i) Box(126,y+14,4,40,"FFD074");
             var p=slots[i]?.player;
-            Label(136,y+7,p==null?$"0{i+1}     비어 있음":$"0{i+1}     {Rules.startAge+p.years}세     체력 {p.hp}     공격 {Rules.Power(p.training,p.blade,p.crystal)}",17,"FFFFFF");
-            if(p!=null) Label(194,y+34,$"이동 {Rules.SpeedPercent(p.years)}%      E {p.reserve:0.0}초",15,"85E1D4");
+            Label(144,y+7,p==null?$"0{i+1}     비어 있음":$"0{i+1}     {Rules.startAge+p.years}세     체력 {p.hp}     공격 {Rules.Power(p.training,p.blade,p.crystal)}",17,"FFFFFF");
+            if(p!=null) Label(202,y+34,$"이동 {Rules.SpeedPercent(p.years)}%      E {p.reserve:0.0}초",15,"85E1D4");
             if(!(g.Ended || g.title)) Choice(589,y+14,108,"저장",row==i && column==0);
             Choice(710,y+14,112,"불러오기",row==i && column==1);
         }
-        Label(123,400,message!=""?message:(g.Ended || g.title)?"저장한 슬롯을 선택하세요.":"왼쪽 저장     오른쪽 불러오기",16,"FFCE86");
+        Label(123,400,message!=""?message:(g.Ended || g.title)?"저장한 슬롯을 선택하세요.":"왼쪽 저장     오른쪽 불러오기     R 타이틀",16,"FFCE86");
         Label(123,456,"마왕전 체험",17,"FFFFFF");
         Choice(300,450,244,DemoText(1),row==3 && column==0);
         Choice(554,450,284,DemoText(2),row==3 && column==1);
