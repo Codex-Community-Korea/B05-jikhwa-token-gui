@@ -81,9 +81,10 @@ public sealed class HeroFeedback : MonoBehaviour {
         }
         if(awardTime>0){
             float x=628+315*Mathf.Clamp01(1-awardTime*6);
-            Box(x,451,294,48,"132137");Box(x,451,4,48,"F6CA73");
-            DrawBadge(message,x+11,459);
-            Label(x+51,461,"업적   "+message.Name,16,"FFDA88");
+            float y=game.VictoryAge>0 ? 26 : 451;
+            Box(x,y,294,48,"211E2B");Box(x,y,4,48,"F6CA73");
+            DrawBadge(message,x+11,y+8);
+            Label(x+51,y+10,"업적   "+message.Name,16,"FFDA88");
         }
         GUI.matrix=old; GUI.depth=depth;
     }
