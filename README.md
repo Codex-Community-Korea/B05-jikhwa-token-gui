@@ -14,6 +14,8 @@
 
 ### 사계절 통합판
 
+[Windows 실행판 다운로드](Releases/FastForwardHero-Windows.zip) 후 압축을 모두 풀고 FastForwardHero.exe를 실행하세요.
+
 [프롤로그 영상 21초](Releases/Hero-Prologue.mp4)
 
 Unity Hub에서 저장소 최상위 폴더를 열고 Assets/Main.unity를 실행합니다. Windows 통합판은 Unity 6000.3.28f1에서 검사했습니다.
