@@ -9,6 +9,22 @@ public sealed class HeroFeedback : MonoBehaviour {
     readonly List<Burst> hits=new List<Burst>();
     readonly Queue<AchievementView> awards=new Queue<AchievementView>();
     float clock,awardTime,roomTime,red;
+    float healEnd,powerEnd,bossEnd;
+    readonly List<Burst> vanishing=new List<Burst>();
+    public void Heal()=>healEnd=clock+.72f;
+    public void PowerUp()=>powerEnd=clock+.8f;
+    public void Vanish(Vector2 pos){
+        vanishing.Add(new Burst{at=new Vector2(480+pos.x*50,300-pos.y*50),born=clock});
+    }
+    void EnterRoom(){
+        room=game.Arena.Room;
+        bossEnd=room==6 && game.Arena.Phase==PracticeArena.Pattern.Watch ? clock+.6f : 0;
+        vanishing.Clear();
+        healEnd=powerEnd=0;
+    }
+    void Animate(HeroFX.Kind kind,Vector2 at,float size,float end,float duration){
+        if(end>clock) HeroFX.Draw(kind,at,size,Mathf.Clamp((int)(8*(1-(end-clock)/duration)),0,7));
+    }
     int hp,room;
     PracticeArena.Pattern phase;
     AchievementView message;
@@ -21,19 +37,21 @@ public sealed class HeroFeedback : MonoBehaviour {
         hits.Add(new Burst{at=new Vector2(480+at.x*50,300-at.y*50),damage=damage,born=clock});
     }
     public void ResetView(){
-        hits.Clear(); red=0; roomTime=0; hp=game.HP; room=game.Arena.Room; phase=game.Arena.Phase;
+        EnterRoom(); hits.Clear(); red=0; roomTime=0; hp=game.HP; room=game.Arena.Room; phase=game.Arena.Phase;
     }
     void LateUpdate(){
         if(!game || game.title || game.Slots.Open || game.Journal) return;
         float dt=Time.unscaledDeltaTime;
         clock+=dt; awardTime-=dt; roomTime-=dt; red-=dt;
         if(awardTime<=0 && awards.Count>0){message=awards.Dequeue();awardTime=2;}
-        if(room!=game.Arena.Room){room=game.Arena.Room;hits.Clear();roomTime=.32f;}
+        if(room!=game.Arena.Room){EnterRoom();hits.Clear();roomTime=.32f;}
         if(hp>game.HP) red=.22f;
         hp=game.HP;
         if(room==6 && phase!=game.Arena.Phase && game.Arena.Phase==PracticeArena.Pattern.Warn)
             game.CueWarning();
         phase=game.Arena.Phase;
+        for(int i=vanishing.Count-1;i>=0;i--)
+            if(clock-vanishing[i].born>=.42f) vanishing.RemoveAt(i);
         for(int i=hits.Count-1;i>=0;i--) if(clock-hits[i].born>.55f) hits.RemoveAt(i);
     }
     void OnGUI(){
@@ -42,7 +60,12 @@ public sealed class HeroFeedback : MonoBehaviour {
         GUI.depth=-12;
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
+        foreach(var v in vanishing) Animate(HeroFX.Kind.Vanish,v.at,96,v.born+.42f,.42f);
         if(!game.Ended){
+            if(bossEnd>clock && game.Arena.Phase==PracticeArena.Pattern.Watch)
+                Animate(HeroFX.Kind.Boss,game.Arena.BossPoint+Vector2.down*92,84,bossEnd,.6f);
+            Animate(HeroFX.Kind.Heal,game.HeroPoint,96,healEnd,.72f);
+            Animate(HeroFX.Kind.PowerUp,game.HeroPoint+Vector2.down*26,104,powerEnd,.8f);
             if(red>0 || game.Slowing || roomTime>0){
                 string c=red>0?"FF715F":game.Slowing?"63DFEB":"FFE0A4";
                 Box(31,92,898,3,c); Box(31,508,898,3,c); Box(31,93,3,416,c); Box(926,93,3,416,c);

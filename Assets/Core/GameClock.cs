@@ -208,7 +208,11 @@ public sealed partial class GameClock : MonoBehaviour
         {
             Progress=System.Math.Max(0,Progress-1);
             bank+=Rules.secondsPerYear;
-            if(trained) Training++;
+            if(trained){
+                int before=Attack;
+                Training++;
+                if(feedback && Attack>before) feedback.PowerUp();
+            }
             trained=false;
             Years++; PlayTone(3);
             Arena.AdvanceYear(Years);
@@ -299,6 +303,7 @@ public sealed partial class GameClock : MonoBehaviour
         style.normal.textColor=c;
         GUI.Label(new Rect(x,y,900,55),s,style);
     }
+    internal Vector2 HeroPoint => new Vector2(480+hero.position.x*50,300-hero.position.y*50);
     float fxClock;
     int fxFrame => (int)(fxClock*18);
     void OnGUI()
@@ -333,6 +338,12 @@ public sealed partial class GameClock : MonoBehaviour
         if(!title && !Ended && !Slots.Open && !Journal){
             if(Slowing) HeroFX.Draw(HeroFX.Kind.Slow,new Vector2(a,b),116,(int)(fxClock*10));
             else if(winding) HeroFX.Draw(HeroFX.Kind.Fast,new Vector2(a,b-52),52,fxFrame);
+        }
+        if(roll>0 && !title && !Ended){
+            Vector2 dir=new Vector2(rollDir.x,-rollDir.y);
+            float progress=1-Mathf.Clamp01((float)roll/Rules.rollDuration);
+            HeroFX.Draw(HeroFX.Kind.Roll,new Vector2(a,b)-dir*32,112,
+                Mathf.Min(7,(int)(progress*8)),Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
         }
         if(Invincible) Box(a-24,b+21,48,4,hurt>0?"FF6047":"89FFFF");
         var board=GUI.matrix;

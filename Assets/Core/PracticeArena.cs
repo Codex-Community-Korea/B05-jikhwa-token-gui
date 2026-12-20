@@ -9,6 +9,13 @@ public sealed class PracticeArena
     public bool Cracked {get; private set;}
     public bool Hatched {get; private set;}
     public event System.Action<string> Defeated;
+    public event System.Action<Vector2> Vanished;
+    public Vector2 BossPoint {
+        get {
+            foreach(var m in mobs) if(m.room==6) return ScreenPoint(m.p);
+            return Vector2.zero;
+        }
+    }
     [System.Serializable]
     class Mob {
         public int room,hp,max;
@@ -152,6 +159,7 @@ public sealed class PracticeArena
             m.hp-=power;
             if(m.hp>0) continue;
             mobs.RemoveAt(i);
+            Vanished?.Invoke(m.p);
             Defeated?.Invoke(m.id);
         }
         if(mobs.TrueForAll(m=>m.room!=Room)) shots.Clear();

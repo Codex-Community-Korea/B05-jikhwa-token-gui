@@ -25,6 +25,7 @@ public sealed partial class GameClock {
         feedback=gameObject.AddComponent<HeroFeedback>();
         feedback.Bind(this);
         Arena.Struck+=Impact;
+        Arena.Vanished+=feedback.Vanish;
         Achievements.Unlocked+=OnAward;
     }
     void OnAward(AchievementView item){
@@ -75,6 +76,7 @@ public sealed partial class GameClock {
     void DisposeSound(){
         if(layers==null) return;
         Arena.Struck-=Impact;
+        if(feedback) Arena.Vanished-=feedback.Vanish;
         Achievements.Unlocked-=OnAward;
         foreach(var clip in effects) if(clip) Destroy(clip);
         foreach(var clip in music) if(clip) Destroy(clip);

@@ -26,6 +26,7 @@ public sealed partial class GameClock
         Potions--;
         int restore=Mathf.Min(40,Rules.maxHP-HP);
         HP+=restore;
+        if(feedback) feedback.Heal();
         Notify($"체력 +{restore}    /    남은 회복약 {Potions}개");
     }
     void Collect(string id){

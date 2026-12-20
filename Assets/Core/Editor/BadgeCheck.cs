@@ -30,6 +30,6 @@ public static class BadgeCheck {
             var sheet=Resources.Load<Texture2D>("HeroFX/"+kind);
             if(!sheet || sheet.width!=512 || sheet.height!=64) throw new System.Exception(kind.ToString());
         }
-        Debug.Log("FX_OK 6");
+        Debug.Log("FX_OK "+System.Enum.GetValues(typeof(HeroFX.Kind)).Length);
     }
 }
