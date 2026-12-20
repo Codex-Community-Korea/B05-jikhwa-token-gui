@@ -87,6 +87,7 @@ public sealed class PracticeArena
     public void AdvanceYear(int elapsed){
         while(year<elapsed){
             year++;
+            if(year==50) mobs.RemoveAll(m=>m.id=="golem");
             if(year%Rules.splitEvery==0) SplitSlimes();
             if(year==Rules.crackYear){
                 Cracked=true;
@@ -229,16 +230,12 @@ public sealed class PracticeArena
             for(float d=12;d<line.magnitude;d+=24) Box(x+d,y-2,10,4,"FFF0AF");
             GUI.matrix=matrix;
         }
-        Box(x-33,y+21,66,8,"221731");
-        for(int i=-1;i<=1;i+=2){
-            for(int j=0;j<4;j++) Box(x+i*(25+j*8)-5,y-17-j*6,10,44-j*7,"892D59");
-            Box(x+i*19-5,y-36,10,20,"FBA859");
-            Box(x+i*24-4,y-43,8,13,"FFDB77");
-        }
-        Box(x-21,y-21,42,47,m.flash>0?"FFFFFF":"512E72");
-        Box(x-17,y-15,34,18,"1E1630");
-        Box(x-13,y-9,9,5,"FF7968"); Box(x+4,y-9,9,5,"FF7968");
-        Box(x-6,y+7,12,12,Phase==Pattern.Aim?"FFFFFF":"FFB338");
+        bool casting=Phase==Pattern.Aim || Phase==Pattern.Charge || Phase==Pattern.Warn;
+        var oldColor=GUI.color;
+        if(m.flash>0)GUI.color=new Color(1,.55f,.5f,1);
+        WorldArt.Center("Shadow",x,y+38,19);
+        WorldArt.Center(casting?"DemonKingAttack":"DemonKing",x+8,y-8,108);
+        GUI.color=oldColor;
     }
     void SpawnWarden(){
         mobs.Add(new Mob(7,"warden",140,new Vector2(3,0)));
@@ -312,6 +309,7 @@ public sealed class PracticeArena
             Adult?"성체 드래곤   /   화염을 피하세요":Hatched?$"어린 용   /   성체까지 {Rules.adultYear-year}년":$"용의 알   /   부화까지 {Rules.hatchYear-year}년";
         if(Room!=6) Box(476,100,440,35,"211E2BE6");
         if(Room!=6) Label(480,103,Clear?"모두 처치했습니다":mobs.TrueForAll(m=>m.room!=Room)?"적을 처치했습니다":hint,18,"FFD074");
+        if(Room==4 && Count(4)==0)WorldArt.Center(year>=50?"RuinsGolemMoss50":"RuinsGolemDestroyed",ScreenPoint(new Vector2(3,0)).x,302,110);
         foreach(var m in mobs){
             if(m.room!=Room) continue;
             if(Room==6){ DrawBoss(m); continue; }
@@ -324,10 +322,11 @@ public sealed class PracticeArena
                     Box(a.x,a.y,7,4,"FF8561");
                 }
             }
+            if(Room==3){ WorldArt.Monster(timer<=.55f?"SkeletonArcherAttack":"SkeletonArcher",p,64,m.flash>0,(float)m.hp/m.max,target.x<=0); continue; }
             if(Room==2 || Room==4 || Room==5){
-                string art=Room==2?"ForestSlime":Room==4?(Cracked?"RuinsGolemCracked":"RuinsGolem"):
+                string art=Room==2?"ForestSlime":Room==4?("RuinsGolemMoss"+Mathf.Min(year/10,4)+"0"):
                     Hatched?"ForestDragon":"ForestEgg";
-                float height=Room==2?32:Room==4?76:!Hatched?38:Adult?68:48;
+                float height=Room==2?32:Room==4?110:!Hatched?38:Adult?68:48;
                 WorldArt.Monster(art,p,height,m.flash>0,(float)m.hp/m.max);
                 continue;
             }

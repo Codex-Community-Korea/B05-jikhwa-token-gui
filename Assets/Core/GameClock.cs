@@ -114,7 +114,7 @@ public sealed partial class GameClock : MonoBehaviour
         title=Application.isPlaying;
         if(Application.isPlaying){
             ReadRecords(); InitAudio(); muted=PlayerPrefs.GetInt(MuteKey,0)==1; speaker.mute=muted;
-            korean=Font.CreateDynamicFontFromOSFont(new[]{"Malgun Gothic","맑은 고딕","Arial"},20);
+            korean=Font.CreateDynamicFontFromOSFont("Apple SD Gothic Neo",20);
             Application.targetFrameRate=60;
         }
         if(Application.isPlaying) BestAge=PlayerPrefs.GetInt(RecordKey,0);

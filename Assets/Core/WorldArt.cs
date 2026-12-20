@@ -30,11 +30,11 @@ public sealed class WorldArt : ScriptableObject {
         var tex=Get(key);float width=Mathf.Round(height*tex.width/tex.height);
         Draw(key,x-width/2,y-height/2,width,height,flip);
     }
-    public static void Monster(string key,Vector2 p,float height,bool flash,float health){
+    public static void Monster(string key,Vector2 p,float height,bool flash,float health,bool flip=false){
         Center("Shadow",p.x,p.y+height*.36f,Mathf.Max(9,height*.19f));
         var previous=GUI.color;
         if(flash) GUI.color=new Color(1,.58f,.55f,.88f);
-        Center(key,p.x,p.y,height);
+        Center(key,p.x,p.y,height,flip);
         GUI.color=previous;
         float top=Mathf.Max(147,p.y-height/2-10);
         GameClock.Box(p.x-24,top,48,7,"171527");
