@@ -21,6 +21,6 @@
 
 첫 컴파일의 Snapshot 이름 중복은 ProjectWorld로 변경했다. 에디터에서 SendMessage로 수명주기 메서드를 호출할 때 발생한 ShouldRunBehaviour 단언은 InitializeCore와 Bind, Unbind 직접 호출로 교체했다. 이후 최종 검사에서 해당 단언, C# 컴파일 오류, 예외가 검출되지 않았다. Verification.txt는 최종 로그에서 판정 행을 발췌했다.
 
-Core 단독 프로젝트는 Hero 폴더다. Core 빌드 실행은 Windows 폴더 전체가 필요하다. 전달용 브랜치는 integration/core-prep이며 원격 푸시는 하지 않았다. World-Handoff.md에 실제 장면 연결 순서와 판정표가 있다. World 테스트는 별도 임시 프로젝트에서 HERO_WORLD를 정의하고 원본 World 프리팹을 생성해 실행했다. 테스트 전용 자동 종료 스크립트와 장면은 배포본과 브랜치에 넣지 않았다.
+Core 단독 프로젝트는 Hero 폴더다. Core 빌드 실행은 Windows 폴더 전체가 필요하다. 전달용 브랜치는 integration/core-prep이다. 웹 준비 사항은 WebGL.md에 정리했다. World-Handoff.md에 실제 장면 연결 순서와 판정표가 있다. World 테스트는 별도 임시 프로젝트에서 HERO_WORLD를 정의하고 원본 World 프리팹을 생성해 실행했다. 테스트 전용 자동 종료 스크립트와 장면은 배포본과 브랜치에 넣지 않았다.
 
 14:30에는 통합 브랜치 생성, Main 연결, 키보드 조작 및 화면 확인을 먼저 한다. 15:00까지 저장·로드와 용의 20~29년 표시를 확인하고 15:40까지 마왕전 완주를 목표로 한다. 16:00부터 실행본을 동결 후보로 두고 16:45까지 진행을 막는 문제에 집중한다.

@@ -1,11 +1,11 @@
 ﻿# 현서에게 전달할 14:30 Core 연결 규격
 
-기준 Core는 9721313를 포함한 integration/core-prep, 검사한 WorldLab은 0b6fc2a다. Unity 6000.3.28f1에서 두 프로젝트를 함께 검사했다. 준비 브랜치는 로컬이며 원격에는 아직 올라가 있지 않다.
+기준 Core는 9721313을 포함한 integration/core-prep, 검사한 WorldLab은 0b6fc2a다. Unity 6000.3.28f1에서 두 프로젝트를 함께 검사했다. [준비 브랜치](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/tree/integration/core-prep)의 검사 기준은 코드 12e928c다. 통합 전 원격 main과 World의 변경 사항을 다시 비교한다.
 
 ## 통합 순서
 
 1. 두 사람이 사용할 별도 통합 브랜치에서 Core 준비 커밋과 codex/worldlab을 합친다. Core의 기존 Main을 유지한다. World의 .meta와 Packages의 uGUI 2.0.0 의존성까지 포함한다.
-2. Unity가 World 스크립트와 uGUI를 정상 인식하면 Windows 플랫폼의 Scripting Define Symbols에 HERO_WORLD를 추가한다. 이 기호가 없으면 WorldBridge는 컴파일 대상에서 빠지고 Core 단독 화면을 사용한다.
+2. Unity가 World 스크립트와 uGUI를 정상 인식하면 Windows 플랫폼과 웹 배포 시 Web 프로필 각각의 Scripting Define Symbols에 HERO_WORLD를 추가한다. 이 기호가 없으면 WorldBridge는 컴파일 대상에서 빠지고 Core 단독 화면을 사용한다.
 3. Assets/Main.unity에 Assets/World/Prefabs/Village.prefab과 HUD.prefab을 한 번씩 배치한다. WorldLab 장면의 임시 캐릭터, 테스트 입력, 저장 컴포넌트는 복사하지 않는다.
 4. 기존 GameClock 오브젝트에 WorldBridge를 하나 붙인다. clock은 기존 GameClock, village는 Village 루트의 WorldView, hud는 HUD 루트의 HudView, villageCamera는 기존 직교 Main Camera에 연결한다. HUD와 Village는 활성 상태를 유지한다. Show Debug는 켜 둔다. 기존 UnityEvent에 중복으로 Inspector 리스너를 달지 않는다.
 5. Core의 필드 좌표는 중앙 (0,0), 960×600 기준 유닛당 50픽셀이다. 이 버전은 정렬용 고정 카메라 한 개를 쓴다. VillageCamera의 추적과 동시에 쓰지 않는다. 추적을 채택할 경우 플레이어뿐 아니라 적, 허수아비, 화살, 피격 좌표를 함께 투영해야 한다. GameClock.CameraTarget은 현재 hero Transform이다. 발 위치 피벗과 맵 충돌은 별도로 확인한다.
@@ -38,7 +38,7 @@
 - 저장 주체는 Hourglass 하나다. 자동 저장과 3개 슬롯은 기존 키를 사용한다. PlayerState + Arena.Capture() 한 쌍으로 저장하고 RestoreRun으로 연수를 검사한 뒤 복원한다. 별도 WorldLabSaves에 중복 저장하지 않는다.
 - WorldSnapshot은 elapsedYears, slimes, nextSlimeId, dragonDefeated, golemDefeated를 전달한다. WorldProgress의 직렬화 필드 이름을 바꿀 경우 어댑터와 테스트도 함께 수정한다. WorldLab 자체 파일을 가져오는 마이그레이션은 없다.
 - 이전 플레이어 단독 데이터는 개체 이력이 없으므로 연수가 다르면 기본 전투 상태를 해당 연도까지 재구성한다. 일반 저장 복원에는 RestorePlayer 단독 호출을 쓰지 않는다.
-- Core는 기본 20년에 부화, 40년에 성체가 된다. WorldProgress.DragonHatched는 30년이므로 20~29년의 표시와 판정에는 GameClock.DragonStage를 읽는다. 현서 측 독립 기준을 변경할지는 협의한다. 슬라임 10년마다 최대 8마리, 골렘 균열 30년은 현재 동일하다.
+- Core는 기본 20년에 부화, 40년에 성체가 된다. WorldProgress.DragonHatched는 30년이므로 20~29년의 표시와 판정에는 GameClock.DragonStage를 읽는다. 통합 판정은 경과 20년 부화, 40년 성체로 고정한다. World 원본은 그대로 유지한다. 슬라임 10년마다 최대 8마리, 골렘 균열 30년은 현재 동일하다.
 
 ## 통합 현장 판정
 
