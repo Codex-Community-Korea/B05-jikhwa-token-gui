@@ -236,7 +236,11 @@ public sealed partial class GameClock : MonoBehaviour
         {
             Progress=System.Math.Max(0,Progress-1);
             bank+=Rules.secondsPerYear;
-            if(trained) Training++;
+            if(trained){
+                int before=Attack;
+                Training++;
+                if(feedback && Attack>before) feedback.PowerUp();
+            }
             trained=false;
             Years++; PlayTone(3);
             Arena.AdvanceYear(Years);

@@ -1,8 +1,8 @@
 ﻿using UnityEngine;
 
 public static class HeroFX {
-    public enum Kind { Impact, Slash, Arrow, Flame, Fast, Slow }
-    static readonly Texture2D[] sheets=new Texture2D[6];
+    public enum Kind { Impact, Slash, Arrow, Flame, Fast, Slow, Roll, Vanish, Heal, PowerUp, Boss }
+    static readonly Texture2D[] sheets=new Texture2D[System.Enum.GetValues(typeof(Kind)).Length];
     public static void Draw(Kind kind,Vector2 center,float size,int frame,float angle=0){
         if(Event.current.type!=EventType.Repaint) return;
         int index=(int)kind;

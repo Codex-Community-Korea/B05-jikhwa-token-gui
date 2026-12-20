@@ -19,6 +19,21 @@ public static class BadgeCheck {
         }
         if(count!=30) throw new System.Exception("Expected 30 badges");
         Debug.Log("BADGES_OK 30");
+        int itemCount=0;
+        foreach(GameClock.ItemArt kind in System.Enum.GetValues(typeof(GameClock.ItemArt))){
+            var path="Assets/Core/Resources/HeroItems/"+kind+".png";
+            var imp=(TextureImporter)AssetImporter.GetAtPath(path);
+            if(imp.mipmapEnabled || imp.filterMode!=FilterMode.Point || imp.textureCompression!=TextureImporterCompression.Uncompressed || !imp.alphaIsTransparency){
+                imp.mipmapEnabled=false; imp.filterMode=FilterMode.Point;
+                imp.textureCompression=TextureImporterCompression.Uncompressed;
+                imp.alphaIsTransparency=true; imp.SaveAndReimport();
+            }
+            var icon=Resources.Load<Texture2D>("HeroItems/"+kind);
+            if(!icon || icon.width!=32 || icon.height!=32 || icon.filterMode!=FilterMode.Point)
+                throw new System.Exception(kind.ToString());
+            itemCount++;
+        }
+        Debug.Log("ITEMS_OK "+itemCount);
         foreach(HeroFX.Kind kind in System.Enum.GetValues(typeof(HeroFX.Kind))){
             var path="Assets/Core/Resources/HeroFX/"+kind+".png";
             var imp=(TextureImporter)AssetImporter.GetAtPath(path);
@@ -30,6 +45,6 @@ public static class BadgeCheck {
             var sheet=Resources.Load<Texture2D>("HeroFX/"+kind);
             if(!sheet || sheet.width!=512 || sheet.height!=64) throw new System.Exception(kind.ToString());
         }
-        Debug.Log("FX_OK 6");
+        Debug.Log("FX_OK "+System.Enum.GetValues(typeof(HeroFX.Kind)).Length);
     }
 }

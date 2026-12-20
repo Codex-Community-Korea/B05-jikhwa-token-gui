@@ -53,6 +53,6 @@ public static class TimeCheck {
         Assert(g.fx.Stop==.15f && g.Ended,"final blow");
         g.Restart();
         Assert(g.fx.Stop==0,"restart clears stop");
-        
+
     }
 }

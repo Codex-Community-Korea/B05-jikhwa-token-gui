@@ -2,6 +2,8 @@ using UnityEngine;
 
 public sealed partial class GameClock {
     public bool externalVillage, externalStats;
+    // HUD top-left panel occupies 157.5 board pixels at 16:10 or narrower.
+    public float HeaderInset => externalStats && !title ? 172f : 0f;
     internal static void RotateLocal(float degrees,Vector2 center){
         Vector3 pivot=center;
         GUI.matrix=GUI.matrix*Matrix4x4.Translate(pivot)*Matrix4x4.Rotate(Quaternion.Euler(0,0,degrees))*Matrix4x4.Translate(-pivot);
@@ -21,6 +23,7 @@ public sealed partial class GameClock {
         style.normal.textColor=c;
         GUI.Label(new Rect(x,y,900,55),s,style);
     }
+    internal Vector2 HeroPoint => new Vector2(480+hero.position.x*50,300-hero.position.y*50);
     float fxClock;
     int fxFrame => (int)(fxClock*18);
     internal void RenderCore()
@@ -31,10 +34,15 @@ public sealed partial class GameClock {
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         bool village=externalVillage && Arena.Room==1 && !title;
         if(!village) Box(0,0,960,600,"101D2D");
-        Label(32,22,$"빨리감기 히어로   /   {names[Arena.Room]}",20,"FFD074");
+        else {
+            Box(0,0,960,82,"101D2D");
+            Box(0,506,960,94,"101D2D");
+            Box(32,99,310,Age>=Rules.ageLimit-5?90:60,"101D2D");
+        }
+        Label(32+HeaderInset,22,$"빨리감기 히어로   /   {names[Arena.Room]}",20,"FFD074");
         if(!externalStats || title) Label(403,22,$"{Age}세      공격 {Attack}      이동 {Speed}%      E  {Reserve:0.0}초",20,"E9F7F5");
-        Box(32,72,896,5,"304553");
-        Box(32,72,896*(float)Progress,5,"FFBE60");
+        Box(32+HeaderInset,72,896-HeaderInset,5,"304553");
+        Box(32+HeaderInset,72,(896-HeaderInset)*(float)Progress,5,"FFBE60");
         if(!village) Landscape();
         Label(48,104,$"체력 {HP}    훈련 {Training}년   {(Blade?"명검":"")}",17,"FFFFFF");
         Label(48,130,Slowing?$"시간 감속   {Rules.slowRate*100:0.#}%":recovery>0?"구르기 대기":"구르기 준비",16,"72EDFA");
@@ -58,6 +66,12 @@ public sealed partial class GameClock {
         if(!title && !Ended && !Slots.Open && !Journal){
             if(Slowing) HeroFX.Draw(HeroFX.Kind.Slow,new Vector2(a,b),116,(int)(fxClock*10));
             else if(winding) HeroFX.Draw(HeroFX.Kind.Fast,new Vector2(a,b-52),52,fxFrame);
+        }
+        if(roll>0 && !title && !Ended){
+            Vector2 dir=new Vector2(rollDir.x,-rollDir.y);
+            float progress=1-Mathf.Clamp01((float)roll/Rules.rollDuration);
+            HeroFX.Draw(HeroFX.Kind.Roll,new Vector2(a,b)-dir*32,112,
+                Mathf.Min(7,(int)(progress*8)),Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
         }
         if(Invincible) Box(a-24,b+21,48,4,hurt>0?"FF6047":"89FFFF");
         var board=GUI.matrix;
@@ -89,7 +103,10 @@ public sealed partial class GameClock {
         fx.DrawScreen();
         Label(32,518,title && noticeTime>0?notice:title?"Enter 새 게임    /    F 저장 슬롯과 마왕전 체험    /    Esc 종료":Hint(),17,"FFE29D");
         Label(32,558,"WASD 이동   방향키 공격   J 베기   Space 구르기   Q 감기   E 감속   Enter 대화   F 저장   H 회복   Tab 수첩",15,"D9E9ED");
-        Label(34,48,$"금화 {Gold}     회복약 {Potions}     처치 {Kills}     {(Crystal?"별빛 수정 +5":"")}",14,"9BF0DE");
+        var header=GUI.matrix;
+        GUI.matrix=header*Matrix4x4.Translate(Vector3.right*HeaderInset);
+        DrawItemBar();
+        GUI.matrix=header;
         if(BestAge>0 && Arena.Room==1) Label(700,104,$"최연소 {BestAge}세",17,"FFD074");
         if(Age>=Rules.ageLimit-5) Label(48,159,$"{Rules.ageLimit}세에 수명 종료",17,"FFAD84");
         if(VictoryAge>0 && fx.Stop<=0){
