@@ -123,6 +123,18 @@ namespace FastForwardHero.World
             return false;
         }
 
+        internal WorldProgress WithCombatState(WorldProgress combat)
+        {
+            if (combat == null || !combat.IsValid() || combat.elapsedYears < elapsedYears)
+                throw new ArgumentException("Expected a valid combat update for this run", nameof(combat));
+
+            var updated = combat.Copy();
+            updated.guardHelpYear = guardHelpYear;
+            updated.forgeOrderYear = forgeOrderYear;
+            updated.masterSwordClaimed = masterSwordClaimed;
+            return updated;
+        }
+
         internal WorldProgress Copy() => new WorldProgress
         {
             elapsedYears = elapsedYears,

@@ -26,6 +26,13 @@ namespace FastForwardHero.World
                 ProgressRestored?.Invoke();
         }
 
+        // Same run only. Loading a slot must replace NPC history via Restore.
+        public void SyncCombat(WorldProgress combat)
+        {
+            Progress = Progress.WithCombatState(combat);
+            Refresh();
+        }
+
         public void Restore(WorldProgress saved)
         {
             if (saved == null || !saved.IsValid())

@@ -74,3 +74,16 @@ WorldLab 캐릭터는 80 × 80도트 캔버스를 사용하며 초당 88도트 �
 맵을 바꿔도 카메라의 월드 시야는 유지된다. 새 맵 스프라이트를 `VillageCamera.SetMap`에 전달하면 카메라가 해당 지형 경계를 사용한다. 맵이 화면보다 좁거나 낮으면 해당 축을 중앙에 두고 바깥쪽은 카메라 배경색으로 표시한다. 마을과 숲의 도트 크기를 맞추려면 새 맵도 16 PPU로 가져온다.
 
 마을 다리 세 곳 양끝에 BoxCollider2D 트리거와 Spawn 지점이 있다. 마을 건물과 분수의 바닥에는 이동을 막는 영역이 있다. 숲과 성에서는 별도의 걸을 수 있는 영역을 사용한다. 예전 버전의 WorldLab 저장 위치는 확장된 맵 좌표로 옮긴다. Q 입력, 실제 시간 계산과 전투는 WorldLab에 포함되지 않는다.
+
+## Core 연동 시 마을 기록 유지
+
+`integration/core-prep`의 4585440에서 `WorldBridge.Year`가 매년 `Restore`를 호출한다. 전투 상태에는 NPC 기록이 없어서 성문지기 약속과 대장장이 주문이 지워진다. World 쪽에 다음 호출을 준비했다. 팀 통합 시 같은 회차의 연도 변경과 처치 재동기화 두 곳에서 사용한다.
+
+```cs
+var json = JsonUtility.ToJson(clock.WorldSnapshot());
+village.SyncCombat(JsonUtility.FromJson<WorldProgress>(json));
+```
+
+- 현재 연도와 적 생존 목록만 Core 기준으로 교체한다. 이전 연도 입력은 거부한다. 새 게임은 `AdvanceYear(0)`, 슬롯 로드는 `Restore`를 유지한다.
+- 통합판에서 슬롯별 NPC 기록도 복원하려면 Core의 기존 저장 슬롯에 `guardHelpYear`, `forgeOrderYear`, `masterSwordClaimed`를 함께 보존해 복원 시 전달해야 한다. 기록 없는 이전 슬롯의 기본값은 각각 -1, -1, false다. WorldLab 저장은 이미 이 값을 포함한다.
+- Unity 6000.4.5f1의 임시 통합 사본에서 HERO_WORLD를 켜고 WorldPrefabCheck를 실행했다. 0년에 약속과 주문을 등록하고 10년에 대기, 30년에 옆문 개방과 검 수령, 같은 연도 재동기화 후 보너스 +10, NPC 정보가 없는 슬롯을 두 번 불러온 뒤 기록 초기화를 확인했다. 팀 Core와 Main은 이 브랜치에서 변경하지 않았다.
