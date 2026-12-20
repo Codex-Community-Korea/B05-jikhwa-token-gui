@@ -297,7 +297,7 @@ public sealed class PracticeArena
     }
 
     static Vector2 ScreenPoint(Vector2 p)=>new Vector2(480+p.x*50,300-p.y*50);
-    public void Draw(){
+    public void Draw(int fxFrame=0){
         string hint=Room==7?"수정 수호자   /   방사형 탄막":Room==2?$"슬라임   /   {Rules.splitEvery}년마다 분열":
             Room==3?"해골 궁수   /   세 발을 피하세요":
             Room==4?(Cracked?"골렘   /   지금 공격하세요":$"골렘   /   균열까지 {Rules.crackYear-year}년"):
@@ -357,18 +357,10 @@ public sealed class PracticeArena
             var p=ScreenPoint(b.p);
             if(Room==7){ Box(p.x-9,p.y-9,18,18,"A97FEE"); Box(p.x-5,p.y-5,10,10,"C7FCFF"); }
             else if(Room==6){ Box(p.x-10,p.y-10,20,20,"B44289"); Box(p.x-6,p.y-6,12,12,"FFEF91"); }
-            else if(b.fire){ Box(p.x-10,p.y-10,20,20,"F85936"); Box(p.x-5,p.y-5,10,10,"FFDB52"); }
-            else{
-                var old=GUI.matrix;
-                RotateLocal(Mathf.Atan2(-b.v.y,b.v.x)*Mathf.Rad2Deg,p);
-                Box(p.x-14,p.y-2,25,4,"FFBF67"); Box(p.x+6,p.y-5,9,10,"FFFFFF");
-                GUI.matrix=old;
+            else {
+                float angle=Mathf.Atan2(-b.v.y,b.v.x)*Mathf.Rad2Deg;
+                HeroFX.Draw(b.fire?HeroFX.Kind.Flame:HeroFX.Kind.Arrow,p,64,fxFrame,angle);
             }
         }
     }
 }
-
-
-
-
-

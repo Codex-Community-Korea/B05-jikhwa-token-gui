@@ -19,5 +19,17 @@ public static class BadgeCheck {
         }
         if(count!=30) throw new System.Exception("Expected 30 badges");
         Debug.Log("BADGES_OK 30");
+        foreach(HeroFX.Kind kind in System.Enum.GetValues(typeof(HeroFX.Kind))){
+            var path="Assets/Core/Resources/HeroFX/"+kind+".png";
+            var imp=(TextureImporter)AssetImporter.GetAtPath(path);
+            if(imp.mipmapEnabled || imp.filterMode!=FilterMode.Point || imp.textureCompression!=TextureImporterCompression.Uncompressed){
+                imp.mipmapEnabled=false; imp.filterMode=FilterMode.Point;
+                imp.textureCompression=TextureImporterCompression.Uncompressed;
+                imp.alphaIsTransparency=true; imp.SaveAndReimport();
+            }
+            var sheet=Resources.Load<Texture2D>("HeroFX/"+kind);
+            if(!sheet || sheet.width!=512 || sheet.height!=64) throw new System.Exception(kind.ToString());
+        }
+        Debug.Log("FX_OK 6");
     }
 }

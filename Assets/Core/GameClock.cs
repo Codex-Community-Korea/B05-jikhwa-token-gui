@@ -142,6 +142,7 @@ public sealed partial class GameClock : MonoBehaviour
     public void Tick(double dt, Vector2 move, Vector2 aim, bool strike, bool dodge, bool fast, bool slow){
         if(Journal || Slots.Open || !hero || Ended || dt<=0) return;
         ObserveTown();
+        fxClock+=(float)dt*WorldRate;
         if(move.sqrMagnitude>0){ facing=move.normalized; stepTime+=(float)dt; }else stepTime=0;
         if(dodge && recovery<=1e-7){
             PlayTone(5); rollDir=facing;
@@ -184,6 +185,7 @@ public sealed partial class GameClock : MonoBehaviour
                 HP=Mathf.Max(0,HP-Arena.LastDamage); hurt=.3; immunity=.75; PlayTone(1);
             }
             if(HP<previousHP){
+                if(feedback) feedback.Hit(pos,-(previousHP-HP));
                 Achievements.Damage();
                 if(HP==0) Achievements.Defeat();
             }
@@ -297,6 +299,8 @@ public sealed partial class GameClock : MonoBehaviour
         style.normal.textColor=c;
         GUI.Label(new Rect(x,y,900,55),s,style);
     }
+    float fxClock;
+    int fxFrame => (int)(fxClock*18);
     void OnGUI()
     {
         if (!showDebug || !hero) return;
@@ -315,8 +319,7 @@ public sealed partial class GameClock : MonoBehaviour
         Box(32,378,896,44,Slowing?"205179":"593D40");
         for(int i=0;i<22;i++) Box(42+i*40,399,18,2,"95675A");
         float ax=480+ArrowX*50;
-        Box(ax-12,398,32,4,"FFE0A4");
-        Box(ax-16,395,7,10,"FFFFFF"); Box(ax+14,394,8,12,"FF7456");
+        HeroFX.Draw(HeroFX.Kind.Arrow,new Vector2(ax,400),64,fxFrame,180);
         Label(746,345,"<   화살 주의",15,"FFD9CA");
         float tx=480+dummy.x*50;
         Box(tx-5,285,10,45,"75492E"); Box(tx-29,289,58,7,"C08951");
@@ -325,8 +328,12 @@ public sealed partial class GameClock : MonoBehaviour
         Box(tx-11,256,22,20,"F2C271"); Box(tx-18,256,36,5,"825230");
         Box(tx-10,247,20,10,"BD7D38");
         Label(tx-42,212,flash>0?$"피해 {Attack}":"허수아비",16,"FFE19B");
-        } else Arena.Draw();
+        } else Arena.Draw(fxFrame);
         float a=480+hero.position.x*50,b=300-hero.position.y*50;
+        if(!title && !Ended && !Slots.Open && !Journal){
+            if(Slowing) HeroFX.Draw(HeroFX.Kind.Slow,new Vector2(a,b),116,(int)(fxClock*10));
+            else if(winding) HeroFX.Draw(HeroFX.Kind.Fast,new Vector2(a,b-52),52,fxFrame);
+        }
         if(Invincible) Box(a-24,b+21,48,4,hurt>0?"FF6047":"89FFFF");
         var board=GUI.matrix;
         if(roll<=0){
@@ -347,11 +354,7 @@ public sealed partial class GameClock : MonoBehaviour
         GUI.matrix=board;
         if(slash>0){
             float angle=Mathf.Atan2(-slashDir.y,slashDir.x)*Mathf.Rad2Deg;
-            for(int i=-64;i<=64;i+=4){
-                RotateLocal(angle+i,new Vector2(a,b));
-                Box(a+89,b-4,10,9,"FFEAB2");
-                GUI.matrix=board;
-            }
+            HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),208,Mathf.Clamp((int)((.19-slash)*8/.19),0,7),angle);
             RotateLocal(angle+64-(float)slash*670,new Vector2(a,b));
             Box(a+15,b-3,74,7,"FFFFFF");
             GUI.matrix=board;

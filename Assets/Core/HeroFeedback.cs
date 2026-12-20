@@ -50,17 +50,10 @@ public sealed class HeroFeedback : MonoBehaviour {
             foreach(var h in hits){
                 float t=(clock-h.born)/.55f;
                 var p=h.at;
-                if(t<.4f){
-                    for(int i=0;i<8;i++){
-                        float angle=i*.7854f+.28f;
-                        float d=9+t*(i%2==0?105:68);
-                        float size=7-12*t;
-                        Box(p.x+Mathf.Cos(angle)*d,p.y+Mathf.Sin(angle)*d,size,size,i%2==0?"FFE07A":"FFFFFF");
-                    }
-                }
+                if(t<.44f) HeroFX.Draw(HeroFX.Kind.Impact,p,80,Mathf.Min(7,(int)(t*8/.44f)));
                 float y=Mathf.Max(147,p.y-36-30*t);
-                string value=h.damage==0?"방어":"-"+h.damage;
-                Label(p.x-12,y+2,value,19,"191529");Label(p.x-13,y,value,19,h.damage==0?"8DE9FF":"FFED95");
+                string value=h.damage==0?"방어":"-"+Mathf.Abs(h.damage);
+                Label(p.x-12,y+2,value,19,"191529");Label(p.x-13,y,value,19,h.damage==0?"8DE9FF":h.damage<0?"FF8064":"FFED95");
             }
         }
         if(awardTime>0){
