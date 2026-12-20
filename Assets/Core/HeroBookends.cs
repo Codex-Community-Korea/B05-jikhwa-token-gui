@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 public sealed partial class GameClock {
     static Texture2D dusk,dawn,portrait;
     void DrawBookend(bool won){
@@ -18,9 +18,9 @@ public sealed partial class GameClock {
             Label(83,199,$"{Rules.startAge}세의 용사, {Rules.ageLimit}세가 되기 전에 마왕을 물리치세요.",17,"FFF1DC");
             Box(84,241,456,2,"624653");
             Label(83,259,"Q  시간을 감으면 나이가 들고 이동이 느려져요.",16,"C6E6E4");
-            Label(83,293,$"J + Q  허수아비를 베며 수련하면 매년 공격력 +{Rules.attackPerYear}",16,"C6E6E4");
+            Label(83,293,$"J + Q  서쪽 수련장 안에서 허수아비를 베면 매년 공격력 +{Rules.attackPerYear}",16,"C6E6E4");
             Label(83,327,"E  모아 둔 시간으로 적의 움직임을 늦추세요.",16,"C6E6E4");
-            Label(83,377,"마을 왼쪽에서 약속을 맺고 오른쪽 길로 떠나세요.",15,"FFE1A1");
+            Label(83,377,"마을 서쪽에서 약속을 맺고 동쪽 다리로 떠나세요.",15,"FFE1A1");
         } else {
             DrawBadge(Achievements.Get("victory"),82,80);
             Label(124,83,Route=="마왕전 체험"?"마왕전 체험 완료":"모험 완료    /    "+Route,17,"FFD074");

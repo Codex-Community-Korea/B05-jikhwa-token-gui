@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor.SceneManagement;
@@ -29,13 +29,13 @@ public static class AchievementCheck {
             m.Unlocked+=Count;
             bool Got(string id)=>g.Achievements.Get(id).Unlocked;
             void Tick()=>g.Tick(.01,z,z,false,false,false,false);
-            void Npc(float x){ g.hero.position=new Vector2(x,1);g.Interact();Tick(); }
+            void Npc(float x){ g.hero.position=x==-2?GameClock.ChildSpot:x==-5?GameClock.SmithSpot:x==4?GameClock.BankSpot:GameClock.MedicSpot;g.Interact();Tick(); }
             void Kill(int room,float x){
                 g.SelectRoom(room);
                 g.Arena.Slash(r*x,r,10000);
             }
             void Win()=>Kill(6,4);
-            void Exit(float y=0){g.hero.position=new Vector2(8,y);g.Travel(1);}
+            void Exit(float y=0){g.hero.position=GameClock.Doors[g.Arena.Room==3?12:y<0?10:y>0?8:9].point;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}
             Check(m.GetAll().Length==30 && m.UnlockedCount==0 && m.CompletionRate==0,"empty profile");
             Check(Array.FindAll(m.GetAll(),v=>v.Hidden).Length==9 && m.GetByCategory(AchievementCategory.Completion).Length==1,"category and count");
             Check(m.Get("untouched").Name=="???" && m.GetHint("untouched")!=null && m.GetHint("untouched",true)==null,"masked");
@@ -44,9 +44,9 @@ public static class AchievementCheck {
             Check(Got("first_step") && DateTimeOffset.TryParse(first,out _) && counts["first_step"]==1,"timestamp");
             string token=m.RunToken;
             h.Toggle(); Check(h.Store(g,0),"hourglass save"); h.Toggle();
-            g.hero.position=new Vector2(0,-2);
+            if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);
             g.Tick(1.5,z,z,false,false,false,false);
-            g.hero.position=z;
+            if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;
             g.Tick(.55,z,r,true,false,true,false);
             g.Tick(.1,z,z,false,false,false,true);
             Check(m.TookDamage && m.Trained && m.UsedSlow && Got("scar") && Got("lesson") && Got("slow"),"hit train slow");
@@ -77,10 +77,10 @@ public static class AchievementCheck {
             Check(m.YoungestClearAge==18 && m.OldestClearAge==79,"age range");
             g.Restart(); Kill(5,3); Kill(2,3); Kill(3,4);
             Check(Got("egg") && Got("slime") && Got("archer"),"monster ids");
-            g.Restart(); Npc(-2); Npc(-5); g.hero.position=z;
+            g.Restart(); Npc(-2); Npc(-5); if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;
             g.Tick(15,z,r,true,false,true,false);
             Check(Got("master") && Got("discipline") && Got("promise") && Got("order"),"town and training");
-            Npc(-5); Kill(7,2); g.SelectRoom(1); Npc(6.35f);
+            g.hero.position=GameClock.HallExit;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);Npc(-5); Kill(7,2); g.SelectRoom(1); Npc(6.35f);
             Check(Got("warden") && Got("blade") && Got("remedy"),"equipment and quest");
             Kill(5,3);Kill(4,2);Exit();Win();
             Check(Got("dragon") && Got("golem") && Got("equipped") && m.GetEndingIds().Length==4 && !Got("five_endings") && !Got("complete"),"four endings");
@@ -97,7 +97,7 @@ public static class AchievementCheck {
             Check(!m.ReportEnding(pending,"wall"),"no premature ending");
             Win();
             Check(m.GetEndingIds().Length==0 && !m.ReportEnding(pending,"unknown") && m.ReportEnding(pending,"wall") && !m.ReportEnding(pending,"gate"),"deferred ending once");
-            g.Restart();g.hero.position=new Vector2(0,-2);g.Tick(20,z,z,false,false,false,false);
+            g.Restart();if(!g.InYard){g.hero.position=GameClock.HallDoor;g.Tick(.001,Vector2.zero,Vector2.zero,false,false,false,false);}g.hero.position=GameClock.Yard;g.TogglePractice();g.hero.position=new Vector2(0,-8);g.Tick(20,z,z,false,false,false,false);
             Check(g.HP==0 && Got("fallen") && m.FailedRuns==1,"health death");
         }finally{
             PlayerPrefs.DeleteKey(testKey);

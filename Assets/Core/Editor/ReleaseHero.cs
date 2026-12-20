@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 public static class ReleaseHero {
@@ -6,6 +6,7 @@ public static class ReleaseHero {
         BadgeCheck.Run();
         AchievementCheck.All();
         FeedbackCheck.Run();
+        StoryCheck.Run();
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
         PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
         PlayerSettings.defaultScreenWidth=1152;

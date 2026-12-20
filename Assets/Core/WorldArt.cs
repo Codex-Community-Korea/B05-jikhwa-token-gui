@@ -36,7 +36,7 @@ public sealed class WorldArt : ScriptableObject {
         if(flash) GUI.color=new Color(1,.58f,.55f,.88f);
         Center(key,p.x,p.y,height,flip);
         GUI.color=previous;
-        float top=Mathf.Max(147,p.y-height/2-10);
+        float top=p.y-height/2-10;
         GameClock.Box(p.x-24,top,48,7,"171527");
         GameClock.Box(p.x-23,top+1,46f*health,5,"FF8064");
     }

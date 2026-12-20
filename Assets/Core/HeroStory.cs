@@ -1,0 +1,236 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+public sealed partial class GameClock {
+    static readonly Dictionary<string,string> scriptLines=new Dictionary<string,string>{
+        {"intro", "용사　내가 반드시 널 쓰러뜨리겠어!|마왕　하하하! 네가 나를 쓰러뜨리기엔 10년은 이르다!|용사　10년이라고?|이야기　마왕이 사라진 자리에서 작은 모래시계가 반짝였다.|용사　그럼… 10년을 빨리감으면 되는 거 아니야?|이야기　빨리감기 히어로"},
+        {"practice", "용사　일단 저 녀석부터 이겨 보자.|주민　저 허수아비한테도 졌어?|용사　어제는 바람이 저쪽 편이었거든요.|용사　잠깐. 내가 한 살 더 먹으면…… 다들 한 살씩 더 먹는 건가?"},
+        {"train", "용사　어라? 손이 먼저 움직이네.|용사　……이 굳은살은 언제 다 박였지?"},
+        {"shop", "약사　마왕 잡으러 가는 길이면 외상은 안 돼.|용사　제가 질 것 같아요?|약사　지난번 용사는 이기고도 안 갚았어."},
+        {"slime", "용사　분명 한 마리였는데. 너도 그동안 바빴구나."},
+        {"archer", "용사　활시위 소리다. 지금 시간을 늦추면……!"},
+        {"egg", "용사　귀를 대면 안에서 톡, 톡…… 어? 나도 두드려 볼까?"},
+        {"young", "용사　껍데기가 깨졌네. 그럼 방금 내 등을 톡톡 친 게……"},
+        {"adult", "용사　저게 날개 한쪽이라고? 난 해가 진 줄 알았는데."},
+        {"stone", "골렘　통행. 불허.|용사　그쪽은 흠집도 없는데 내 이가 다 흔들리네.|용사　돌도 세월이 지나면 갈라지겠지. 그전에 다른 길부터 찾아볼까?"},
+        {"crack", "골렘　통…… 행…… 불……|용사　말할 때마다 돌가루가 떨어져. 저 금이 간 곳을 노리자."},
+        {"lesson", "용사　첫 번째. 검을 쥔 손에 힘을 좀 빼 봐.|아이　그럼 검이 날아가면요?|용사　그래서 내가 옆에 서 있는 거야.|아이　아까는 앞에 계셨잖아요.|용사　응. 나도 방금 배웠어."},
+        {"student", "용사　어디 한번 볼까?|아이　잠깐만요. 옆으로 좀 가실래요?|용사　……아직도 가끔 날아가?|아이　아뇨. 선생님이 처음 가르쳐 주신 건데 지켜야죠."},
+        {"gate", "경비병　제가 신호하면 왼쪽으로 붙으세요.|용사　이렇게?|경비병　네. 그리고 검을 쥔 손에 힘을 좀 빼시고요.|용사　……티 나냐?|경비병　저도 첫 근무 때 그랬습니다."},
+        {"stranger", "경비병　어릴 때 마을에서 뵌 적이 있습니다. 늘 검을 차고 다니셨죠.|용사　그때부터 날 알아봤어?|경비병　네. 저도 저런 검을 차면 어떤 기분일까, 매일 상상했거든요."},
+        {"elder", "용사　내가 가르쳐 준 건 딱 한 수였는데.|노인이 된 경비병　그걸로 충분했지요. 저도 아이들을 가르쳤거든요.|용사　다들 옆에 세워 놓고?|노인이 된 경비병　허허. 아주 멀찍이요."},
+        {"order", "대장장이　손 좀 펴 보게. 자루에 맞춰 볼 테니.|용사　20년 뒤에는 손도 달라질 텐데요?|대장장이　그래서 마지막 날에 한 번 더 잡아 봐야지. 꼭 오게."},
+        {"handle", "대장장이　온 김에 이거나 잡아 보게.|용사　어? 나무 막대잖아요.|대장장이　자루만 벌써 일곱 번째야. 이번 건 어떤가?|용사　……손을 펴도 손에 남아 있는 것 같아요.|대장장이　그래. 이제 여덟 번째 걸 깎을 수 있겠군."},
+        {"blade", "용사　딱 맞네요. 어떻게 아셨어요?|대장장이　……엄지 쪽이 조금 뜨는구먼.|용사　아저씨, 설마 또 20년은 아니죠?|대장장이　가죽 한 겹이면 돼, 이 녀석아."},
+        {"letter", "편지　용사에게. 자네가 이 글을 읽을 때쯤이면 나는 이곳에 없겠지.|편지　내게 허락된 시간은 그리 길지 않았네. 자네의 시간만큼은 소중히 사용하게.|편지　추신. 자루를 깎다 남은 나무로 의자를 만들었네. 그건 한 번에 잘 나왔어."},
+        {"kept", "용사　그때 감아 주신 가죽, 아직 한 번도 안 갈았어요."},
+        {"missed", "용사　마지막에 한 번 더 잡아 보기로 했는데."},
+        {"chair", "용사　……의자도 딱 맞네요."},
+        {"end0", "주민　용사님! 이제 어디로 가실 겁니까?|용사　일단 집에 가서 늦잠부터 잘래요.|주민　그다음엔요?|용사　글쎄요. 그건 자고 일어나서 정해도 되잖아요."},
+        {"end1", "주민　오늘은 몇 명이나 먹을 수 있게 구울까?|용사　한 명 더요.|주민　손님이 오니?|용사　저요. 오늘부턴 저도 여기서 저녁 먹으려고요."},
+        {"end2", "용사　여기 빵집이 하나 있었는데…… 길을 잘못 들었나?|주민　잘 찾아오셨어요. 할머니가 쓰시던 화덕이 아직 뒤에 있어요.|용사　그 화덕, 왼쪽이 좀 더 뜨겁지?|주민　어쩐지! 맨날 그쪽만 타더라니까요."},
+        {"end3", "용사　오른쪽이 마을로 가는 지름길이고, 왼쪽은……|용사　저 언덕 너머에 뭐가 있나 늘 궁금했는데.|용사　오늘은 왼쪽이다."},
+        {"end4", "용사　마을까지 걸어서 사흘이라……|이야기　용사는 모래시계에서 손을 거두었다. 잠시 바람 소리만 들렸다.|용사　그럼 노을을 세 번이나 보겠네.|이야기　용사는 모래시계를 내려놓고 천천히 마을로 돌아갔다."},
+        {"lost", "용사　한 번만 더…… 저 검을 피할 수 있다면……"},
+        {"old", "용사　……이렇게 조용한 소리였구나."},
+        {"home0", "주민　저녁 종 치면 돌아와. 네 몫까지 빵을 구워 놨으니까."},
+        {"home1", "주민　또 옛날 집으로 갔지? 우리 이사한 지가 언젠데."},
+        {"home2", "주민　경비병이 된 그 애 말이야. 첫 월급으로 온 동네에 빵을 돌렸어."},
+        {"home3", "나이 든 주민　저 문턱 좀 봐. 우리가 하도 들락거려서 가운데만 움푹 팼지 뭐야."},
+        {"home4", "용사　예전엔 저 집 앞을 지나면 꼭 밀가루가 묻었는데."},
+        {"home5", "용사　여기 누우셨구나. 저녁 종이 울리면 아직도 빵 냄새가 나는 것 같아요."},
+        {"home6", "용사　골목이 이렇게 좁았나. 여기서 술래잡기도 했는데."},
+        {"boss0", "마왕　아직도 어린애군. 내 말을 듣지 않은 모양이지?|용사　굳이 10년이나 기다릴 필요는 없잖아.|마왕　검은 제대로 쥘 줄 아느냐?|용사　네가 한 번 받아 보고 알려 줘."},
+        {"boss1", "마왕　잠깐… 정말 정확히 10년 뒤에 왔군.|용사　네가 오라며.|마왕　그게 그런 뜻이 아니었는데…|마왕　설마 오늘이 무슨 날인지 세어 본 거냐?|용사　응. 넌 왜 약속해 놓고 준비도 안 했어?"},
+        {"boss2", "마왕　제법 강해졌군. 그동안 얼마나 많은 시간을 사용한 거지?|용사　널 쓰러뜨리기에 충분한 만큼.|마왕　네가 연습한 검술쯤은 다 꿰고 있다.|용사　그럼 첫 수는 막겠네."},
+        {"boss3", "마왕　나를 쓰러뜨리기 위해 인생의 절반 이상을 사용한 건가?|용사　그 시간들이 헛되지 않았다는 걸 보여주지.|마왕　돌아가면 누가 널 알아보기나 할까?|용사　내가 알아보면 되지."},
+        {"boss4", "마왕　아직도 포기하지 않았군. 네게 남은 시간이 얼마나 된다고 생각하지?|용사　마지막 순간까지 내가 선택할 수 있어.|마왕　내가 이 자리에서 조금만 더 시간을 끌면……|용사　그래서 아까부터 말이 길었군."},
+    };
+    readonly Queue<string> speech=new Queue<string>();
+    readonly HashSet<string> heard=new HashSet<string>();
+    float automatic,letters;
+    int LineLength {
+        get {
+            var line=speech.Peek();
+            return line.Length-line.IndexOf('　')-1;
+        }
+    }
+    void RevealText(float seconds){
+        letters=Mathf.Min(LineLength,letters+seconds*32f);
+    }
+    bool pendingTrade;
+    void ClearStory(){lastPortrait=-1;pendingTrade=false;speech.Clear(); heard.Clear(); automatic=0;}
+    void Say(string line){if(speech.Count==0)letters=0;speech.Enqueue(line);}
+    void SceneText(string id){
+        foreach(var line in scriptLines[id].Split('|')) Say(line);
+    }
+    void OnceText(string id){if(heard.Add(id)) SceneText(id);}
+    void BeginStory(){Restart();SceneText("intro");automatic=3;}
+    bool Reading(bool enter,bool escape){
+        if(speech.Count==0) return false;
+        if(escape){pendingTrade=false;speech.Clear();}
+        else if(letters<LineLength){
+            if(enter)letters=LineLength;
+            else RevealText(Time.unscaledDeltaTime);
+        }
+        else if(enter || (automatic>0 && automatic<=Time.unscaledDeltaTime)){
+            letters=0;
+            speech.Dequeue();
+            if(pendingTrade && speech.Count==0){
+                pendingTrade=false;
+                if(VisitMarket()){Say((Near(banker)?"은행원":"약사")+"　"+notice);noticeTime=0;}
+            }
+            if(automatic!=0) automatic=3;
+        }
+        else if(automatic>0)automatic-=Time.unscaledDeltaTime;
+        if(speech.Count==0){automatic=0;lastPortrait=-1;}
+        return true;
+    }
+    static readonly string[] faceNames={"대장장이","아이","경비병","은행원","약사","용사","마왕","골렘","노인이 된 경비병","주민","나이 든 주민","노년의 용사"};
+    static readonly Texture2D[] portraits=new Texture2D[2];
+    int lastPortrait=-1;
+    float portraitStart;
+    void DrawStory(){
+        if(speech.Count==0)return;
+        string line=speech.Peek();
+        int split=line.IndexOf('　');
+        string who=split<0?"이야기":line.Substring(0,split);
+        string words=line.Substring(split+1);
+        int face=who=="용사" && Age>=60?11:System.Array.IndexOf(faceNames,who);
+        const int left=68;
+        Box(32,94,896,355,"0B0A205C");
+        if(lastPortrait!=face){
+            lastPortrait=face;
+            portraitStart=Time.unscaledTime;
+        }
+        if(face>=0){
+            int page=face/6;
+            if(!portraits[page])portraits[page]=Resources.Load<Texture2D>(page==0?"DialogueA":"DialogueB");
+            // Both sheets share a 512px grid with the shoulder baseline near row 478.
+            float reveal=Mathf.SmoothStep(0,1,(Time.unscaledTime-portraitStart)/.16f);
+            var tint=GUI.color;
+            GUI.color=tint*new Color(1,1,1,reveal);
+            GUI.DrawTextureWithTexCoords(new Rect(36+Mathf.Round(14*reveal),164,314,314),portraits[page],
+                new Rect(face%3/3f,(1-(face%6)/3)/2f,1f/3,.5f));
+            GUI.color=tint;
+        }
+        const int tagX=32;
+        Trim(tagX,405,who.Length*23+44,47,"292034","DBA765");
+        Label(tagX+19,411,who,21,"FFE2A4");
+        bool typing=letters<words.Length;
+        Box(601,410,314,34,"100F20E6");
+        string action=typing?"전체 보기":pendingTrade && speech.Count==1?"확인":"다음";
+        Label(615,414,"Enter   "+action+(pendingTrade?"       Esc   취소":"       Esc   건너뛰기"),15,"BFE6DD");
+        Trim(tagX,446,896,138,"19192C","D69E57");
+        var style=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,fontStyle=FontStyle.Bold};
+        if(korean)style.font=korean;
+        style.normal.textColor=new Color(1,.95f,.86f);
+        // Wrap on spaces so the last syllables of a word do not sit alone.
+        string wrapped="",row="";
+        foreach(var word in words.Split(' ')){
+            if(word.Length==0)continue;
+            string candidate=row.Length==0?word:row+" "+word;
+            if(row.Length>0 && style.CalcSize(new GUIContent(candidate)).x>885-left){
+                wrapped+=row+"\n";row=word;
+            }else row=candidate;
+        }
+        string text=wrapped+row;
+        GUI.Label(new Rect(left,470,898-left,101),typing?text.Substring(0,Mathf.Min((int)letters,text.Length)):text,style);
+        if(!typing){
+            int y=552+Mathf.RoundToInt(2*Mathf.Sin(Time.unscaledTime*4));
+            for(int i=0;i<4;i++)Box(874+i*2,y+i*2,16-i*4,2,"FFD07B");
+        }
+    }
+    static Vector2 sideGuard=>Doors[10].point+Vector2.right*1.55f;
+    bool AtGuard()=>Arena.Room==4 && SideOpen && Near(sideGuard);
+    void DrawTalkPrompt(){
+        if(InYard || Ended || Journal || Slots.Open || speech.Count>0)return;
+        Vector2 target;
+        bool letter=false;
+        if(AtGuard())target=sideGuard;
+        else if(Arena.Room!=1)return;
+        else if(Near(smith)){target=smith;letter=ForgeYear>=0 && SinceForge>=40;}
+        else if(Near(child))target=child;
+        else if(Near(banker))target=banker;
+        else if(Near(medic))target=medic;
+        else return;
+        int x=Mathf.RoundToInt(480+target.x*50);
+        int y=Mathf.RoundToInt(300-target.y*50)-88;
+        Trim(x-59,y,118,32,"171E30","FFD074");
+        Label(x-48,y+3,letter?"Enter   편지":"Enter   대화",16,"FFE29D");
+    }
+    void StoryTalk(){
+        if(InYard || Ended || Slots.Open || Journal || speech.Count>0)return;
+        if(AtGuard()){
+            Say("경비병　약속대로 옆문을 열어 뒀어요. 제 왼쪽 문으로 들어가세요.");
+            SceneText(Years>=50?"elder":"gate");
+            return;
+        }
+        if(Arena.Room!=1)return;
+        if(Near(banker) || Near(medic)){
+            if(Near(banker)){
+                Say(Deposit<0?"은행원　어서 오세요! 금화 10개를 맡기시면 10년마다 5개씩 이자가 붙습니다.":$"은행원　그동안 이자가 붙어서 지금은 금화 {Balance}개가 모였어요.");
+                Say(Deposit<0?"은행원　금화 10개를 맡기시겠어요?":"은행원　원금과 이자를 모두 찾으시겠어요?");
+            }else{
+                if(Crystal && !Reward)Say("약사　수정 동굴을 구하셨군요! 보상을 받으시겠어요?");
+                else{
+                    OnceText("shop");
+                    Say("약사　회복약 한 병에 금화 6개예요. 한 병 사시겠어요?");
+                }
+            }
+            pendingTrade=true;
+            return;
+        }
+        if(!Near(child) && !Near(smith))return;
+        int help=HelpYear,forge=ForgeYear;
+        bool got=Blade;
+        Interact();
+        if(Arena.Room!=1)return;
+        if(Near(child)){
+            if(help<0 && HelpYear>=0){
+                Say("아이　열쇠를 찾아 주셔서 고마워요! 저도 용사님처럼 되고 싶어요!");
+                Say("용사　그래? 그럼 검을 다루는 법부터 알려줄까?");
+                SceneText("lesson");
+                Say("아이　20년 뒤에는 제가 성의 옆문을 열어 드릴게요!");
+            }else if(help<0) SceneText("stranger");
+            else if(SideOpen) SceneText(Years>=50?"elder":"gate");
+            else if(Years-help>=10) SceneText("student");
+            else Say((Years<20?"아이":"경비병")+$"　오늘도 연습했어요! 옆문을 열어 드리려면 {20-Years+help}년 더 있어야 해요.");
+        }else if(Near(smith)){
+            if(forge<0){
+                Say("대장장이　최고의 검을 만들어 주지. 다만 20년 정도는 기다려야 할 걸세.");
+                Say("용사　20년이나요?");
+                SceneText("order");
+            }else if(SinceForge>=40){
+                SceneText("letter");SceneText(Blade?"kept":"missed");SceneText("chair");
+            }else if(!got && Blade) SceneText("blade");
+            else if(!got && SinceForge>=10) SceneText("handle");
+            else if(got) Say("대장장이　검은 손에 잘 맞나? 자루가 헐거워지면 언제든 가져오게.");
+            else Say($"대장장이　아직 담금질 중이네. {20-SinceForge}년 뒤에 다시 오게.");
+        }
+        
+    }
+    static readonly string[] endingsText={"젊은 영웅","황금기의 영웅","세월의 영웅","마지막 모험","마지막 한 해"};
+    public static int StoryIndex(int age)=>age<30?0:age<50?1:age<70?2:age<79?3:4;
+    void StoryEvents(int from,int trainingBefore){
+        int room=Arena.Room;
+        if(VictoryAge>0){
+            Say("마왕　그날…… 널 그냥 두고 가는 게 아니었는데.");
+            if(VictoryAge==28) Say("용사　그러게. 11년이라고 하지 그랬어.");
+            int n=StoryIndex(VictoryAge);
+            Say("에필로그　"+endingsText[n]);SceneText("end"+n);
+            Say("모험 기록　"+Years+"년 경과    남은 수명 "+(Rules.ageLimit-VictoryAge)+"년    공격 "+Attack+"    속도 "+Speed+"%    처치 "+Kills);
+        }else if(Ended)SceneText(HP<=0?"lost":"old");
+        else if(room==6 && from!=6){
+            
+            SceneText("boss"+(Age<28?0:Age==28?1:Age<50?2:Age<70?3:4));
+        }else if(room==1){
+            if(from!=1)OnceText("home"+Mathf.Min(6,Years/10));
+            if(Training>trainingBefore)OnceText("train");
+        }else if(room==2 && Arena.Count(2)>1) OnceText("slime");
+        else if(room==3 && Arena.Count(3)>0) OnceText("archer");
+        else if(room==4 && Arena.Count(4)>0) OnceText(Arena.Cracked?"crack":"stone");
+        else if(room==5 && Arena.Count(5)>0) OnceText(Arena.Adult?"adult":Arena.Hatched?"young":"egg");
+    }
+}
+

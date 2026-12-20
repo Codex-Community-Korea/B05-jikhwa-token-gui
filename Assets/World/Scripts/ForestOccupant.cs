@@ -4,7 +4,7 @@ namespace FastForwardHero.World
 {
     public sealed class ForestOccupant : MonoBehaviour
     {
-        public enum Form { Slime, Egg, Dragon }
+        public enum Form { Slime, Egg, Dragon, Hatchling }
 
         public string Id { get; private set; }
         public Form Appearance { get; private set; }

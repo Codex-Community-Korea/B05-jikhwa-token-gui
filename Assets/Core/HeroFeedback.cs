@@ -60,25 +60,30 @@ public sealed class HeroFeedback : MonoBehaviour {
         GUI.depth=-12;
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
+        var view=GUI.matrix;
+        game.BeginField();
         foreach(var v in vanishing) Animate(HeroFX.Kind.Vanish,v.at,96,v.born+.42f,.42f);
         if(!game.Ended){
             if(bossEnd>clock && game.Arena.Phase==PracticeArena.Pattern.Watch)
                 Animate(HeroFX.Kind.Boss,game.Arena.BossPoint+Vector2.down*92,84,bossEnd,.6f);
             Animate(HeroFX.Kind.Heal,game.HeroPoint,96,healEnd,.72f);
             Animate(HeroFX.Kind.PowerUp,game.HeroPoint+Vector2.down*26,104,powerEnd,.8f);
+            EndField(view);
             if(red>0 || game.Slowing || roomTime>0){
                 string c=red>0?"FF715F":game.Slowing?"63DFEB":"FFE0A4";
                 Box(31,92,898,3,c); Box(31,508,898,3,c); Box(31,93,3,416,c); Box(926,93,3,416,c);
             }
+            game.BeginField();
             foreach(var h in hits){
                 float t=(clock-h.born)/.55f;
                 var p=h.at;
                 if(t<.44f) HeroFX.Draw(HeroFX.Kind.Impact,p,80,Mathf.Min(7,(int)(t*8/.44f)));
-                float y=Mathf.Max(147,p.y-36-30*t);
+                float y=Mathf.Max(147+game.Scroll.y,p.y-36-30*t);
                 string value=h.damage==0?"방어":"-"+Mathf.Abs(h.damage);
                 Label(p.x-12,y+2,value,19,"191529");Label(p.x-13,y,value,19,h.damage==0?"8DE9FF":h.damage<0?"FF8064":"FFED95");
             }
         }
+        EndField(view);
         if(awardTime>0){
             float x=628+315*Mathf.Clamp01(1-awardTime*6);
             float y=game.VictoryAge>0 ? 26 : 451;

@@ -638,7 +638,7 @@ Transform:
   m_GameObject: {fileID: 482531287}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 41.38202, y: -17.996624, z: 0}
+  m_LocalPosition: {x: 41.375, y: -18.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -775,7 +775,7 @@ Transform:
   m_GameObject: {fileID: 749304242}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37.619995, y: -23.054497, z: 0}
+  m_LocalPosition: {x: 37.625, y: -23.0625, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1880,6 +1880,7 @@ MonoBehaviour:
   world: {fileID: 761378769}
   slimePrefab: {fileID: 1898794273194327709, guid: a89813673f2d943cea50b12d4dd6c85b, type: 3}
   eggPrefab: {fileID: 7287527275162848760, guid: ebb4aa618c4b64f5d89405bfbaa4117d, type: 3}
+  hatchlingPrefab: {fileID: 7287527275162848760, guid: 7a7cdb93aa1d4cb6a77784e8f8964d6a, type: 3}
   dragonPrefab: {fileID: 4711953061899258627, guid: 4ad9dbc7e217e43308b4141016870774, type: 3}
   slimeSpawns:
   - {fileID: 185046406}

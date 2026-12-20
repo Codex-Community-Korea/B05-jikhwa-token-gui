@@ -9,7 +9,8 @@ public static class MacPlay{
   art.images=Directory.GetFiles("Assets/World/Art","*.png").OrderBy(f=>f).Select(f=>AssetDatabase.LoadAssetAtPath<Texture2D>(f)).ToArray();
   EditorUtility.SetDirty(art);AssetDatabase.SaveAssets();
   BadgeCheck.Run();
-  HeroCheck.Run();
+  AchievementCheck.All();
+  StoryCheck.Run();
   FeedbackCheck.Run();
   UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
   PlayerSettings.companyName="HeroTeam";PlayerSettings.productName="Fast Forward Hero Mac";

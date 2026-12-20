@@ -9,6 +9,8 @@ namespace FastForwardHero.World
         [SerializeField] private WorldView world;
         [SerializeField] private ForestOccupant slimePrefab;
         [SerializeField] private ForestOccupant eggPrefab;
+        private const int AdultYear = WorldProgress.DragonHatchYear + 10;
+        [SerializeField] private ForestOccupant hatchlingPrefab;
         [SerializeField] private ForestOccupant dragonPrefab;
         [SerializeField] private Transform[] slimeSpawns = new Transform[WorldProgress.SlimeLimit];
         [SerializeField] private Transform eggSpawn;
@@ -72,9 +74,18 @@ namespace FastForwardHero.World
             }
 
             if (progress.DragonAlive)
-                EnsureOccupant(WorldProgress.DragonId, progress.DragonHatched ? dragonPrefab : eggPrefab,
-                    progress.DragonHatched ? dragonSpawn : eggSpawn,
-                    progress.DragonHatched ? ForestOccupant.Form.Dragon : ForestOccupant.Form.Egg);
+            {
+                bool adult = IsAdult(progress);
+                EnsureOccupant(WorldProgress.DragonId,
+                    adult ? dragonPrefab : progress.DragonHatched ? hatchlingPrefab : eggPrefab,
+                    adult ? dragonSpawn : eggSpawn,
+                    adult ? ForestOccupant.Form.Dragon : progress.DragonHatched ? ForestOccupant.Form.Hatchling : ForestOccupant.Form.Egg);
+            }
+        }
+
+        private bool IsAdult(WorldProgress progress)
+        {
+            return progress.DragonHatched && (!hatchlingPrefab || progress.ElapsedYears >= AdultYear);
         }
 
         private void RestorePositions()
@@ -88,7 +99,7 @@ namespace FastForwardHero.World
             }
             if (world.Progress.DragonAlive)
             {
-                Transform anchor = world.Progress.DragonHatched ? dragonSpawn : eggSpawn;
+                Transform anchor = IsAdult(world.Progress) ? dragonSpawn : eggSpawn;
                 occupants[WorldProgress.DragonId].transform.SetPositionAndRotation(anchor.position, anchor.rotation);
             }
         }

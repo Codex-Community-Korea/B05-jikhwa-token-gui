@@ -111,7 +111,7 @@ namespace FastForwardHero.World
             map = destination;
             bool inRuins = ruins && map == ruins.Map;
             transform.localScale = Vector3.one * (inRuins ? 1.5f : 1f);
-            if (cameraRig) cameraRig.CellSize = inRuins ? 3 : 1;
+            if (cameraRig) cameraRig.CellSize = inRuins ? 3 : map == forestMap ? 2 : 1;
             if (cameraRig)
                 cameraRig.SetMap(map);
         }
@@ -272,6 +272,11 @@ namespace FastForwardHero.World
             point.x = Mathf.Clamp(point.x, 18, pixels.width - 18);
             point.y = Mathf.Clamp(point.y, 23, pixels.height - 3);
             float x = Mathf.Round(point.x), y = Mathf.Round(point.y);
+            if (map == forestMap)
+            {
+                x = 2 * Mathf.Round(x / 2);
+                y = 2 * Mathf.Round(y / 2);
+            }
             var local = new Vector3(x - map.sprite.pivot.x, pixels.height - y - map.sprite.pivot.y, 0);
             transform.position = map.transform.TransformPoint(local / map.sprite.pixelsPerUnit);
             area.sprite = map == forestMap ? forestLabel : ruins && map == ruins.Map ? castle :
