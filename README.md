@@ -43,3 +43,9 @@ Unity Hub에서 저장소 최상위 폴더를 열고 Assets/Main.unity를 실행
 ### 빌드
 
 Windows Build Support 설치 후 Unity 배치 모드에서 `-executeMethod ReleaseHero.Build`를 호출하면 검사 후 프로젝트 상위 Windows 폴더에 64비트 실행판을 만듭니다. 사계절 통합판의 검사 514건이 통과했습니다.
+
+### 이전 화면 검사 기록
+
+자동 재생 프롤로그와 사계절 통합 이전의 화면 185장입니다. 무손실 WebP로 보관했습니다. 현재 실행판과 배경 및 조작 표시가 다릅니다.
+
+[마을과 숲](Docs/HeroArt/ScreenChecks/Screens-1.zip) · [성채와 둥지, 동굴](Docs/HeroArt/ScreenChecks/Screens-2.zip) · [주민과 실내, 동료](Docs/HeroArt/ScreenChecks/Screens-3.zip) · [시간과 출입구](Docs/HeroArt/ScreenChecks/Screens-4.zip) · [대화와 메뉴](Docs/HeroArt/ScreenChecks/Screens-5.zip)
