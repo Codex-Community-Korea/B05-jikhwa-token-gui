@@ -20,7 +20,7 @@ public sealed partial class GameClock {
         }
     }
     public static readonly Door[] Doors={
-        new Door(1,2,.715f,.49f,"이끼 숲"),
+        new Door(1,2,.5f,.5f,"이끼 숲"){point=new Vector2(FieldLimit(1).x,1.2f)},
         new Door(2,1,.135f,.802f,"해뜰 마을"),
         new Door(2,7,.687f,.655f,"수정 동굴"),
         new Door(2,5,.913f,.217f,"용의 둥지"),
@@ -57,7 +57,10 @@ public sealed partial class GameClock {
         if(Arena.Room==1 && Vector2.Distance(p,InYard?HallExit:HallDoor)<.8f){
             SwitchHall();
         }else{
-            if(InYard || !FindDoor(out var d) || Locked(d) || Vector2.Distance(p,d.point)>.85f)return false;
+            if(InYard || !FindDoor(out var d) || Locked(d))return false;
+            if(d.room==1 && d.to==2){
+                if(p.x<d.point.x-.08f || Mathf.Abs(p.y-d.point.y)>.95f)return false;
+            }else if(Vector2.Distance(p,d.point)>.85f)return false;
             Travel();
         }
         arrivalPoint=hero.position;
@@ -96,7 +99,7 @@ public sealed partial class GameClock {
             if(d.room!=Arena.Room)continue;
             var p=Pixel(d.point);
             float side=d.point.x>0?-1:1;
-            Board(p+new Vector2(side*93,19),d.label,-1,Locked(d));
+            Board(p+new Vector2(side*93,d.room==1?-18:19),d.label,-1,Locked(d));
             for(int i=0;i<5;i++)Box(p.x-9+i*4,p.y+18+Mathf.Min(i,4-i)*3,4,4,Locked(d)?"CA7562":"FFE18B");
             if(d.label=="약속의 옆문" && SideOpen)AgeSprite("NpcGuard",Years>=50?2:0,Pixel(sideGuard).x,p.y-8,54);
         }

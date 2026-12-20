@@ -10,6 +10,8 @@ public class TitleProof : MonoBehaviour{
   yield return null;
   if(PlayNow){
    var g=FindAnyObjectByType<GameClock>();g.Restart();
+   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-eastRoad")>=0)
+    g.hero.position=GameClock.Doors[0].point+Vector2.left*4f;
    if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-walkGrass")>=0){
     for(int i=0;i<30;i++){
      g.KeyboardTick(2.1f/(30*g.MoveSpeed),Vector2.right,Vector2.zero,false,false,false,false);

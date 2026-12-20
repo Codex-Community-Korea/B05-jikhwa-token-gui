@@ -96,11 +96,18 @@ public static class HeroCheck {
     g.Tick(2,Vector2.up,z,false,true,false,false);
     Check(a.Room==4 && Mathf.Abs(g.hero.position.y-point.y)<.05f,"locked castle threshold "+gate);
   }
-  g.Restart();g.hero.position=GameClock.Doors[0].point+Vector2.left*1.4f;
-  g.Tick(.4,r,z,false,false,false,false);
-  Check(a.Room==2,"bridge automatic travel");
+  g.Restart();
+  WalkStraight(new Vector2(7.5f,.3f),r,4);
+  Check(a.Room==1,"east bridge remains in village");
+  WalkStraight(new Vector2(18.5f,1.2f),r,2.3f);
+  Check(a.Room==1,"stay in town until map edge");
+  g.Tick(.12,r,z,false,false,false,false);
+  Check(a.Room==2,"east edge automatic travel");
   g.Tick(.1,z,z,false,false,false,false);
   Check(a.Room==2,"no return on arrival");
+  g.hero.position=GameClock.Doors[1].point;
+  g.Tick(.01,Vector2.left,z,false,false,false,false);
+  Check(a.Room==1 && g.hero.position.x>19 && GameClock.OnRoad(g.hero.position),"forest returns on east road");
   g.Restart();g.hero.position=new Vector2(0,1);
   g.Tick(6,z,z,false,false,false,false);
   Check(!g.ArrowPractice && g.HP==100,"village safe by default");

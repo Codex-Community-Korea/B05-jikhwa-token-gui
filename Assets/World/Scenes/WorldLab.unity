@@ -2486,7 +2486,7 @@ MonoBehaviour:
   cameraRig: {fileID: 1151017652}
   forestLabel: {fileID: 21300000, guid: b46bd70e893a3432386d26e14331696e, type: 3}
   forestEntry: {x: 247.284, y: -34.581753}
-  villageEntry: {x: 37.25, y: 0.625}
+  villageEntry: {x: 86.5, y: 3.5}
   ruins: {fileID: 1758654144}
   forestRuinsExit: {x: 402.989, y: 33.052624}
   mapLayoutScale: 2

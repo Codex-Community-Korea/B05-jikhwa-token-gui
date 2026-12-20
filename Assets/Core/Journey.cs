@@ -53,7 +53,7 @@ public sealed partial class GameClock
                 if(Near(medic)) return Crystal&&!Reward?"Enter   수정 동굴 보상 받기":"Enter   회복약 구입   금화 6개    /    의뢰   수정 수호자 처치";
                 if(Near(smith)) return ForgeYear>=0 && SinceForge>=40?"Enter   대장장이의 편지":Blade?$"명검 장착 중   +{Rules.bladeBonus}":ForgeYear<0?"Enter   검 맡기기    /    20년 후 수령":SinceForge>=40?"문을 닫은 대장간":SinceForge>=20?$"Enter   명검 받기    /    {40-SinceForge}년 뒤 소멸":$"명검 완성까지 {20-SinceForge}년";
                 if(Near(child)) return HelpYear<0 && Years<20?"Enter   꼬마의 열쇠 찾아주기":"Enter   대화하기";
-                return "북쪽 은행    남서쪽 대장간    서쪽 수련장    남동쪽 약사    동쪽 다리로 이동";
+                return "북쪽 은행    남서쪽 대장간    서쪽 수련장    남동쪽 약사    동쪽 끝 → 숲";
             case 7: return Crystal?"별빛 수정 획득! 마을 약사에게 보상을 받으세요.":"수호자가 빛나면 고리 모양 탄막을 피하세요. 왼쪽은 이끼 숲입니다.";
             case 2: return $"슬라임은 {Rules.splitEvery}년마다 분열합니다. 동쪽 동굴은 수정 동굴, 북동쪽 아치는 용의 둥지입니다.";
             case 5: return $"알은 {Rules.startAge+Rules.hatchYear}세에 부화하고 {Rules.startAge+Rules.adultYear}세에 성체가 됩니다. 북동쪽 아치에서 성으로 이동하세요.";

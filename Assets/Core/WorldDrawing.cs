@@ -52,7 +52,7 @@ public sealed partial class GameClock {
     }
     bool mapOpen,showFuture;
     static readonly string[] districts={"Village","Castle","Gate","Plaza","Wall","Hill","House","River","ForestLabel"};
-    static readonly Vector2[] pins={new Vector2(1311,1060),new Vector2(1310,302),new Vector2(1310,506),new Vector2(1200,980),new Vector2(102,552),new Vector2(1727,720),new Vector2(1010,1630),new Vector2(2030,1014),new Vector2(2730,920)};
+    static readonly Vector2[] pins={new Vector2(1311,1060),new Vector2(1310,302),new Vector2(1310,506),new Vector2(1200,980),new Vector2(102,552),new Vector2(1727,720),new Vector2(1010,1630),new Vector2(2030,1014),new Vector2(2778,968)};
     int district;
     void DrawAtlas(){
         Box(0,0,960,600,"100E1BF8");
