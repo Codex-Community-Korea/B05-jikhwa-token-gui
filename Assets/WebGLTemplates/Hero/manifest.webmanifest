@@ -1,0 +1,14 @@
+{
+  "name": "빨리감기 히어로",
+  "short_name": "빨리감기",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b1326",
+  "theme_color": "#1b1326",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

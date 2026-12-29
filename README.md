@@ -6,41 +6,61 @@
 |---|---|---|
 | B조 | B05 | 직화토큰구이 |
 
-이 저장소에 팀의 게임 소스를 올려 주세요.
+## 빨리감기 히어로 · Windows와 Mac 통합판
 
-## 빨리감기 히어로
+18세에 모험을 시작해 80세가 되기 전에 마왕을 쓰러뜨리는 2D 액션 RPG입니다. 두 실행판은 같은 게임 소스와 에셋을 사용합니다.
 
-18세에 시작해 80세가 되기 전에 마왕을 쓰러뜨리는 키보드 전용 2D 액션 RPG입니다. 시간을 감을수록 이동이 느려지고, 허수아비를 베면서 보낸 해에만 공격력이 오릅니다.
+웹 버전은 설치 없이 PC와 모바일 브라우저에서 실행됩니다. 빌드와 공개 방법은 [웹 배포 안내](Docs/Deploy.md)에 있습니다. 아래의 Windows와 Mac 파일은 이전 버전이며, 웹 버전에서 추가한 기능이 없습니다.
 
-### 실행
+| 내려받기 | 실행 방법 | 파일 검증 |
+|---|---|---|
+| [Windows 64비트](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-village-integration/Releases/FastForwardHero-Windows.zip) | 새 폴더에 압축을 모두 풀고 **FastForwardHero.exe**를 실행하세요. 데이터 폴더와 DLL을 함께 두세요. | [SHA-256](Releases/FastForwardHero-Windows.sha256) |
+| [Mac](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-village-integration/Releases/HeroMac.zip) | 압축을 풀고 **HeroMac.app**을 실행하세요. | [SHA-256](Releases/HeroMac.sha256) |
 
-1. Unity Hub에서 이 저장소의 최상위 폴더를 프로젝트로 추가합니다. 사용한 버전은 Unity 6000.3.28f1입니다.
-2. Assets/Main.unity를 열고 Play를 누릅니다. Windows에서는 맑은 고딕을 사용합니다.
-3. Enter로 시작합니다. 첫 자리에서 Q와 오른쪽 방향키를 5초간 누르면 28세, 공격력 30, 이동 90%, 감속 10초가 됩니다.
-4. 마을 왼쪽에서 검을 맡기거나 꼬마를 돕고, 오른쪽 이끼 숲과 용의 둥지를 지나 성으로 갑니다. 외벽은 처음부터, 정문은 30년 뒤 골렘을 쓰러뜨리면, 옆문은 꼬마를 돕고 20년이 지나면 열립니다.
+[이전 버전 프롤로그 영상](Releases/Hero-Prologue.mp4) · [플레이 안내](Docs/MacPlaytest/PLAY.md) · [변경 기록](Assets/World/PlanAdditions.md)
+
+### 조작법
+
+웹 버전 기준입니다. 이동은 왼손 WASD, 공격과 구르기는 오른손 J와 K로 합니다. 방향키, Z, Space도 그대로 쓸 수 있습니다. 새 게임에서 프롤로그가 자동 재생되며 J로 다음 장면을 보고 K로 건너뜁니다. 첫 시간 이동은 Q로 열고 1년 뒤를 선택한 후 J로 확정하세요.
 
 | 입력 | 동작 |
 |---|---|
-| WASD / 방향키 / J | 이동 / 지정 방향 연속 공격 / 전방 공격 |
-| Space / H | 구르기 / 회복약 |
-| Q / E | 1초당 2년 감기 / 축적한 시간으로 적과 투사체를 25% 속도로 감속 |
-| Enter / Tab | 대화 또는 확인 / 모험 수첩 |
-| F / Esc | 모래시계 열기·닫기 / 취소 |
-| C / R | 시작·패배 화면에서 자동 저장 복원 / 승패 화면에서 재시작 |
-| M | 음악과 효과음 함께 음소거 또는 해제 |
+| WASD / 방향키 | 이동, 방향 선택 |
+| J / Z | 바라보는 방향으로 공격, 대화, 건물 입장, 메뉴 확인 |
+| X | 일시정지. 저장 및 불러오기, 키 설명, 설정, 타이틀 선택. 메뉴에서는 취소 |
+| K / Space | 구르기. 메뉴와 대화에서는 K가 뒤로 또는 건너뛰기. 구르기 종료 후 0.25초 안에 J를 새로 누르면 지나온 길을 따라 검기가 발동 |
+| Q | 좌우로 계절, 위아래로 연도 선택(누르고 있으면 빠르게). J로 확정하고 K로 취소. 전환 장면에서 J를 누르고 있으면 빨라짐 |
+| E / H | 감속 / 회복약 |
+| Tab / F1 | 수첩과 지도 / 도움말 |
+| F | 저장 및 불러오기. 자동 저장 한 칸과 수동 저장 세 칸 지원 |
+| M / F11 또는 P | 소리 / 전체화면 전환 |
 
-모래시계에서 위아래로 슬롯, 좌우로 저장·불러오기를 선택합니다. 하단의 23세와 60세 마왕전 체험은 영구 업적에서 제외됩니다. 업적은 수동 슬롯 3칸과 지역별 자동 저장에서 분리됩니다.
+휴대폰에서는 가로 화면 왼쪽에 십자 패드, 오른쪽에 둥근 버튼이 나타납니다. 창이나 탭을 벗어나면 전투가 자동으로 일시정지됩니다.
 
-### 통합 범위
+### 탐험과 성장
 
-- Assets/Core/Resources/FastForwardBalance.asset에서 v1.0 전투 수치를 조절합니다. 용은 20년 뒤 부화해 40년 뒤 성장합니다. 마왕 체력은 1,000입니다.
-- Assets/Core/Resources/HeroAchievements.asset에 일반 20개, 히든 9개, 최종 1개를 등록했습니다. 엔딩 분류는 연령과 진입로를 조합한 임시 규칙입니다.
-- HeroScore와 HeroAudio는 직접 합성한 배경음 4곡과 효과음 14종을 재생합니다. 지역 이동 시 음악이 교차하고 감속과 메뉴에 따라 음향이 변합니다.
-- HeroFeedback은 기존 판정에서 타격 불꽃과 실제 피해량, 방어, 피격과 감속 표시, 업적 알림을 그립니다. 팀 UI에서 업적 알림을 맡게 되면 HeroAudio의 OnAward에서 임시 알림 호출을 제거해 중복을 피하세요.
-- 현재 그래픽은 Core의 임시 표현입니다. 별도 World 프리팹, 최종 업적 목록 화면과 엔딩 연출은 이 브랜치에 없습니다. 골렘 공격력은 설정만 있고 공격 동작은 미구현입니다.
+- 나이에 따라 검술이 바뀝니다. 청년(18~37세)은 공격과 구르기가 빠르고, 장년(38~57세)은 칼끝이 멀리 닿으며 구른 뒤 검기가 1.5배, 노년(58세부터)은 느린 대신 3연타 마지막 피해가 3배입니다.
+- 광장에는 정해진 나이에만 만날 수 있는 다섯 사람이 찾아옵니다. 시간을 감기 전에 Q 창에서 누구를 놓치는지 확인하세요. 만나면 모험 내내 쓰는 선물을 받습니다.
+- 젊은 나이로 이길수록 등급이 높습니다(22세 이하 S, 29세 이하 A, 49세 이하 B, 69세 이하 C). 결과 화면과 타이틀에 다음 목표가 나옵니다.
+- 수련장 안에서 Q로 보낸 해마다 공격력이 1 오릅니다. 적을 처치하면 공격력이 0.1씩 오르고 금화 보상이 표시됩니다. 시간 이동을 확정하면 해당 시점에 등장 가능한 일반 몬스터가 다시 나타납니다.
+- 이끼 숲 북동쪽 돌계단 위에서 치유초를 찾아 마을 광장의 부상 기사에게 직접 전달하세요. 기사가 동행하며 활로 적을 자동 공격합니다.
+- 광장 남쪽 떡집은 30년 후 약초상으로 바뀝니다. 주민 집 14곳에서는 J로 문을 두드릴 수 있습니다.
+- 성문의 골렘은 가까이 가면 땅을 내리치고(피해 25), 중간 거리에서는 바위를 던집니다(피해 15). 붉은 원을 벗어나거나 구르기로 피하세요.
+- 쓰러지면 바로 다시 도전을 눌러 마지막 자동 저장에서 이어 할 수 있습니다.
+- 왼쪽 성루에는 해골 궁수 세 명이 있습니다. 마왕성 안에서는 왕좌에 다가가면 전투가 시작됩니다. 승리 후에는 왕궁에서 보물을 열고 동료들에게 인사한 뒤 남쪽 문으로 나갈 수 있습니다.
 
-### 검증과 빌드
+### 빌드
 
-Unity의 배치 모드에서 -executeMethod ReleaseHero.Build를 호출하면 기존 기능 129건, 업적 63건, 사운드·타격 21건을 검사하고 프로젝트 상위의 Windows 폴더에 64비트 Mono 실행본을 만듭니다. 저장되지 않은 장면이 없는 별도 작업 사본에서 실행하세요. Windows Build Support가 필요합니다. 실행 파일과 Unity 캐시는 저장소에 포함하지 않습니다. WebGL 실기 검증은 남아 있습니다.
+Unity 6000.3.28f1에서 저장소 최상위 폴더를 열고 Assets/Main.unity를 실행합니다. 배치 모드에서 각 메서드가 검사를 실행한 뒤 빌드합니다. Windows와 Mac에는 WorldLab 장면이 함께 들어갑니다.
 
-[밸런스 구조](Docs/Balance-v1.md) · [업적과 UI 연결](Docs/Achievements.md) · [통합 검사 결과](Docs/Integration-tests.txt)
+| 대상 | Unity 배치 모드 인자 | 결과물 |
+|---|---|---|
+| Windows x64 · Windows Build Support (Mono) | `-buildTarget Win64 -executeMethod ReleaseHero.Build` | `../Windows/FastForwardHero.exe` 및 동일 폴더의 런타임 파일 |
+| 웹 · Web Build Support | `-buildTarget WebGL -executeMethod ReleaseWeb.Build` | `Build/Web` · [상세 안내](Docs/Deploy.md) |
+| Mac | `-buildTarget StandaloneOSX -executeMethod MacPlay.Build` | `Build/HeroMac.app` |
+
+### 이전 화면 검사 기록
+
+자동 재생 프롤로그와 사계절 통합 이전의 화면 185장입니다. 무손실 WebP로 보관했습니다. 현재 실행판과 배경 및 조작 표시가 다릅니다.
+
+[마을과 숲](Docs/HeroArt/ScreenChecks/Screens-1.zip) · [성채와 둥지, 동굴](Docs/HeroArt/ScreenChecks/Screens-2.zip) · [주민과 실내, 동료](Docs/HeroArt/ScreenChecks/Screens-3.zip) · [시간과 출입구](Docs/HeroArt/ScreenChecks/Screens-4.zip) · [대화와 메뉴](Docs/HeroArt/ScreenChecks/Screens-5.zip)

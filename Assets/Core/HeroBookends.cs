@@ -1,46 +1,75 @@
 ﻿using UnityEngine;
 public sealed partial class GameClock {
-    static Texture2D dusk,dawn,portrait;
-    void DrawBookend(bool won){
-        if(!dusk) dusk=Resources.Load<Texture2D>("HeroUI/Dusk");
+    static Texture2D dusk,dawn;
+    // The younger the winner, the better the rank. The next goal is always one step away.
+    static readonly int[] rankAges={22,29,49,69};
+    static readonly string[] rankNames={"S","A","B","C","D"};
+    static readonly string[] rankTitles={"시간을 앞지른 영웅","젊은 영웅","황금기의 영웅","세월의 영웅","마지막 모험"};
+    static readonly string[] rankColors={"FFD774","8EE6A8","7FC8F5","C9A6F0","E8A07C"};
+    bool newBest;
+    public static int RankOf(int age){
+        int i=0;
+        while(i<rankAges.Length && age>rankAges[i])i++;
+        return i;
+    }
+    public static string NextGoal(int best){
+        int rank=RankOf(best);
+        return rank>0?$"{rankAges[rank-1]}세 이하로 이겨서 {rankNames[rank-1]}등급":
+            best>Rules.startAge?$"{best-1}세에 이겨서 기록 깨기":"가장 젊은 기록! 인연 다섯 명 모두 만나기";
+    }
+    void DrawVictory(){
         if(!dawn) dawn=Resources.Load<Texture2D>("HeroUI/Dawn");
-        if(!portrait) portrait=Resources.Load<Texture2D>("HeroUI/Hero");
-        GUI.DrawTexture(new Rect(0,0,960,600),won?dawn:dusk);
+        GUI.DrawTexture(ScreenRect,dawn,ScaleMode.ScaleAndCrop);
+        WorldArt.Center("DemonKingFallen",842,386,109);
         Box(699,447,76,6,"100E1B");
-        GUI.DrawTexture(new Rect(655,294,160,160),portrait);
+        DrawHero(new Rect(655,294,160,160),AgeLook(Age),Vector2.right,IdlePose(Time.unscaledTime));
         Trim(48,52,526,381,"211E2B");
-        if(!won){
-            Glyph(false,35,23,56,58,82,81,32);
-            Label(122,84,"해뜰 마을     /     모험의 시작",17,"FFD074");
-            Label(83,128,"빨리감기 히어로",43,"6A4547");
-            Label(80,124,"빨리감기 히어로",43,"FFE1A1");
-            Label(83,199,$"{Rules.startAge}세의 용사, {Rules.ageLimit}세가 되기 전에 마왕을 물리치세요.",17,"FFF1DC");
-            Box(84,241,456,2,"624653");
-            Label(83,259,"Q  시간을 감으면 나이가 들고 이동이 느려져요.",16,"C6E6E4");
-            Label(83,293,$"J + Q  허수아비를 베며 수련하면 매년 공격력 +{Rules.attackPerYear}",16,"C6E6E4");
-            Label(83,327,"E  모아 둔 시간으로 적의 움직임을 늦추세요.",16,"C6E6E4");
-            Label(83,377,"마을 왼쪽에서 약속을 맺고 오른쪽 길로 떠나세요.",15,"FFE1A1");
-        } else {
-            DrawBadge(Achievements.Get("victory"),82,80);
-            Label(124,83,Route=="마왕전 체험"?"마왕전 체험 완료":"모험 완료    /    "+Route,17,"FFD074");
-            Label(80,126,"마왕을 쓰러뜨렸다!",35,"FFE1A1");
-            Label(83,191,$"승리 {VictoryAge}세       최연소 {BestAge}세       훈련 {Training}년",18,"FFF1DC");
-            Box(84,236,456,2,"624653");
-            Label(83,252,"경로별 최연소 기록",16,"8EF3EE");
-            for(int n=0;n<paths.Length;n++){
-                int y=290+n*37;
-                if(paths[n]==Route) Box(80,y-2,462,34,"443046");
-                Label(94,y,paths[n],16,"FFF1DC");
-                Label(412,y,records[n]>0?records[n]+"세":"미달성",16,"FFD074");
+        DrawBadge(Achievements.Get("victory"),82,72);
+        Label(124,75,Route=="마왕전 체험"?"마왕전 체험 완료":"모험 완료    /    "+Route,17,"FFD074");
+        Label(80,108,"마왕을 쓰러뜨렸다!",30,"FFE1A1");
+        int rank=RankOf(VictoryAge);
+        Trim(80,158,156,92,"30283F","CA9557");
+        CenterText(158,195,VictoryAge+"세",44,"FFF1DC");CenterText(158,234,"승리 나이",14,"C7C0D6");
+        Trim(246,158,92,92,"30283F",rankColors[rank]);
+        CenterText(292,195,rankNames[rank],48,rankColors[rank]);CenterText(292,234,"등급",14,"C7C0D6");
+        Label(354,162,rankTitles[rank],18,rankColors[rank]);
+        Label(354,191,newBest?"최연소 신기록!":$"최연소 기록  {BestAge}세",17,newBest && Mathf.Repeat(Time.unscaledTime,1)<.6f?"FFFBD8":"FFD074");
+        Label(354,220,$"만난 인연  {BondCount} / {BondTotal}",17,"9EE8CD");
+        // Every rank on the hero's whole life, with this win and the best one marked.
+        const int left=84,wide=456;
+        float At(int age)=>Mathf.Round(wide*Mathf.Clamp01((age-Rules.startAge)/(float)Rules.Lifetime));
+        Box(left-3,268,wide+6,22,"0C0B16");
+        for(int i=0;i<rankNames.Length;i++){
+            float x=i==0?0:At(rankAges[i-1]+1),end=i<rankAges.Length?At(rankAges[i]+1):wide;
+            Box(left+x,271,end-x-1,16,rankColors[i]+(i==rank?"FF":"70"));
+            CenterText(left+(x+end)/2,279,rankNames[i],13,"241629");
+        }
+        if(BestAge>0 && BestAge!=VictoryAge)Box(left+At(BestAge)-1,265,3,28,"FFFFFF");
+        Box(left+At(VictoryAge)-3,263,7,32,"2A2030");Box(left+At(VictoryAge)-1,265,3,28,"FFD774");
+        Label(left,300,"다음 도전",16,"FFCC74");Label(left+82,300,NextGoal(BestAge),16,"8EF3EE");
+        Box(84,332,456,2,"624653");
+        Label(84,341,"길별 최연소 기록",14,"C7C0D6");
+        for(int n=0;n<paths.Length;n++){
+            int x=84+n%2*230,y=366+n/2*30;
+            if(paths[n]==Route)Box(x-4,y-3,222,27,"443046");
+            Label(x+4,y,paths[n],15,"FFF1DC");
+            Label(x+150,y,records[n]>0?records[n]+"세":"미달성",15,"FFD074");
+        }
+        Label(53,447,$"왕실의 보물 포함   금화 {Gold:N0}     공격력 {AttackText}     처치 {Kills}",16,"FFE1A1");
+        for(int i=0;i<resultNames.Length;i++){
+            var area=new Rect(50+i*226,482,212,52);
+            bool active=cursor==i,hover=area.Contains(Event.current.mousePosition);
+            Trim((int)area.x,(int)area.y,212,52,active?"FFCA68":"211E2B",active || hover?"FFE1A1":"8A6A55");
+            CenterText(area.center.x,area.center.y-1,resultNames[i],18,active?"452A40":"FFE1A1");
+            if(hover && Event.current.type==EventType.MouseDown && Event.current.button==0){
+                Event.current.Use();cursor=i;FrontInput(0,0,true,false);return;
             }
         }
-        Trim(50,468,174,50,"FFCA68","FFE1A1");
-        Label(68,479,won?"R   다시 시작":"Enter   새 게임",18,"452A40");
-        Trim(234,468,212,50,"211E2B");
-        Label(253,479,"C   자동 저장 이어하기",16,"FFE1A1");
-        Trim(456,468,265,50,"211E2B");
-        Label(476,479,"F   저장 슬롯과 마왕전 체험",16,"FFE1A1");
-        Label(54,540,noticeTime>0?notice:won?"Esc   타이틀로":"Esc   종료",16,"FFE1A1");
-        if(!won && noticeTime<=0) Label(208,540,PathRecords(),14,"A2E2D8");
+        CenterText(268,560,noticeTime>0?notice:"A D  선택          J  확인",15,"FFE1A1");
+    }
+    void ShareResult(){
+        string text=$"빨리감기 히어로 — {VictoryAge}세에 마왕을 쓰러뜨렸다! ({rankNames[RankOf(VictoryAge)]}등급)\n경로: {Route} · 인연 {BondCount}/{BondTotal} · 훈련 {Training}년 · 처치 {Kills}";
+        HeroShare.Send(text);
+        Notify(Application.isMobilePlatform?"공유할 앱을 골라 주세요.":"결과를 복사했습니다. 원하는 곳에 붙여 넣으세요.");
     }
 }
