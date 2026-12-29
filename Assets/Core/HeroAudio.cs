@@ -26,6 +26,7 @@ public sealed partial class GameClock {
         feedback.Bind(this);
         Arena.Struck+=Impact;
         Arena.Vanished+=feedback.Vanish;
+        Arena.GolemStruck+=GolemImpact;
         Achievements.Unlocked+=OnAward;
     }
     void OnAward(AchievementView item){
@@ -78,11 +79,47 @@ public sealed partial class GameClock {
         if(!speaker) return;
         speaker.PlayOneShot(effects[id],id==3?.38f:id==0?.55f:1);
     }
+    void GolemImpact(bool slam){
+        shake=slam?.17:.1;
+        PlayTone(slam?9:6);
+    }
+    const string VolumeKey="FastForwardHero.Volume";
+    const int VolumeSteps=5;
+    int volume=VolumeSteps;
+    string VolumeText=>muted || volume==0?"꺼짐":new string('■',volume)+new string('□',VolumeSteps-volume);
+    void ReadSound(){
+        volume=Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey,VolumeSteps),1,VolumeSteps);
+        muted=PlayerPrefs.GetInt(MuteKey,0)==1;
+        ApplySound();
+    }
+    void ApplySound(){
+        AudioListener.volume=(float)volume/VolumeSteps;
+        if(speaker)speaker.mute=muted;
+    }
+    void SaveSound(){
+        ApplySound();
+        PlayerPrefs.SetInt(VolumeKey,volume);
+        PlayerPrefs.SetInt(MuteKey,muted?1:0);
+        PlayerPrefs.Save();
+    }
+    void ToggleMute(){muted=!muted;SaveSound();}
+    // Left and right change the level. Confirm toggles mute. Stepping below one also mutes.
+    void StepVolume(int step){
+        if(step==0){ToggleMute();return;}
+        if(muted){
+            if(step<0)return;
+            muted=false;volume=1;
+        }else if(volume+step<1)muted=true;
+        else volume=Mathf.Min(VolumeSteps,volume+step);
+        SaveSound();
+        PlayTone(13);
+    }
     internal void CueWarning()=>PlayTone(9);
     void DisposeSound(){
         if(filmMusic && filmMusic.clip)Destroy(filmMusic.clip);
         if(layers==null) return;
         Arena.Struck-=Impact;
+        Arena.GolemStruck-=GolemImpact;
         if(feedback) Arena.Vanished-=feedback.Vanish;
         Achievements.Unlocked-=OnAward;
         foreach(var clip in effects) if(clip) Destroy(clip);

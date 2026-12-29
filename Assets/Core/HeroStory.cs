@@ -98,35 +98,15 @@ public sealed partial class GameClock {
     };
     const int FaceDots=112;
     static readonly Texture2D[] portraits=new Texture2D[6];
-    static readonly string[] sheets={"Cast","Villagers","Bakery","Royal"};
+    public static int FaceSize(int cache)=>cache==5?ChestDots:cache==4?KingDots:FaceDots;
     static void DrawFace(int face,Rect area){
         int page=face<32?face/16:face<36?2:3;
         int cell=face<32?face%16:(face-32)%4;
         int count=page<2?4:2;
         // The king and the two chest states are world sprites on the Royal sheet.
-        // Sample once per map dot, keeping the dialogue portrait at full resolution.
+        // FaceBake samples each sheet once per map dot.
         int cache=face>=38?5:face==37?4:page;
-        int dots=cache==5?ChestDots:cache==4?KingDots:FaceDots;
-        if(!portraits[cache]){
-            var atlas=Resources.Load<Texture2D>("HeroUI/"+sheets[page]);
-            // Sample cell centres from the original sheet without the importer's smoothing.
-            int side=count*dots;
-            var source=atlas.GetPixels32();
-            var pixels=new Color32[side*side];
-            for(int y=0;y<side;y++)for(int x=0;x<side;x++){
-                int sx=(2*x+1)*atlas.width/(2*side),sy=(2*y+1)*atlas.height/(2*side);
-                var c=source[sy*atlas.width+sx];
-                c.a=(byte)(c.a<191?0:255);
-                if(page==1 && x%dots>=dots-4){
-                    int tile=(count-1-y/dots)*count+x/dots;
-                    if(tile==9 || tile==14)c.a=0;
-                }
-                pixels[y*side+x]=c;
-            }
-            var texture=new Texture2D(side,side,TextureFormat.RGBA32,false){filterMode=FilterMode.Point};
-            texture.SetPixels32(pixels);texture.Apply(false,true);
-            portraits[cache]=texture;
-        }
+        if(!portraits[cache])portraits[cache]=Resources.Load<Texture2D>("HeroUI/Faces"+cache);
         float unit=1f/count;
         GUI.DrawTextureWithTexCoords(area,portraits[cache],new Rect(cell%count*unit,1-(cell/count+1)*unit,unit,unit));
     }
@@ -161,8 +141,7 @@ public sealed partial class GameClock {
         string action=typing?"전체 보기":pendingTrade && speech.Count==1?"확인":"다음";
         Label(615,414,"Z   "+action+(pendingTrade?"       X   취소":"       X   건너뛰기"),15,"BFE6DD");
         Trim(tagX,446,896,138,"19192C","D69E57");
-        var style=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,fontStyle=FontStyle.Bold};
-        if(korean)style.font=korean;
+        var style=TextStyle(22,TextAnchor.UpperLeft,true);
         style.normal.textColor=new Color(1,.95f,.86f);
         // Wrap on spaces so the last syllables of a word do not sit alone.
         string wrapped="",row="";

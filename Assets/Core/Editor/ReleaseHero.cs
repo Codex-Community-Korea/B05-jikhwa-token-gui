@@ -6,6 +6,7 @@ public static class ReleaseHero {
         BadgeCheck.Run();
         AchievementCheck.All();
         FeedbackCheck.Run();
+        GolemCheck.Run();
         StoryCheck.Run();
         ChoiceCheck.Run();
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");

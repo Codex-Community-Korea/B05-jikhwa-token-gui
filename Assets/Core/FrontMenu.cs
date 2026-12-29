@@ -5,19 +5,29 @@ public sealed partial class GameClock {
     Vector2 previousPointer;
     bool pointerSeen;
     static Texture2D heading;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // A page cannot close itself, so the browser build has no quit entry.
+    static readonly string[] menuNames={"새 게임","이어하기","설정"};
+#else
     static readonly string[] menuNames={"새 게임","이어하기","설정","종료"};
-    static readonly string[] defeatNames={"이어하기","타이틀로"};
+#endif
+    static readonly string[] defeatNames={"바로 다시 도전","다른 기록 불러오기","타이틀로"};
+    static readonly string[] resultNames={"결과 공유하기","타이틀로"};
+    const int ResultPage=3;
     internal bool Defeated => !title && Ended && VictoryAge==0;
-    int FrontCount => Defeated?2:frontPage==0?menuNames.Length:3;
+    int FrontCount => Defeated?defeatNames.Length:frontPage==0?menuNames.Length:frontPage==ResultPage?resultNames.Length:3;
     void OpenFront(int page){
         pausePage=PausePage.Closed;frontPage=page;cursor=0;noticeTime=0;
     }
     void FrontInput(int vertical,int horizontal,bool accept,bool cancel){
-        if(cancel){if(frontPage!=0){OpenFront(0);cursor=2;}return;}
+        if(cancel){if(frontPage==ResultPage)OpenFront(0);else if(frontPage!=0){OpenFront(0);cursor=2;}return;}
+        if(frontPage==ResultPage && !Defeated && vertical==0)vertical=horizontal;
         if(vertical!=0){cursor=(cursor+vertical+FrontCount)%FrontCount;noticeTime=0;}
         if(!accept && !(frontPage==2 && horizontal!=0 && cursor<2))return;
         if(Defeated){
-            if(cursor==0)ToggleMenu();
+            // Every area change writes the automatic save, so one press returns to the fight.
+            if(cursor==0){if(!Slots.Continue(this))ToggleMenu();}
+            else if(cursor==1)ToggleMenu();
             else{ClearStory();title=true;OpenFront(0);}
             return;
         }
@@ -28,25 +38,26 @@ public sealed partial class GameClock {
             else OpenFront(2);
             return;
         }
+        if(frontPage==ResultPage){
+            if(cursor==0)ShareResult();else OpenFront(0);
+            return;
+        }
         if(cursor==2){OpenFront(0);cursor=2;return;}
-        ToggleOption(cursor);
+        ToggleOption(cursor,horizontal);
     }
     string OptionLabel(int i)=>i==2?"돌아가기":i==0?
-        "화면 모드      "+(Screen.fullScreen?"전체화면":"창 모드"):"게임 소리      "+(muted?"꺼짐":"켜짐");
-    void ToggleOption(int i){
+        "화면 모드      "+(Screen.fullScreen?"전체화면":"창 모드"):"게임 소리      "+VolumeText;
+    void ToggleOption(int i,int step=0){
         if(i==0){
             FindAnyObjectByType<PlaytestSwitch>()?.ToggleDisplay();
         }else{
-            muted=!muted;
-            if(speaker)speaker.mute=muted;
-            PlayerPrefs.SetInt(MuteKey,muted?1:0);PlayerPrefs.Save();
+            StepVolume(step);
         }
     }
     internal static void CenterText(float x,float y,string text,int size,string color){
-        var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=size,fontStyle=FontStyle.Bold,wordWrap=false,padding=new RectOffset()};
-        if(korean)style.font=korean;
-        ColorUtility.TryParseHtmlString("#"+color,out var tint);
-        style.normal.textColor=tint;
+        if(Event.current.type!=EventType.Repaint)return;
+        var style=TextStyle(size,TextAnchor.MiddleCenter,false,false);
+        style.normal.textColor=Ink(color);
         GUI.Label(new Rect(x-400,y-size,800,2*size),text,style);
     }
     // A seven-syllable pixel wordmark on a shared baseline.
@@ -97,6 +108,7 @@ public sealed partial class GameClock {
         tex.SetPixels32(colors);tex.Apply(false,true);return tex;
     }
     void DrawFront(){
+        if(!Defeated && frontPage==ResultPage){DrawVictory();return;}
         bool root=frontPage==0;
         var v=ScreenRect;
         if(Defeated){
@@ -123,7 +135,7 @@ public sealed partial class GameClock {
         bool moved=evt.type==EventType.Repaint && pointerSeen && (mouse-previousPointer).sqrMagnitude>1;
         if(evt.type==EventType.Repaint){previousPointer=mouse;pointerSeen=true;}
         for(int i=0;i<count;i++){
-            int y=Defeated?333+i*67:root?331+i*58:256+i*72;
+            int y=Defeated?319+i*54:root?331+i*58:256+i*72;
             var area=new Rect(root?350:170,y-27,root?260:620,54);
             if(!Slots.Open && area.Contains(mouse)){
                 if(moved)cursor=i;
@@ -138,14 +150,17 @@ public sealed partial class GameClock {
                 CenterText(480+d.x*2,y+2+d.y*2,label,size,"241629");
             CenterText(480,y,label,size,active?"FFCD66":"FFF4DA");
             if(!active)continue;
-            var measure=new GUIStyle(GUI.skin.label){fontSize=size,fontStyle=FontStyle.Bold};
-            if(korean)measure.font=korean;
+            var measure=TextStyle(size);
             int offset=Mathf.CeilToInt(measure.CalcSize(new GUIContent(label)).x/2)+38;
             for(int side=-1;side<=1;side+=2)for(int j=0;j<5;j++){
                 int h=3*(5-j);
                 Box(479+side*(offset-j*3),y+3-h,3,2*h,"44233A");
                 Box(479+side*(offset-j*3),y-h,3,2*h,"FFCC62");
             }
+        }
+        if(root && !Defeated){
+            CenterText(480,551,"방향키  선택          Z  확인",15,"F4DDBE");
+            Label((int)ScreenRect.x+14,(int)ScreenRect.yMax-29,"v"+Application.version+"   직화토큰구이",13,"D9BFA6");
         }
         if(!root && noticeTime>0)CenterText(480,549,notice,17,"FFD594");
     }

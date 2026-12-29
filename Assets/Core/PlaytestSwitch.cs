@@ -8,6 +8,10 @@ public sealed class PlaytestSwitch : MonoBehaviour{
  const string FullKey="Hero.Fullscreen";
  bool switching;
  System.Collections.IEnumerator Start(){
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // Browsers allow fullscreen only after a press and own the canvas size.
+    yield break;
+#else
     if(Application.isEditor || System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-noticeCapture")>=0)yield break;
     yield return null;
     bool force=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-fullPlay")>=0;
@@ -21,6 +25,7 @@ public sealed class PlaytestSwitch : MonoBehaviour{
     }
     bool full=force || PlayerPrefs.GetInt(FullKey,Screen.fullScreen?1:0)==1;
     if(force || full!=Screen.fullScreen)yield return SetDisplay(full,true);
+#endif
  }
  System.Collections.IEnumerator SetDisplay(bool full,bool save){
     switching=true;
@@ -36,14 +41,21 @@ public sealed class PlaytestSwitch : MonoBehaviour{
     switching=false;
  }
  public void ToggleDisplay(){
+#if UNITY_WEBGL && !UNITY_EDITOR
+    Screen.fullScreen=!Screen.fullScreen;
+    return;
+#endif
+#pragma warning disable CS0162
     if(!switching && !Application.isEditor) StartCoroutine(SetDisplay(!Screen.fullScreen,true));
+#pragma warning restore CS0162
  }
  void Update(){
     if(!Application.isEditor && !switching && (Input.GetKeyDown(KeyCode.F11) || Input.GetKeyDown(KeyCode.P))){
         ToggleDisplay();
         return;
     }
-    if(!Input.GetKeyDown(KeyCode.F8))return;
+    // The browser release ships without the WorldLab test scene.
+    if(!Input.GetKeyDown(KeyCode.F8) || SceneManager.sceneCountInBuildSettings<2)return;
     var clock=FindAnyObjectByType<GameClock>();
     if(clock && !clock.AtTitle)return;
     SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex==0?1:0);

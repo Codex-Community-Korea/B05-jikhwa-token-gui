@@ -88,9 +88,7 @@ public sealed partial class GameClock {
         int y=heroY>=120 && heroY<300?395:202;
         if(noticeTime>0){
             bool titled=noticeHeading.Length>0;
-            var style=new GUIStyle(GUI.skin.label){fontSize=titled?18:19,fontStyle=FontStyle.Bold,
-                alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset()};
-            if(korean)style.font=korean;
+            var style=TextStyle(titled?18:19,TextAnchor.MiddleCenter,true,false);
             style.normal.textColor=new Color(1,.94f,.83f);
             var content=new GUIContent(notice);
             int width=Mathf.Clamp(Mathf.CeilToInt(style.CalcSize(content).x)+64,322,730);

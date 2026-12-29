@@ -10,6 +10,8 @@
 
 18세에 모험을 시작해 80세가 되기 전에 마왕을 쓰러뜨리는 2D 액션 RPG입니다. 두 실행판은 같은 게임 소스와 에셋을 사용합니다.
 
+웹 버전은 설치 없이 PC와 모바일 브라우저에서 실행됩니다. 빌드와 공개 방법은 [웹 배포 안내](Docs/Deploy.md)에 있습니다. 아래의 Windows와 Mac 파일은 이전 버전이며, 웹 버전에서 추가한 기능이 없습니다.
+
 | 내려받기 | 실행 방법 | 파일 검증 |
 |---|---|---|
 | [Windows 64비트](https://github.com/Codex-Community-Korea/B05-jikhwa-token-gui/raw/refs/heads/codex/mac-village-integration/Releases/FastForwardHero-Windows.zip) | 새 폴더에 압축을 모두 풀고 **FastForwardHero.exe**를 실행하세요. 데이터 폴더와 DLL을 함께 두세요. | [SHA-256](Releases/FastForwardHero-Windows.sha256) |
@@ -23,9 +25,9 @@
 
 | 입력 | 동작 |
 |---|---|
-| 방향키 | 이동, 방향 선택 |
-| Z | 바라보는 방향으로 공격, 대화, 건물 입장, 메뉴 확인 |
-| X | 취소 또는 일시정지. 저장 및 불러오기, 키 설명, 설정, 타이틀 선택 |
+| 방향키 / WASD | 이동, 방향 선택 |
+| Z / J | 바라보는 방향으로 공격, 대화, 건물 입장, 메뉴 확인 |
+| X / K | 취소 또는 일시정지. 저장 및 불러오기, 키 설명, 설정, 타이틀 선택 |
 | Space | 구르기. 종료 후 0.25초 안에 Z를 새로 누르면 지나온 길을 따라 검기가 발동 |
 | Q | 좌우로 계절, 위아래로 연도 선택. Z로 확정하고 X로 취소 |
 | E / H | 감속 / 회복약 |
@@ -33,20 +35,25 @@
 | F | 저장 및 불러오기. 자동 저장 한 칸과 수동 저장 세 칸 지원 |
 | M / F11 또는 P | 소리 / 전체화면 전환 |
 
+휴대폰에서는 가로 화면에 터치 버튼이 나타납니다. 창이나 탭을 벗어나면 전투가 자동으로 일시정지됩니다.
+
 ### 탐험과 성장
 
 - 수련장 안에서 Q로 보낸 해마다 공격력이 1 오릅니다. 적을 처치하면 공격력이 0.1씩 오르고 금화 보상이 표시됩니다. 시간 이동을 확정하면 해당 시점에 등장 가능한 일반 몬스터가 다시 나타납니다.
 - 이끼 숲 북동쪽 돌계단 위에서 치유초를 찾아 마을 광장의 부상 기사에게 직접 전달하세요. 기사가 동행하며 활로 적을 자동 공격합니다.
 - 광장 남쪽 떡집은 30년 후 약초상으로 바뀝니다. 주민 집 14곳에서는 Z로 문을 두드릴 수 있습니다.
+- 성문의 골렘은 가까이 가면 땅을 내리치고(피해 25), 중간 거리에서는 바위를 던집니다(피해 15). 붉은 원을 벗어나거나 구르기로 피하세요.
+- 쓰러지면 바로 다시 도전을 눌러 마지막 자동 저장에서 이어 할 수 있습니다.
 - 왼쪽 성루에는 해골 궁수 세 명이 있습니다. 마왕성 안에서는 왕좌에 다가가면 전투가 시작됩니다. 승리 후에는 왕궁에서 보물을 열고 동료들에게 인사한 뒤 남쪽 문으로 나갈 수 있습니다.
 
 ### 빌드
 
-Unity 6000.4.5f1에서 저장소 최상위 폴더를 열고 Assets/Main.unity를 실행합니다. 배치 모드에서 각 메서드가 검사를 실행한 뒤 Main과 WorldLab을 함께 빌드합니다.
+Unity 6000.3.28f1에서 저장소 최상위 폴더를 열고 Assets/Main.unity를 실행합니다. 배치 모드에서 각 메서드가 검사를 실행한 뒤 빌드합니다. Windows와 Mac에는 WorldLab 장면이 함께 들어갑니다.
 
 | 대상 | Unity 배치 모드 인자 | 결과물 |
 |---|---|---|
 | Windows x64 · Windows Build Support (Mono) | `-buildTarget Win64 -executeMethod ReleaseHero.Build` | `../Windows/FastForwardHero.exe` 및 동일 폴더의 런타임 파일 |
+| 웹 · Web Build Support | `-buildTarget WebGL -executeMethod ReleaseWeb.Build` | `Build/Web` · [상세 안내](Docs/Deploy.md) |
 | Mac | `-buildTarget StandaloneOSX -executeMethod MacPlay.Build` | `Build/HeroMac.app` |
 
 ### 이전 화면 검사 기록

@@ -24,9 +24,9 @@ public sealed partial class GameClock {
         paintedSeason=Season;
         palette=new Material(Resources.Load<Shader>("SeasonPalette"));
         palette.SetFloat("_Season",Season);
-        void Paint(string key,Texture2D src,int scale,bool house=false){
+        void Paint(string key,Texture2D src,bool dotMap=false,bool house=false){
             if(landscapes.ContainsKey(key))return;
-            int w=src.width/scale,h=src.height/scale;
+            int w=src.width,h=src.height;
             int room=key switch {"ForestMap"=>2,"RuinsApproach"=>4,"DragonRoost"=>5,_=>0};
             if(room!=0){
                 var limits=FieldLimit(room);
@@ -37,6 +37,8 @@ public sealed partial class GameClock {
             var rt=new RenderTexture(w,h,0,RenderTextureFormat.ARGB32);
             rt.filterMode=FilterMode.Point;
             rt.wrapMode=TextureWrapMode.Clamp;
+            // Maps in Core/Art store one texel per dot. Other sheets use two.
+            palette.SetFloat("_Grid",dotMap?1:.5f);
             palette.SetFloat("_House",house?1:0);
             palette.SetFloat("_WinterArt",key=="ForestMap" && Season==3?1:0);
             palette.SetFloat("_Tree",key=="TownYears"?1:0);
@@ -45,17 +47,17 @@ public sealed partial class GameClock {
             RenderTexture.active=previous;
             landscapes.Add(key,rt);
         }
-        Paint("Kingdom",WorldArt.Get("Kingdom"),2);
-        Paint("RuinsApproach",WorldArt.Get("RuinsApproach"),2);
-        Paint("DragonRoost",Resources.Load<Texture2D>("HeroUI/DragonRoost"),1);
+        Paint("Kingdom",WorldArt.Get("Kingdom"),true);
+        Paint("RuinsApproach",WorldArt.Get("RuinsApproach"),true);
+        Paint("DragonRoost",Resources.Load<Texture2D>("HeroUI/DragonRoost"));
         if(Season==3){
-            Paint("ForestMap",Resources.Load<Texture2D>("HeroUI/WinterForest"),1);
+            Paint("ForestMap",Resources.Load<Texture2D>("HeroUI/WinterForest"));
             landscapes.Add("TownYears",Resources.Load<Texture2D>("HeroUI/BareOak"));
-            foreach(var p in WorldArt.Current.houses)Paint(p.key,WorldArt.Get(p.key),1,true);
-            Paint("GardenTen",WorldArt.Get("GardenTen"),1,true);
+            foreach(var p in WorldArt.Current.houses)Paint(p.key,WorldArt.Get(p.key),false,true);
+            Paint("GardenTen",WorldArt.Get("GardenTen"),false,true);
         }else{
-            Paint("ForestMap",WorldArt.Get("ForestMap"),2);
-            Paint("TownYears",Resources.Load<Texture2D>("TownYears"),1);
+            Paint("ForestMap",WorldArt.Get("ForestMap"),true);
+            Paint("TownYears",Resources.Load<Texture2D>("TownYears"));
         }
     }
     Texture MapImage(string key)=>landscapes.TryGetValue(key,out var image)?image:WorldArt.Get(key);

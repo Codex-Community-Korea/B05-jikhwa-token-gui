@@ -377,7 +377,7 @@ public sealed partial class PracticeArena
             var line=ScreenPoint(destination)-p;
             var matrix=GUI.matrix;
             RotateLocal(Mathf.Atan2(line.y,line.x)*Mathf.Rad2Deg,p);
-            ColorUtility.TryParseHtmlString("#FF394C",out var red);
+            var red=Ink("FF394C");
             red.a=.32f;
             GUI.color=red;
             GUI.DrawTexture(new Rect(x,y-36,line.magnitude,72),Texture2D.whiteTexture);
@@ -460,6 +460,7 @@ public sealed partial class PracticeArena
                 m.p+=v*dt;
                 if(delta.magnitude<.61f) LastDamage=Rules.slimeDamage;
             }
+            if(Room==4){GolemStep(m,dt,player,rolling);continue;}
             if(Room==3){ArcherStep(m,delta,dt);continue;}
             if(Room==5 && Hatched){
                 timer-=dt;
@@ -518,7 +519,7 @@ public sealed partial class PracticeArena
     internal string EncounterTip(){
         string hint=Room==7?"수정 수호자   /   회전 베기로 탄막 제거":Room==2?$"슬라임   /   {Rules.splitEvery}년마다 분열 · 처치 시 연쇄 폭발":
             Room==3?(Waiting?"계단을 따라 성루로 올라가세요":Count(3)==1?"마지막 궁수   /   세 갈래 화살 주의":$"성루의 궁수 {Count(3)}명   /   화살을 향해 Z로 반사"):
-            Room==4?(Cracked?"골렘   /   지금 공격하세요":$"골렘   /   균열까지 {Rules.crackYear-year}년"):
+            Room==4?(Cracked?"골렘   /   붉은 원을 피해 지금 공격하세요":$"골렘   /   붉은 원은 구르기로 회피 · 균열까지 {Rules.crackYear-year}년"):
             Adult?"성체 드래곤   /   세 갈래 화염 · 회전 베기로 제거":Hatched?$"어린 용   /   화염 절단 가능 · 성체까지 {Rules.adultYear-year}년":$"용의 알   /   부화까지 {Rules.hatchYear-year}년";
         return Room==4 && Collapsed?"골렘 붕괴   ·   정문 개방":Count(Room)==0?"이곳의 적을 모두 처치했습니다.":hint;
     }
@@ -534,6 +535,7 @@ public sealed partial class PracticeArena
         foreach(var m in mobs){
             if(m.room!=Room) continue;
             var p=ScreenPoint(m.p);
+            if(Room==4)DrawGolemAttack(m);
             Preview(m,p);
             if(Room==5 && Adult && timer<=.55f){
                 for(int side=-1;side<=1;side+=2)

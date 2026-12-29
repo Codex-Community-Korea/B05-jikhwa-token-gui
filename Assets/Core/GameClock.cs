@@ -1,8 +1,5 @@
 ﻿using UnityEngine;
 using UnityEngine.Events;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 public sealed partial class GameClock : MonoBehaviour
 {
@@ -136,14 +133,20 @@ public sealed partial class GameClock : MonoBehaviour
         EnemyDefeated.Invoke(id);
     }
     public bool title {get; private set;}
-    static Font korean;
     void Start() {
         BlockHouses();
         title=Application.isPlaying;
         if(Application.isPlaying){
-            ReadRecords(); InitAudio(); muted=PlayerPrefs.GetInt(MuteKey,0)==1; speaker.mute=muted;
-            korean=Font.CreateDynamicFontFromOSFont(new[]{"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans CJK KR","Arial"},20);
+            ReadRecords(); InitAudio(); ReadSound();
+            LoadFont();
+            // Every rectangle is placed by hand, so the extra layout pass is wasted work.
+            useGUILayout=false;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // The browser already paces frames to the display. A target rate only adds jitter.
+            Application.targetFrameRate=-1;
+#else
             Application.targetFrameRate=60;
+#endif
         }
         if(Application.isPlaying) BestAge=PlayerPrefs.GetInt(RecordKey,0);
         if(hero) spawn=hero.position;
@@ -335,40 +338,18 @@ public sealed partial class GameClock : MonoBehaviour
     }
     void Update()
     {
-#if ENABLE_INPUT_SYSTEM
-        var k = Keyboard.current;
-        if (k == null) return;
-        bool Held(Key key) => k[key].isPressed;
-        bool heal=k.hKey.wasPressedThisFrame, journal=k.tabKey.wasPressedThisFrame, resume=k.cKey.wasPressedThisFrame, mute=k.mKey.wasPressedThisFrame;
-        bool practice=k.tKey.wasPressedThisFrame;
-        bool menu=k.fKey.wasPressedThisFrame;
-        Vector2 arrows=Direction((Held(Key.RightArrow)?1:0)-(Held(Key.LeftArrow)?1:0),(Held(Key.UpArrow)?1:0)-(Held(Key.DownArrow)?1:0));
-        int horizontal=(k.rightArrowKey.wasPressedThisFrame?1:0)-(k.leftArrowKey.wasPressedThisFrame?1:0);
-        int vertical=(k.downArrowKey.wasPressedThisFrame?1:0)-(k.upArrowKey.wasPressedThisFrame?1:0);
-        bool accept=k.zKey.wasPressedThisFrame;
-        bool back=k.xKey.wasPressedThisFrame, strike=Held(Key.Z);
-        bool dodge=k.spaceKey.wasPressedThisFrame, fast=k.qKey.wasPressedThisFrame, slow=Held(Key.E), reset=k.rKey.wasPressedThisFrame;
-#else
-        bool Held(KeyCode key) => Input.GetKey(key);
         bool heal=Input.GetKeyDown(KeyCode.H), journal=Input.GetKeyDown(KeyCode.Tab), resume=Input.GetKeyDown(KeyCode.C), mute=Input.GetKeyDown(KeyCode.M);
         bool practice=Input.GetKeyDown(KeyCode.T);
         bool menu=Input.GetKeyDown(KeyCode.F);
-        Vector2 arrows=Direction((Held(KeyCode.RightArrow)?1:0)-(Held(KeyCode.LeftArrow)?1:0),(Held(KeyCode.UpArrow)?1:0)-(Held(KeyCode.DownArrow)?1:0));
-        int horizontal=(Input.GetKeyDown(KeyCode.RightArrow)?1:0)-(Input.GetKeyDown(KeyCode.LeftArrow)?1:0);
-        int vertical=(Input.GetKeyDown(KeyCode.DownArrow)?1:0)-(Input.GetKeyDown(KeyCode.UpArrow)?1:0);
-        bool accept=Input.GetKeyDown(KeyCode.Z);
-        bool back=Input.GetKeyDown(KeyCode.X), strike=Held(KeyCode.Z);
-        bool dodge=Input.GetKeyDown(KeyCode.Space), fast=Input.GetKeyDown(KeyCode.Q), slow=Held(KeyCode.E), reset=Input.GetKeyDown(KeyCode.R);
-#endif
+        Vector2 arrows=HeroInput.Move;
+        int horizontal=HeroInput.StepX, vertical=HeroInput.StepY;
+        bool accept=HeroInput.Accept, back=HeroInput.Back, strike=HeroInput.Strike;
+        bool dodge=Input.GetKeyDown(KeyCode.Space), fast=Input.GetKeyDown(KeyCode.Q), slow=HeroInput.Slow, reset=Input.GetKeyDown(KeyCode.R);
         if(!hero) return;
         // Only a fresh Z press in the field can start a series of attacks.
         bool continued=attackHeld && strike;
         attackHeld=false;
-#if ENABLE_INPUT_SYSTEM
-        bool help=k.f1Key.wasPressedThisFrame;
-#else
         bool help=Input.GetKeyDown(KeyCode.F1);
-#endif
         if(Celebrating){
             StepFeast(Time.captureFramerate>0?Time.deltaTime:Time.unscaledDeltaTime,accept,back,arrows);
             return;
@@ -397,8 +378,7 @@ public sealed partial class GameClock : MonoBehaviour
             if(TimeSelecting)return;
         }
         if(mute && speaker){
-            muted=!muted; speaker.mute=muted;
-            PlayerPrefs.SetInt(MuteKey,muted?1:0); PlayerPrefs.Save();
+            ToggleMute();
         }
         if(waitForRelease){
             if(arrows==Vector2.zero && !strike)waitForRelease=false;
@@ -461,6 +441,13 @@ public sealed partial class GameClock : MonoBehaviour
         }
 
     }
+    // Leaving the tab or window pauses an active field instead of letting enemies continue.
+    void OnApplicationFocus(bool focused){
+        if(focused || !Application.isPlaying || !hero || Application.isEditor)return;
+        attackHeld=false;Slowing=false;
+        if(title || Ended || Celebrating || TimeSelecting || PauseOpen || Journal || Slots.Open || speech.Count>0 || lesson>0 && lesson<8)return;
+        OpenPause();
+    }
     bool attackHeld;
     public void KeyboardTick(double dt,Vector2 move,bool attack,bool dodge,bool slow,bool freshAttack=true){
         Tick(dt,move,Vector2.zero,attack,dodge,false,slow,freshAttack);
@@ -471,17 +458,16 @@ public sealed partial class GameClock : MonoBehaviour
     }
     internal static void Box(float x,float y,float w,float h,string hex)
     {
-        ColorUtility.TryParseHtmlString("#"+hex,out var color);
-        GUI.color=color;
+        if(Event.current.type!=EventType.Repaint)return;
+        GUI.color=Ink(hex);
         GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);
         GUI.color=Color.white;
     }
     internal static void Label(float x,float y,string s,int size,string color)
     {
-        var style=new GUIStyle(GUI.skin.label){fontSize=size,fontStyle=FontStyle.Bold};
-        if(korean) style.font=korean;
-        ColorUtility.TryParseHtmlString("#"+color,out var c);
-        style.normal.textColor=c;
+        if(Event.current.type!=EventType.Repaint)return;
+        var style=TextStyle(size);
+        style.normal.textColor=Ink(color);
         GUI.Label(new Rect(x,y,900,55),s,style);
     }
     internal Vector2 HeroPoint => new Vector2(480+hero.position.x*50,300-hero.position.y*50);
@@ -490,6 +476,8 @@ public sealed partial class GameClock : MonoBehaviour
     void OnGUI()
     {
         if (!showDebug || !hero) return;
+        // Keys are read in Update. Only drawing and mouse presses need a pass here.
+        if(Event.current.type!=EventType.Repaint && !Event.current.isMouse)return;
         var old=GUI.matrix;
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);

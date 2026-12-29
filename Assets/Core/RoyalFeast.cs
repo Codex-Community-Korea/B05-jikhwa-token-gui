@@ -103,7 +103,7 @@ public sealed partial class GameClock {
                 break;
             case Ceremony.White:
                 if(ceremonyTime>=1.05f){
-                    if(!previewFeast){ClearStory();title=true;OpenFront(0);}
+                    if(!previewFeast){ClearStory();title=true;OpenFront(ResultPage);}
                     StageFeast(Ceremony.Return);
                 }
                 break;
@@ -253,7 +253,7 @@ public sealed partial class GameClock {
             else{
                 int guest=NearestGuest();
                 string hint=guest>=0?GuestName(guest)+"     Z  대화":guestPosition.y>=465 && Mathf.Abs(guestPosition.x-480)<92?
-                    (previewFeast?"아래로 나가면 플레이로 돌아갑니다.":"아래로 나가면 타이틀로 돌아갑니다."):
+                    (previewFeast?"아래로 나가면 플레이로 돌아갑니다.":"아래로 나가면 모험의 결과를 확인합니다."):
                     ceremonyTime<4?"다가가서 Z로 인사하세요. 아래쪽 문으로 나갈 수 있어요.":null;
                 if(hint!=null){
                     int w=guest>=0?250:462;

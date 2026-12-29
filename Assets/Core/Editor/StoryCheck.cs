@@ -5,7 +5,7 @@ using UnityEditor.SceneManagement;
 public static class StoryCheck {
     public static void Run(){
         foreach(var key in new[]{"DialogueA","DialogueB"}){
-            var importer=(UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Core/Resources/"+key+".png");
+            var importer=(UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Core/Editor/Resources/"+key+".png");
             if(importer.npotScale!=UnityEditor.TextureImporterNPOTScale.None){
                 importer.npotScale=UnityEditor.TextureImporterNPOTScale.None;
                 importer.textureCompression=UnityEditor.TextureImporterCompression.Uncompressed;

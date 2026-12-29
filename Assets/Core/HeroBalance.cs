@@ -34,9 +34,9 @@ public sealed class HeroBalance : ScriptableObject
     [Header("Slime")]
     [Min(1)] public int slimeHP=40, slimeDamage=8, splitEvery=1, slimeCap=8;
     [Header("Golem")]
-    [Min(1)] public int golemHP=200, golemDamage=25, crackYear=30, crackedHP=1;
+    [Min(1)] public int golemHP=200, golemDamage=25, golemRock=15, crackYear=30, crackedHP=1;
     public bool immuneUntilCracked=true;
-    // TODO: No golem attack exists. Consume golemDamage once the team's attack event is defined.
+    // Close range: ground slam (golemDamage). Mid range: thrown rock (golemRock). See GolemCombat.
     [Header("Archer")]
     [Min(1)] public int archerHP=60, archerDamage=12;
     [Min(.01f)] public float projectileSpeedScale=1.15f, arrowSpeed=9.5f, reflectedArrowSpeed=14;

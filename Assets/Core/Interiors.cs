@@ -146,8 +146,7 @@ public sealed partial class GameClock {
         }
     }
     static void ShopSign(int x,int y,bool active,string text){
-        var style=new GUIStyle(GUI.skin.label){fontSize=16,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter,padding=new RectOffset()};
-        if(korean)style.font=korean;
+        var style=TextStyle(16,TextAnchor.MiddleCenter,false,false);
         int half=Mathf.Max(50,Mathf.CeilToInt(style.CalcSize(new GUIContent(text)).x/2)+23);
         Trim(x-half,y,half*2,36,active?"6A3926":"422532",active?"FFDD82":"C88B52");
         foreach(int side in new[]{-1,1}){

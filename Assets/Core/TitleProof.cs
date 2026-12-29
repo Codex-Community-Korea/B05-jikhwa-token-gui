@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL
 using System.Collections;
 using UnityEngine;
 public class TitleProof : MonoBehaviour{
@@ -29,3 +30,4 @@ public class TitleProof : MonoBehaviour{
   Debug.Log("TITLE_CAPTURE "+Application.persistentDataPath);Destroy(screen); if(StoryNow || PlayNow) Application.runInBackground=false; else Application.Quit();
  }
 }
+#endif

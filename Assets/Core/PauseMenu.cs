@@ -30,7 +30,7 @@ public sealed partial class GameClock {
         if(pausePage==PausePage.Keys)return;
         pauseRow=(pauseRow+vertical+PauseCount)%PauseCount;
         if(pausePage==PausePage.Settings){
-            if(pauseRow<2 && (accept || horizontal!=0))ToggleOption(pauseRow);
+            if(pauseRow<2 && (accept || horizontal!=0))ToggleOption(pauseRow,horizontal);
             else if(pauseRow==2 && accept)pausePage=PausePage.Menu;
             return;
         }

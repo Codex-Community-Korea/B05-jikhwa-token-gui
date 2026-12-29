@@ -9,7 +9,7 @@ Shader "Hidden/Hero/SeasonPalette" {
    #include "UnityCG.cginc"
    sampler2D _MainTex;
    float4 _MainTex_TexelSize;
-   float _Season, _House, _Tree, _WinterArt;
+   float _Season, _Grid, _House, _Tree, _WinterArt;
    float hash(float2 p) {
       float3 a=frac(float3(p.xyx)*.1031);
       a+=dot(a,a.yzx+33.33);
@@ -42,7 +42,7 @@ Shader "Hidden/Hero/SeasonPalette" {
         outcol=lerp(c,lerp(red,straw,ochre*(1-_Tree)),leaf);
         outcol=lerp(outcol,lum.xxx,.13);
       }else{
-        float2 cell=floor(i.uv*_MainTex_TexelSize.zw*.5);
+        float2 cell=floor(i.uv*_MainTex_TexelSize.zw*_Grid);
         float drift=noise(cell*.034)*.64+noise(cell*.16)*.26+hash(cell)*.10;
         float cold=smoothstep(.13,.69,lum);
         float3 ice=lerp(float3(.33,.47,.60),float3(.94,.97,1),cold);

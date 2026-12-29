@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>빨리감기 히어로</title>
+<meta name="description" content="18세에 시작해 80세가 되기 전에 마왕을 쓰러뜨리세요. 시간을 감을수록 강해지지만 느려지는 2D 액션 RPG입니다.">
+<meta name="theme-color" content="#1b1326">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="빨리감기 히어로">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="빨리감기 히어로">
+<meta property="og:description" content="10년이라고? 그럼 시간을 빨리 감으면 되잖아! 설치 없이 바로 하는 2D 액션 RPG.">
+<meta property="og:url" content="{{{ SITE_URL }}}">
+<meta property="og:image" content="{{{ SITE_URL }}}cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" tabindex="-1" aria-label="빨리감기 히어로 게임 화면"></canvas>
+
+<div id="pad" hidden>
+  <div id="stick"><i id="knob"></i></div>
+  <button data-key="KeyX" class="top menu">메뉴<small>X 취소</small></button>
+  <button data-key="Tab" class="top book">수첩<small>Tab</small></button>
+  <button data-key="KeyT" class="top train">훈련<small>T</small></button>
+  <button data-key="KeyH" class="heal">회복<small>H</small></button>
+  <button data-key="KeyQ" class="time">시간<small>Q</small></button>
+  <button data-key="KeyE" class="slow">감속<small>E</small></button>
+  <button data-key="Space" class="roll">구르기<small>Space</small></button>
+  <button data-key="KeyZ" class="hit">공격<small>Z 확인</small></button>
+</div>
+
+<main id="cover">
+  <h1>빨리감기 히어로</h1>
+  <p id="pitch">80세가 되기 전에 마왕을 쓰러뜨리세요.</p>
+  <div id="bar" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <p id="status" role="status">불러오는 중 0%</p>
+  <button id="start" hidden>시작하기</button>
+</main>
+
+<div id="rotate"><p>휴대폰을 가로로 돌려 주세요.</p><small>돌아가지 않으면 화면 회전 잠금을 풀어 주세요.</small></div>
+
+<script>
+  window.HERO = {
+    loader: "Build/{{{ LOADER_FILENAME }}}",
+    config: {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+    }
+  };
+</script>
+<script src="page.js"></script>
+</body>
+</html>

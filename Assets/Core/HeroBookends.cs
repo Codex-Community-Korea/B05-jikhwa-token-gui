@@ -22,12 +22,21 @@ public sealed partial class GameClock {
                 Label(94,y,paths[n],16,"FFF1DC");
                 Label(412,y,records[n]>0?records[n]+"세":"미달성",16,"FFD074");
             }
-        Trim(50,468,174,50,"FFCA68","FFE1A1");
-        Label(68,479,"R   다시 시작",18,"452A40");
-        Trim(234,468,212,50,"211E2B");
-        Label(253,479,"C   자동 저장 이어하기",16,"FFE1A1");
-        Trim(456,468,265,50,"211E2B");
-        Label(476,479,"F   저장 슬롯",16,"FFE1A1");
-        CenterText(480,550,noticeTime>0?notice:$"왕실의 보물 포함   금화 {Gold:N0}     ·     공격력 {AttackText}     ·     X   타이틀로",16,"FFE1A1");
+        Label(53,447,$"왕실의 보물 포함   금화 {Gold:N0}     공격력 {AttackText}     처치 {Kills}",16,"FFE1A1");
+        for(int i=0;i<resultNames.Length;i++){
+            var area=new Rect(50+i*226,482,212,52);
+            bool active=cursor==i,hover=area.Contains(Event.current.mousePosition);
+            Trim((int)area.x,(int)area.y,212,52,active?"FFCA68":"211E2B",active || hover?"FFE1A1":"8A6A55");
+            CenterText(area.center.x,area.center.y-1,resultNames[i],18,active?"452A40":"FFE1A1");
+            if(hover && Event.current.type==EventType.MouseDown && Event.current.button==0){
+                Event.current.Use();cursor=i;FrontInput(0,0,true,false);return;
+            }
+        }
+        CenterText(268,560,noticeTime>0?notice:"방향키  선택          Z  확인",15,"FFE1A1");
+    }
+    void ShareResult(){
+        string text=$"빨리감기 히어로 — {VictoryAge}세에 마왕을 쓰러뜨렸다!\n경로: {Route} · 훈련 {Training}년 · 처치 {Kills}";
+        HeroShare.Send(text);
+        Notify(Application.isMobilePlatform?"공유할 앱을 골라 주세요.":"결과를 복사했습니다. 원하는 곳에 붙여 넣으세요.");
     }
 }
