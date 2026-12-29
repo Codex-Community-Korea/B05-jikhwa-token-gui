@@ -56,33 +56,33 @@ public sealed partial class GameClock {
     static void Spark(float x,float y,float s,string color){
         Box(x-s,y-1,s*2,2,color);Box(x-1,y-s,2,s*2,color);
     }
-    static void Relic(float x,float y,float size,float t)=>Relic(x,y,size,t,6*Mathf.Sin(t*2),.1f+.35f*Mathf.Repeat(t*.1f,1));
-    // Sand runs from 0, all in the upper glass, to 1, all in the lower. Half a turn starts it again.
+    static Texture2D relicSheet,relicRing;
+    static readonly int[] sandHeight={0,0,1,2,3,4,5,6,7,9,10};
+    // The heirloom (Tools/make_relic.py). Sand is the share in the lower glass as drawn upright, so it
+    // stays with the glass when that turns over.
     static void Relic(float x,float y,float size,float t,float angle,float sand){
         if(size<=.02f)return;
+        if(!relicSheet)relicSheet=Resources.Load<Texture2D>("HeroUI/RelicSheet");
+        if(!relicRing)relicRing=Resources.Load<Texture2D>("HeroUI/RelicRing");
         var old=GUI.matrix;
         var place=old*Matrix4x4.TRS(new Vector3(x,y),Quaternion.identity,new Vector3(size,size,1));
-        GUI.matrix=place;
-        for(int i=0;i<36;i++){
-            float u=i*Mathf.PI/18+t*.4f;
-            float r=i%3==0?51:48;
-            Box(Mathf.Round(Mathf.Cos(u)*r)-1,Mathf.Round(Mathf.Sin(u)*r)-1,3,3,"FFDF85");
+        GUI.matrix=place*Matrix4x4.Rotate(Quaternion.Euler(0,0,t*20));
+        GUI.DrawTexture(new Rect(-52,-52,104,104),relicRing);
+        // Nearly upright draws square to the screen so the dots stay crisp.
+        float near=Mathf.Round(angle/180)*180;
+        if(Mathf.Abs(angle-near)<1)angle=near;
+        const float dot=1.4f;
+        GUI.matrix=place*Matrix4x4.Rotate(Quaternion.Euler(0,0,angle))*Matrix4x4.Scale(new Vector3(dot,dot,1));
+        int frame=Mathf.Clamp(Mathf.RoundToInt(sand*10),0,10);
+        GUI.DrawTextureWithTexCoords(new Rect(-27.5f,-29.5f,55,59),relicSheet,new Rect(frame/11f,0,1/11f,1));
+        if(sand>.01f && sand<.99f){
+            // The stream falls toward whichever glass is lower now.
+            int down=Mathf.Cos(angle*Mathf.Deg2Rad)>=0?1:-1,end=15-sandHeight[down>0?frame:10-frame];
+            for(int i=3;i<=end;i++)Box(-.5f,down*i-.5f,1,1,(i+(int)(t*24))%4==0?"FFFBD8":"FFBE45");
         }
-        // Settled angles draw square to the screen so the dots stay crisp.
-        float half=Mathf.Repeat(angle,180);
-        if(half<1 || half>179)angle=0;
-        GUI.matrix=place*Matrix4x4.Rotate(Quaternion.Euler(0,0,angle));
-        int top=Mathf.RoundToInt(10*(1-sand)),bottom=Mathf.RoundToInt(10*sand);
-        for(int i=-15;i<=15;i++){
-            float w=3+Mathf.Floor(Mathf.Abs(i)*.8f);
-            Box(-w-2,i*2,2*w+4,2,"231B34");Box(-w,i*2,2*w,2,"7CE6DE");Box(-w+2,i*2,2*w-4,2,"274660");
-            if(i<0 && i>=-top || i>14-bottom)Box(-w+3,i*2,2*w-6,2,i==-top || i==15-bottom?"FFFBB4":"F9AD37");
-        }
-        if(sand>.01f && sand<.99f)Box(-1,0,2,28-bottom*2,"FFDF66");
-        foreach(int side in new[]{-1,1}){
-            Box(-21,side*32-4,42,9,"251827");Box(-19,side*32-2,38,6,"A75530");Box(-19,side*32-3,38,3,"FFDF81");
-            Box(side*18-1,-29,3,58,"E99A42");
-        }
+        // A glint crosses the upper stone now and then.
+        float shine=Mathf.Repeat(t*.45f,1)*5;
+        if(shine<1)Spark(1.5f,-22.5f,1+4*Mathf.Sin(shine*Mathf.PI),"FFFFFFD0");
         GUI.matrix=old;
     }
     // Piecewise camera: each shot eases from one framing to the next, and cuts jump.
@@ -156,8 +156,8 @@ public sealed partial class GameClock {
                 Spark(x+Mathf.Cos(a)*d,y+Mathf.Sin(a)*d,1+i%2+glow,alarm && i%2==0?"FF7A6A":i%2==0?"8EFEFF":"FFDA71");
             }
             // It will not run for him at first. He turns it over and nothing falls.
-            float angle=t<8.8f?180*Ease(t,6.3f,7.1f):spin*180*10;
-            Relic(x,y,(.36f+.06f*lift)*shown,t,angle,t<26.1f?0:Mathf.Repeat(spin*10,1));
+            float angle=t<8.8f?360*Ease(t,6.2f,7.3f):spin*180*10;
+            Relic(x,y,(.42f+.08f*lift)*shown,t,angle,t<26.1f?0:Mathf.PingPong(spin*10,1));
             if(burst>0 && burst<1)for(int i=0;i<48;i++){
                 float a=i*Mathf.PI/24,d=16+burst*190;
                 Spark(x+Mathf.Cos(a)*d,y+Mathf.Sin(a)*d*.8f,5*(1-burst)+1,i%2==0?"FFFBD0":"8EFEFF");

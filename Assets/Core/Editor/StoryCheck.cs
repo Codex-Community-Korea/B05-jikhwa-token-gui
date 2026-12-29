@@ -32,6 +32,11 @@ public static class StoryCheck {
             var tex=Resources.Load<Texture2D>("HeroUI/"+sheet);
             Check(tex && tex.width==w && tex.height==h && tex.filterMode==FilterMode.Point,"animation sheet "+sheet);
         }
+        // Smooth filtering keeps the hourglass even while it turns, so its dots are three texels wide.
+        foreach(var (art,w,h) in new[]{("RelicSheet",1815,177),("RelicRing",243,243)}){
+            var tex=Resources.Load<Texture2D>("HeroUI/"+art);
+            Check(tex && tex.width==w && tex.height==h && tex.filterMode==FilterMode.Bilinear && tex.mipmapCount>1,"hourglass "+art);
+        }
         Check(Resources.Load<Shader>("LivingField"),"moving map shader");
         Call("Start");
         foreach(int year in new[]{0,9,10,29,30,49,50}){

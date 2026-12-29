@@ -37,7 +37,7 @@ public sealed partial class GameClock {
         targetSeason=(targetSeason+delta+4)%4;
         int before=ahead;
         ahead=Mathf.Clamp(ahead+yearStep,MinYears,MaxYears);
-        if(ahead!=before){glassTarget+=ahead>before?180:-180;PlayTone(13);}
+        if(ahead!=before){glassTarget+=ahead>before?360:-360;PlayTone(13);}
         if(accept){jump=JumpMode.Out;lastTick=0;PlayTone(5);}
     }
     void StepJump(float dt){
@@ -150,7 +150,7 @@ public sealed partial class GameClock {
             float a=i*2.4f+Time.unscaledTime*1.5f,d=(56+i%4*9)*(1.6f-.6f*fly);
             Spark(x+Mathf.Cos(a)*d,y+Mathf.Sin(a)*d*.92f,2+i%3,i%2==0?"8EFEFF":"FFDA71");
         }
-        Relic(x,y,Mathf.Lerp(.25f,1.12f,fly),Time.unscaledTime,glassAngle,Mathf.Repeat(glassAngle/180,1));
+        Relic(x,y,Mathf.Lerp(.25f,1.12f,fly),Time.unscaledTime,glassAngle,Mathf.PingPong(glassAngle/180,1));
     }
     void DrawChoicePanel(){
         Trim(150,42,660,516,"211D30","CA9557");
@@ -240,8 +240,8 @@ public sealed partial class GameClock {
             CenterText(480,40,age+"세",46,"241629");CenterText(480,36,age+"세",46,"FFF1DC");
             CenterText(480,525,seasonNames[season],17,ink);
         }
-        float q=Ease(p,.02f,.9f),angle=720+q*180*Mathf.Round(4+Mathf.Min(ahead,16)*.5f);
-        Relic(480,Mathf.Lerp(158,222,show),1.12f+.5f*show,Time.unscaledTime,angle,Mathf.Repeat(angle/180,1));
+        float q=Ease(p,.02f,.9f),angle=720+q*360*Mathf.Round(2+Mathf.Min(ahead,16)*.25f);
+        Relic(480,Mathf.Lerp(158,222,show),1.12f+.5f*show,Time.unscaledTime,angle,Mathf.PingPong(angle/180,1));
         if(p>.3f && p<.86f)CenterText(480,582,"J  누르고 있으면 빠르게",13,"8F97BE");
         Veil("FFF3D2",Ease(p,.88f,1));
     }

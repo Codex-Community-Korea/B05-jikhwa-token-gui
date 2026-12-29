@@ -65,6 +65,6 @@ public sealed partial class GameClock
         var p=HeroPoint-Scroll;
         float t=Time.unscaledTime;
         for(int i=0;i<10;i++)Spark(p.x+Mathf.Cos(i*.63f+t)*44,p.y-86+Mathf.Sin(i*.63f+t)*40,2+i%3,i%2==0?"8EFEFF":"FFDA71");
-        Relic(p.x,p.y-86+Mathf.Round(4*Mathf.Sin(3*t)),.62f,t,Years>0?180:0,Years>0?0:.02f);
+        if(arrived<=0)Relic(p.x,p.y-86+Mathf.Round(4*Mathf.Sin(3*t)),.7f,t,0,0);
     }
 }

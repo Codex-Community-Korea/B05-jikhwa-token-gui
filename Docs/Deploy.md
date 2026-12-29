@@ -55,9 +55,10 @@ pwsh Tools/publish-pages.ps1
 
 ## 캐릭터와 풍차 그림 다시 만들기
 
-걷기와 숨쉬기 동작, 주민, 풍차 날개는 도트 배열에서 만듭니다. 색이나 모양을 고친 뒤 아래 명령을 실행하면 `Assets/Core/Resources/HeroUI`의 그림이 바뀝니다. Python 표준 라이브러리만 사용합니다.
+걷기와 숨쉬기 동작, 주민, 풍차 날개, 모래시계는 도트 배열에서 만듭니다. 색이나 모양을 고친 뒤 아래 명령을 실행하면 `Assets/Core/Resources/HeroUI`의 그림이 바뀝니다. Python 표준 라이브러리만 사용합니다.
 
 ```
 python Tools/make_hero.py
 python Tools/make_mill.py
+python Tools/make_relic.py
 ```
