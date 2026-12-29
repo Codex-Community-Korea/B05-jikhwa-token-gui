@@ -330,11 +330,15 @@ public sealed partial class GameClock : MonoBehaviour
             YearBar(666,41,112);
             Label(797,34,$"공격 {Attack}",17,"89EFEA");
         }
-        Trim(32,466,896,118,"191829","C6935A");
-        Label(58,481,intro?IntroSpeaker:"수련 교관",18,"FFCC74");
-        Label(757,482,"X   건너뛰기",15,"B9BCCF");
-        Label(58,520,intro?IntroHint:LessonHint,19,"FFF1DC");
-        for(int i=0;i<7;i++)Box(60+i*20,565,15,3,i<lesson?"FFD074":"574153");
+        // Touch buttons fill both lower corners, so the box moves up between the headers and the hero,
+        // clear of the menu buttons on its left.
+        bool touch=HeroPad.Shown;
+        int x=touch?112:32,y=touch?78:466,gap=touch?9:0;
+        Trim(x,y,928-x,touch?94:118,"191829","C6935A");
+        Label(x+26,y+15-gap,intro?IntroSpeaker:"수련 교관",18,"FFCC74");
+        Label(757,y+16-gap,"X   건너뛰기",15,"B9BCCF");
+        Label(x+26,y+54-2*gap,intro?IntroHint:LessonHint,19,"FFF1DC");
+        for(int i=0;i<7;i++)Box(x+28+i*20,y+99-2*gap,15,3,i<lesson?"FFD074":"574153");
     }
     void Update()
     {
