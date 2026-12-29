@@ -28,7 +28,7 @@ public static class StoryCheck {
         Check(Resources.Load<Texture2D>("TownYears")!=null,"tree sheet");
         foreach(var key in new[]{"Hero","Walk0","Walk1","Walk2","Walk3","NpcGuard","Forge"})
             Check(WorldArt.Get(key).isReadable,"age palette "+key);
-        foreach(var (sheet,w,h) in new[]{("HeroSheet",520,480),("FolkSheet",440,480),("MillTower",114,118),("MillSails",684,118)}){
+        foreach(var (sheet,w,h) in new[]{("HeroSheet",520,480),("FolkSheet",440,960),("MillTower",114,118),("MillSails",684,118)}){
             var tex=Resources.Load<Texture2D>("HeroUI/"+sheet);
             Check(tex && tex.width==w && tex.height==h && tex.filterMode==FilterMode.Point,"animation sheet "+sheet);
         }

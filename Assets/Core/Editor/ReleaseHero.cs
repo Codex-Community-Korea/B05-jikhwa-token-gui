@@ -9,6 +9,7 @@ public static class ReleaseHero {
         GolemCheck.Run();
         StoryCheck.Run();
         ChoiceCheck.Run();
+        AgeCheck.Run();
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Main.unity");
         PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
         PlayerSettings.defaultScreenWidth=1152;

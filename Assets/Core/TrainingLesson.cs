@@ -31,7 +31,7 @@ public sealed partial class GameClock
                 break;
             case 7:
                 if(recovery>0) lessonRolled=true;
-                if(!lessonRolled || recovery>Rules.rollCooldown-.85) return;
+                if(!lessonRolled || recovery>RollDelay-.85) return;
                 SwitchHall();
                 lesson=8;
                 break;

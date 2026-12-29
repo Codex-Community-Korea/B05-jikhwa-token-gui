@@ -56,7 +56,7 @@ public sealed partial class GameClock {
         if(Arena.Room==1 && Herb)return "광장 동쪽 기사에게 치유초 전달";
         if(Crystal && !Reward && (Arena.Room==1 || Arena.Room==7))return "마을 약사에게 보상 받기";
         switch(Arena.Room){
-            case 1:return Training==0?"서쪽 수련장에서 검술 배우기":"마을 동쪽 끝에서 이끼 숲으로";
+            case 1:return Training==0?"서쪽 수련장에서 검술 배우기":BondHere>=0 && !Met(BondHere)?$"광장의 {bondList[BondHere].name} 만나기":"마을 동쪽 끝에서 이끼 숲으로";
             case 2:return "북동쪽 용의 둥지로 이동";
             case 3:return Arena.Waiting?"계단을 올라 성루로":Arena.Count(3)>0?"해골 궁수 포위망 돌파":"오른쪽 성문 통과하기";
             case 4:return Arena.Count(4)>0?"골렘을 피해 외벽 길 찾기":"열린 정문으로 들어가기";
@@ -149,7 +149,8 @@ public sealed partial class GameClock {
         Label(744,14,$"금화 {Gold}",15,"FFE1A1");
         DrawItem(ItemArt.Potion,715,45,23,Potions>0);
         Label(744,44,$"약 {Potions}",15,"A5EBDA");
-        Label(830,28,"공격 "+AttackText,15,"F3CB9B");
+        Label(830,14,"공격 "+AttackText,15,"F3CB9B");
+        Label(830,44,styleNames[Style],15,styleColors[Style]);
         GUI.matrix=anchor;
     }
 }

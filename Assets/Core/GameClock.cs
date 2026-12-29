@@ -8,12 +8,12 @@ public sealed partial class GameClock : MonoBehaviour
     public int Years { get; private set; }
     public static HeroBalance Rules => HeroBalance.Current;
     public int Age => Rules.startAge + Years;
-    public float MoveSpeed => Rules.initialSpeed * Speed / 100f;
+    public float MoveSpeed => Rules.initialSpeed * Speed / 100f*(Met(0)?1.08f:1);
     // The integer event remains compatible with the team HUD. Sword hits carry the tenths.
     static string Tenths(int value)=>$"{value/10}.{value%10}";
     public int AttackTenths=>Attack*10+Kills%10;
     string AttackText=>Tenths(AttackTenths);
-    public int Attack => Kills/10+Rules.Power(Training,Blade,Crystal)+EdgeBonus+(Ally?5:0)+(scoutSupport?5:0);
+    public int Attack => Kills/10+Rules.Power(Training,Blade,Crystal)+EdgeBonus+(Ally?5:0)+(scoutSupport?5:0)+(Met(4)?5:0);
     public int Speed => Rules.SpeedPercent(Years);
     double bank;
     bool evaded;
@@ -40,8 +40,8 @@ public sealed partial class GameClock : MonoBehaviour
     public double HitStop=>hitStop;
     void ClearCombat(){trailCount=0;ClearTrail();hitStop=chainTime=shake=0;chain=swing=0;}
     void HitPause(bool heavy){
-        hitStop=heavy?.08:.05;
-        if(heavy){shake=.17;PlayTone(6);}
+        hitStop=heavy?Style==2?.12:.08:.05;
+        if(heavy){shake=Style==2?.26:.17;PlayTone(6);}
     }
     void Discharge(){
         if(Arena.ReleaseEcho(hero.position))HitPause(true);
@@ -57,7 +57,7 @@ public sealed partial class GameClock : MonoBehaviour
     }
     [System.Serializable]
     public class PlayerState {
-        public int interior,edge,gel;
+        public int interior,edge,gel,bonds;
         public int years,training,hp,helpStamp,forgeStamp;
         public bool herb,ally; public int knightStamp;
         public bool blade,crystal,reward,collectedGel;
@@ -76,7 +76,7 @@ public sealed partial class GameClock : MonoBehaviour
     public PlayerState CapturePlayer(){
         return new PlayerState{achievementRun=Achievements.RunToken,schema=4,evaded=evaded,herb=Herb,ally=Ally,knightStamp=KnightYear+1,gold=Gold,potions=Potions,kills=Kills,depositStamp=Deposit+1,crystal=Crystal,reward=Reward,helpStamp=HelpYear+1,forgeStamp=ForgeYear+1,blade=Blade,route=Route,years=Years,training=Training,hp=HP,reserve=bank,progress=Progress,
             cooldown=cooldown,roll=roll,recovery=recovery,immunity=immunity,scoutSupport=scoutSupport,
-            interior=interior,edge=edgeLevel,gel=gelQuest,collectedGel=collectedGel,insideHall=InYard,position=hero.position,facing=facing,rollDir=rollDir,arrow=ArrowX};
+            interior=interior,bonds=bonds,edge=edgeLevel,gel=gelQuest,collectedGel=collectedGel,insideHall=InYard,position=hero.position,facing=facing,rollDir=rollDir,arrow=ArrowX};
     }
     public bool RestorePlayer(PlayerState state){
         if(state==null || !state.Valid || !hero) return false;
@@ -92,7 +92,7 @@ public sealed partial class GameClock : MonoBehaviour
         Years=state.years; Training=state.training; HP=state.hp; bank=state.reserve;
         Progress=state.progress; scoutSupport=Route=="약속의 옆문" && (state.schema>=4?state.scoutSupport:Years>=30); Slowing=false;
         ClearCombat();arrivalInput=Vector2.zero;InYard=Arena.Room==1 && state.insideHall;
-        edgeLevel=Mathf.Clamp(state.edge,0,3);gelQuest=Mathf.Clamp(state.gel,0,2);collectedGel=state.collectedGel || Arena.Count(2)==0;
+        bonds=state.bonds&(1<<bondList.Length)-1;edgeLevel=Mathf.Clamp(state.edge,0,3);gelQuest=Mathf.Clamp(state.gel,0,2);collectedGel=state.collectedGel || Arena.Count(2)==0;
         interior=Arena.Room==1 && !InYard && state.interior>=1 && state.interior<=4?state.interior:0;
         hero.position=Inside?IndoorFloor(state.position):Arena.Room==1 && !InYard && !OnRoad(state.position)?spawn:CastleFloor(Arena.Room,state.position); facing=state.facing; rollDir=state.rollDir;
         StopPractice(); cooldown=state.cooldown;evaded=state.evaded;
@@ -121,7 +121,8 @@ public sealed partial class GameClock : MonoBehaviour
         if(id=="demon-king"){
             VictoryAge=Age;BeginCelebration();
             RecordPath(Route,Age);
-            if(BestAge==0 || VictoryAge<BestAge){
+            newBest=BestAge==0 || VictoryAge<BestAge;
+            if(newBest){
                 BestAge=VictoryAge;
                 if(Application.isPlaying){
                     PlayerPrefs.SetInt(RecordKey, BestAge);
@@ -182,7 +183,7 @@ public sealed partial class GameClock : MonoBehaviour
         if(dodge && recovery<=1e-7){
             PlayTone(5); rollDir=facing;
             ClearTrail();rollPath.Add(hero.position);
-            evaded=false;roll=Rules.rollDuration; immunity=Rules.rollImmunity; recovery=Rules.rollCooldown; slash=0;
+            evaded=false;roll=Rules.rollDuration; immunity=Rules.rollImmunity; recovery=RollDelay; slash=0;
         }
         // Sample the press only once. Holding Z across the end of a roll is not a new press.
         if(strike && freshAttack && TrailReady){
@@ -226,14 +227,14 @@ public sealed partial class GameClock : MonoBehaviour
             chainTime-=step;shake-=step;
             if(chainTime<=0)chain=0;
             if(strike && cooldown<=1e-7 && !blockAttack){
-                cooldown=Rules.attackCooldown; slash=.19; PlayTone(0);
+                cooldown=AttackDelay; slash=.19; PlayTone(0);
                 slashDir=aim.sqrMagnitude>.001f ? aim.normalized : facing;
                 Vector2 to=dummy-pos;
                 swing=0;
                 if(Arena.Room!=1){
                     swing=chain%3+1;
-                    if(Arena.Strike(pos,slashDir,Attack,swing==3,Slowing,Kills%10)){
-                        chain=swing;chainTime=Rules.attackCooldown+.42;
+                    if(Arena.Strike(pos,slashDir,Attack,swing==3,Slowing,Kills%10,Reach,Finisher)){
+                        chain=swing;chainTime=AttackDelay+.42;
                         HitPause(swing==3 && !Slowing);
                     }else chain=0;
                 }
@@ -253,17 +254,17 @@ public sealed partial class GameClock : MonoBehaviour
             }
             }
             } else {
-                bool phasing=roll>0 || (Invincible && recovery>Rules.rollCooldown-Rules.rollImmunity);
+                bool phasing=roll>0 || (Invincible && recovery>RollDelay-Rules.rollImmunity);
                 if(Ally)Arena.StepBow(s*WorldRate,companion);
                 if(Ended)break;
                 bool hit=Arena.Step(s*WorldRate,pos,phasing);
                 if(hit && !Invincible){
-                    HP=Mathf.Max(0,HP-Arena.LastDamage); hurt=.3; immunity=.75; PlayTone(1);
+                    HP=Mathf.Max(0,HP-Guarded(Arena.LastDamage)); hurt=.3; immunity=.75; PlayTone(1);
                 }else if(roll>0 && !evaded && (Arena.DodgedProjectile || (hit && Arena.Room==6))){
                     evaded=true;
                     double cap=Years*(double)Rules.secondsPerYear;
                     if(bank<cap){
-                        bank=System.Math.Min(cap,bank+.5);
+                        bank=System.Math.Min(cap,bank+(Met(1)?1:.5));
                         Publish();PlayTone(7);
                         if(feedback)feedback.PowerUp();
                     }
@@ -538,13 +539,13 @@ public sealed partial class GameClock : MonoBehaviour
                 for(int i=0;i<48;i++){
                     float rad=(angle-i*7.5f)*Mathf.Deg2Rad;
                     int size=2+(47-i)%24/5;
-                    Box(a+Mathf.Cos(rad)*105,b+Mathf.Sin(rad)*105,size,size,Slowing?"68F6FF":"FFCE52");
+                    Box(a+Mathf.Cos(rad)*105*Reach,b+Mathf.Sin(rad)*105*Reach,size,size,Slowing?"68F6FF":"FFCE52");
                 }
-                HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),246,Mathf.Min(7,(int)(progress*8)),angle+180);
+                HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),246*Reach,Mathf.Min(7,(int)(progress*8)),angle+180);
             }
-            HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),swing==3?246:208,Mathf.Clamp((int)((.19-slash)*8/.19),0,7),angle);
+            HeroFX.Draw(HeroFX.Kind.Slash,new Vector2(a,b),(swing==3?246:208)*Reach,Mathf.Clamp((int)((.19-slash)*8/.19),0,7),angle);
             RotateLocal(angle+(swing==2?-1:1)*(64-(float)slash*670),new Vector2(a,b));
-            Box(a+15,b-3,74,7,"FFFFFF");
+            Box(a+15,b-3,74*Reach,7,"FFFFFF");
             GUI.matrix=board;
         }
 

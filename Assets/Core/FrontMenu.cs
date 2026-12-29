@@ -12,7 +12,7 @@ public sealed partial class GameClock {
     static readonly string[] menuNames={"새 게임","이어하기","설정","종료"};
 #endif
     static readonly string[] defeatNames={"바로 다시 도전","다른 기록 불러오기","타이틀로"};
-    static readonly string[] resultNames={"결과 공유하기","타이틀로"};
+    static readonly string[] resultNames={"더 젊게 다시 도전","결과 공유하기","타이틀로"};
     const int ResultPage=3;
     internal bool Defeated => !title && Ended && VictoryAge==0;
     int FrontCount => Defeated?defeatNames.Length:frontPage==0?menuNames.Length:frontPage==ResultPage?resultNames.Length:3;
@@ -39,7 +39,7 @@ public sealed partial class GameClock {
             return;
         }
         if(frontPage==ResultPage){
-            if(cursor==0)ShareResult();else OpenFront(0);
+            if(cursor==0)BeginStory();else if(cursor==1)ShareResult();else OpenFront(0);
             return;
         }
         if(cursor==2){OpenFront(0);cursor=2;return;}
@@ -159,6 +159,10 @@ public sealed partial class GameClock {
             }
         }
         if(root && !Defeated){
+            if(BestAge>0){
+                string goal=$"최연소 기록 {BestAge}세     다음 도전  {NextGoal(BestAge)}";
+                Trim(240,254,480,38,"211C2CE0","A8744F");CenterText(480,272,goal,17,"FFE9B4");
+            }
             CenterText(480,551,"W S  선택          J  확인",15,"F4DDBE");
             Label((int)ScreenRect.x+14,(int)ScreenRect.yMax-29,"v"+Application.version+"   직화토큰구이",13,"D9BFA6");
         }

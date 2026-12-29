@@ -23,6 +23,7 @@ public static class ReleaseWeb {
         Run("portraits",FaceBake.Check);
         Run("story",StoryCheck.Run);
         Run("choices",ChoiceCheck.Run);
+        Run("ages",AgeCheck.Run);
         if(failed>0)throw new System.Exception(failed+" check group(s) failed");
         Debug.Log("ALL_CHECKS_OK");
     }

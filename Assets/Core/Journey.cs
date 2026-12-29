@@ -68,6 +68,6 @@ public sealed partial class GameClock
         if(room==7) Cavern(); else WorldField(room);
         EraField(room);
         DrawPassages();
-        if(!drawingMini)DrawFolk();
+        if(!drawingMini){DrawBond();DrawFolk();}
     }
 }

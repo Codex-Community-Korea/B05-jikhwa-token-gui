@@ -164,7 +164,12 @@ def upright(rows, base, age, back, unarmed=False):
 FOLK = [dict(hair=("E8BE72", "D09C52", "A87440", "7A4E30"), shirt=("8FA9C4", "6D86A6"), legs=("F1E3C1", "D8C4A0"), extra=None),
         dict(hair=("B4583C", "94402F", "6E2E27", "4A2023"), shirt=("4FA08C", "3A7D74"), legs=("4FA08C", "3A7D74"), extra="long"),
         dict(hair=("EFCF7E", "D9AE5A", "B98743", "8A5E34"), shirt=("7D9A52", "5E7A42"), legs=("8A6A4C", "6E523E"), extra="hat"),
-        dict(hair=("DAD4DC", "BDB4C2", "978D9F", "736A7E"), shirt=("A0708C", "7F5674"), legs=("6C6480", "565069"), extra=None)]
+        dict(hair=("DAD4DC", "BDB4C2", "978D9F", "736A7E"), shirt=("A0708C", "7F5674"), legs=("6C6480", "565069"), extra=None),
+        # The people of Bonds.cs, dressed like their portraits: traveller, clockmaker, dragon scholar, pupil.
+        dict(hair=("B24A54", "963845", "722838", "471A2A"), shirt=("7C3A48", "5F2B3A"), legs=("8A6A4C", "6E523E"), extra="long"),
+        dict(hair=("DAD4DC", "BDB4C2", "978D9F", "736A7E"), shirt=("3B8286", "2C666E"), legs=("6E523E", "553E32"), extra=None),
+        dict(hair=("F2914A", "DB7230", "B05428", "71341D"), shirt=("A23A4A", "7D2A3C"), legs=("7D2A3C", "602031"), extra="long"),
+        dict(hair=("66516A", "4C3B53", "392C42", "221A2B"), shirt=("5068AC", "3C4F88"), legs=("3C4F88", "2F3E6C"), extra=None)]
 def villagers(base, look):
     b, c, d, e = look["hair"]; j, m = look["shirt"]; n, k = look["legs"]
     swap = {"B46A44": b, "985035": c, "75402F": d, "49232A": e, "D54B38": j, "8E292E": m, "7870B4": n, "504880": m, "514452": k, "876E64": SKIN["h"]}

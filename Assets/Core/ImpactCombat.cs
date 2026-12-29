@@ -34,16 +34,16 @@ public sealed partial class PracticeArena {
         Defeated?.Invoke(m.id);
         if(Count(Room)==0){shots.Clear();pending.Clear();}
     }
-    public bool Strike(Vector2 pos,Vector2 dir,int power,bool spin,bool store,int tenths=0){
+    public bool Strike(Vector2 pos,Vector2 dir,int power,bool spin,bool store,int tenths=0,float reach=1,int finisher=2){
         if(!Alert(pos))return false;
         bool hit=Counter(pos,dir,power,spin);
         for(int i=mobs.Count-1;i>=0;i--){
             var m=mobs[i];
             if(m.room!=Room)continue;
             var d=m.p-pos;
-            if(d.magnitude>(spin?2.45f:2.1f) || (!spin && d.magnitude>=.25f && Vector2.Dot(d.normalized,dir)<.42f))continue;
+            if(d.magnitude>(spin?2.45f:2.1f)*reach || (!spin && d.magnitude>=.25f && Vector2.Dot(d.normalized,dir)<.42f))continue;
             var dirToMob=d.sqrMagnitude<.001f?dir:d.normalized;
-            hit|=ApplyBlade(i,spin?2*power:power,store,spin?HitKind.Critical:HitKind.Normal,dirToMob,spin?.82f:.21f,spin?tenths*2:tenths);
+            hit|=ApplyBlade(i,spin?finisher*power:power,store,spin?HitKind.Critical:HitKind.Normal,dirToMob,spin?.82f:.21f,spin?tenths*finisher:tenths);
         }
         ChainSlimes();
         return hit;

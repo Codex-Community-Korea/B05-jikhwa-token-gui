@@ -71,11 +71,11 @@ public static class BalanceCheck {
         Check(Mathf.Abs(g.hero.position.x-1.6575f)<.001f,"roll at twice the old speed");
         g.Tick(.075,z,r,false,false,false,false);
         Check(Mathf.Abs(g.hero.position.x-3.315f)<.001f && g.CapturePlayer().roll==0,"same distance in 150 ms");
-        g.Tick(1.049,z,r,false,false,false,false);
+        g.Tick(g.RollDelay-.151,z,r,false,false,false,false);
         g.Tick(.001,z,r,false,true,false,false);
-        Check(Mathf.Abs(g.hero.position.x-3.315f)<.001f,"roll blocked at 1.199");
+        Check(Mathf.Abs(g.hero.position.x-3.315f)<.001f,"roll blocked just before its delay");
         g.Tick(.05,z,r,false,true,false,false);
-        Check(Mathf.Abs(g.hero.position.x-4.42f)<.001f,"roll available at 1.2");
+        Check(Mathf.Abs(g.hero.position.x-4.42f)<.001f,"roll available after its delay");
         void RollPastArcher(float lane=0,float x=3.25f){
             g.Restart();g.SelectRoom(3);g.hero.position=new Vector2(x,lane);
             g.KeyboardTick(.15,r,false,true,false);
@@ -144,7 +144,7 @@ public static class BalanceCheck {
         g.KeyboardTick(.11,z,false,false,false);
         Check(Mathf.Abs(g.hero.position.x-5.21f)<.001f,"legacy roll keeps remaining distance");
         g.Restart(); g.SelectRoom(3); g.hero.position=r*3.5f;
-        g.Tick(.5,z,r,true,false,false,false);
+        g.Tick(g.AttackDelay,z,r,true,false,false,false);
         Check(HP("archer")==40,"cooldown");
         g.Tick(.06,z,r,true,false,false,false);
         Check(HP("archer")==20,"second strike");

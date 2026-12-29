@@ -16,7 +16,7 @@ public sealed partial class GameClock
     bool muted;
     const string MuteKey="FastForwardHero.Mute";
     void NewRun(){
-        interior=edgeLevel=gelQuest=0;collectedGel=false;
+        interior=edgeLevel=gelQuest=bonds=0;newBest=false;collectedGel=false;
         KnightYear=-1; Ally=Herb=false; Gold=12; Potions=1; Kills=0; Deposit=-1;
         Reward=Crystal=Journal=false;
     }
@@ -230,6 +230,7 @@ public sealed partial class GameClock
         Consider(30,"나무길 개방");
         Consider(50,"광장의 고목");
         Consider(40,"묘지 확장");
+        for(int i=0;i<bondList.Length;i++)if(!Met(i))Consider(bondList[i].from-Rules.startAge,bondList[i].name+" 방문");
         return $"{at-Years}년 후   {what}";
     }
 }

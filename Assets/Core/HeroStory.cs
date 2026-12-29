@@ -167,7 +167,7 @@ public sealed partial class GameClock {
     bool AtStudent => InYard && StudentHere && Near(studentSpot);
     bool AtTrainingDoor => !Inside && !InYard && Arena.Room==1 && Near(HallDoor);
     bool CanInteract => Inside ? Station()>=0 : InYard ? AtStudent :
-        AtTrainingDoor || AtStall || VisitIndex()>=0 || AtKnight || AtHerb || AtGuard() ||
+        AtTrainingDoor || AtStall || AtBond || VisitIndex()>=0 || AtKnight || AtHerb || AtGuard() ||
         (Arena.Room==1 && (Entrance()>0 || Near(child)));
     public void ConfirmInteraction(){ StoryTalk(); }
     // Use the interaction radius and the current generation's name.
@@ -186,6 +186,7 @@ public sealed partial class GameClock {
         if(AtHerb){anchor=Pixel(HerbSpot)+Vector2.up*43;return "치유초";}
         if(Arena.Room!=1)return null;
         if(AtKnight){anchor=Pixel(KnightSpot)+Vector2.up*48;return "부상 기사";}
+        if(AtBond){anchor=Pixel(BondSpot)+Vector2.up*47;return bondList[BondHere].name;}
         if(AtStall){anchor=Pixel(stall)+Vector2.up*100;return Years>=30?"약초상":"떡집 주인";}
         if(Near(child)){anchor=Pixel(child)+Vector2.up*51;return LifeName;}
         if(!ForgeClosed && Near(smith)){
@@ -216,7 +217,7 @@ public sealed partial class GameClock {
             return;
         }
         int door=Entrance();
-        bool talk=AtGuard() || AtKnight || AtHerb || (Arena.Room==1 && Near(child));
+        bool talk=AtBond || AtGuard() || AtKnight || AtHerb || (Arena.Room==1 && Near(child));
         if(AtTrainingDoor || door>0){
             string name=AtTrainingDoor?"수련장":buildings[door];
             Trim(342,531,276,48,"211E2BF5","D6A05C");
@@ -247,6 +248,7 @@ public sealed partial class GameClock {
         if(Ended || Slots.Open || Journal || speech.Count>0)return;
         if(AtTrainingDoor){SwitchHall();return;}
         if(InYard){if(AtStudent) LifeTalk();return;}
+        if(AtBond){MeetBond();return;}
         if(AtStall){MarketTalk();return;}
         int visit=VisitIndex();
         if(visit>=0){Say(faceNames[16+visit]+"　"+VisitLine(visit));return;}

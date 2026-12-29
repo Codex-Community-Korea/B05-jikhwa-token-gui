@@ -33,8 +33,8 @@ public sealed partial class GameClock {
     }
     void CutTrail(){
         waveAge=0;
-        wavePower=Attack;waveTenths=Kills%10;
-        cooldown=Rules.attackCooldown;slash=0;chain=swing=0;
+        wavePower=WaveTenths/10;waveTenths=WaveTenths%10;
+        cooldown=AttackDelay;slash=0;chain=swing=0;
         PlayTone(0);
     }
     float PathIndex(double seconds)=>Mathf.Clamp01((float)(seconds/WaveSeconds))*(rollPath.Count-1);

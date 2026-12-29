@@ -65,7 +65,7 @@ public sealed partial class GameClock {
             if(Slowing){Discharge();Slowing=false;}
             noticeTime=lootTime=0;
             string previousAttack=AttackText;
-            int previousTraining=Training;
+            int previousTraining=Training,previousStyle=Style;
             for(int year=0;year<ahead && !Ended;year++){
                 Advance((1-Progress)/Rules.yearsPerSecond);
             }
@@ -78,6 +78,7 @@ public sealed partial class GameClock {
                 else if(lesson==0 || lesson==8){
                     if(Training>previousTraining)
                         Announce($"수련 {Training-previousTraining}년 완료",$"공격력  {previousAttack}  →  {AttackText}");
+                    TellStyle(previousStyle,Training>previousTraining?$"공격력  {previousAttack}  →  {AttackText}":null);
                     StoryEvents(Arena.Room,previousTraining);
                 }
             }else StoryEvents(Arena.Room,previousTraining);
@@ -173,8 +174,8 @@ public sealed partial class GameClock {
         if(LastYear)GUI.color=new Color(.35f,.35f,.5f,.75f);
         DrawHero(new Rect(612,92,120,120),AgeLook(Age+ahead),Vector2.down,IdlePose(beat+.9f));
         GUI.color=tint;
-        string arrival=LastYear?"수명 종료":seasonNames[targetSeason];
-        CenterText(288,238,$"지금  {Age}세",20,"FFF1DC");CenterText(288,262,seasonNames[Season],15,seasonColors[Season]);
+        string arrival=LastYear?"수명 종료":seasonNames[targetSeason]+"  ·  "+eraNames[StyleAt(Age+ahead)];
+        CenterText(288,238,$"지금  {Age}세",20,"FFF1DC");CenterText(288,262,seasonNames[Season]+"  ·  "+eraNames[Style],15,seasonColors[Season]);
         CenterText(672,238,$"{(ahead==0?"올해":ahead+"년 뒤")}  {Age+ahead}세",20,LastYear?"FF8169":"FFCF73");
         CenterText(672,262,arrival,15,LastYear?"FF8169":seasonColors[targetSeason]);
         CenterText(480,250,"→",26,"FFCE78");
@@ -196,10 +197,15 @@ public sealed partial class GameClock {
             CanTrain && ahead>0?$"수련 {ahead}년     공격력  {AttackText}  →  {Tenths(AttackTenths+10*ahead*Rules.attackPerYear)}":
             CanTrain?"올해 안에 계절만 바꾸면 공격력은 그대로입니다.":
             $"공격력 {AttackText} 유지   ·   수련장 안에서만 빨리감기로 공격력이 오릅니다.";
-        CenterText(480,443,prompt,16,LastYear?"FF9477":CanTrain && ahead>0?"9EE8CD":"FFE1A1");
-        CenterText(480,467,TutorialYear?"A D  계절       J  1년 뒤로       K  취소":"A D  계절       W S  연도 (누르고 있으면 빠르게)       J  확인       K  취소",13,"C7C0D6");
-        if(JumpButton(238,486,222,50,"취소",false,"FFF1DC"))PickTime(0,0,false,true);
-        if(JumpButton(500,486,222,50,"시간 감기",true,"FFCA68"))PickTime(0,0,true,false);
+        CenterText(480,437,prompt,16,LastYear?"FF9477":CanTrain && ahead>0?"9EE8CD":"FFE1A1");
+        if(!TutorialYear && !LastYear){
+            int style=StyleAt(Age+ahead);
+            string fate=BondForecast(Age+ahead,out var ink);
+            CenterText(480,457,fate!=""?fate:style!=Style?styleNames[style]+"     "+styleNotes[style]:"",15,ink);
+        }
+        CenterText(480,476,TutorialYear?"A D  계절       J  1년 뒤로       K  취소":"A D  계절       W S  연도 (누르고 있으면 빠르게)       J  확인       K  취소",13,"C7C0D6");
+        if(JumpButton(238,491,222,50,"취소",false,"FFF1DC"))PickTime(0,0,false,true);
+        if(JumpButton(500,491,222,50,"시간 감기",true,"FFCA68"))PickTime(0,0,true,false);
     }
     // The hero walks through the passing seasons while the hourglass spins and his age counts up.
     void DrawSpin(float p){
