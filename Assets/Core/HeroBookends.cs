@@ -3,12 +3,10 @@ public sealed partial class GameClock {
     static Texture2D dusk,dawn;
     void DrawVictory(){
         if(!dawn) dawn=Resources.Load<Texture2D>("HeroUI/Dawn");
-        var portrait=WorldArt.Get(HeroLook("Hero"));
-
         GUI.DrawTexture(ScreenRect,dawn,ScaleMode.ScaleAndCrop);
         WorldArt.Center("DemonKingFallen",842,386,109);
         Box(699,447,76,6,"100E1B");
-        GUI.DrawTexture(new Rect(655,294,160,160),portrait);
+        DrawHero(new Rect(655,294,160,160),AgeLook(Age),Vector2.right,IdlePose(Time.unscaledTime));
         Trim(48,52,526,381,"211E2B");
             DrawBadge(Achievements.Get("victory"),82,80);
             Label(124,83,Route=="마왕전 체험"?"마왕전 체험 완료":"모험 완료    /    "+Route,17,"FFD074");
@@ -32,7 +30,7 @@ public sealed partial class GameClock {
                 Event.current.Use();cursor=i;FrontInput(0,0,true,false);return;
             }
         }
-        CenterText(268,560,noticeTime>0?notice:"방향키  선택          Z  확인",15,"FFE1A1");
+        CenterText(268,560,noticeTime>0?notice:"A D  선택          J  확인",15,"FFE1A1");
     }
     void ShareResult(){
         string text=$"빨리감기 히어로 — {VictoryAge}세에 마왕을 쓰러뜨렸다!\n경로: {Route} · 훈련 {Training}년 · 처치 {Kills}";

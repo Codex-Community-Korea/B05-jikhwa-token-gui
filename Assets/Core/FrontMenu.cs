@@ -159,7 +159,7 @@ public sealed partial class GameClock {
             }
         }
         if(root && !Defeated){
-            CenterText(480,551,"방향키  선택          Z  확인",15,"F4DDBE");
+            CenterText(480,551,"W S  선택          J  확인",15,"F4DDBE");
             Label((int)ScreenRect.x+14,(int)ScreenRect.yMax-29,"v"+Application.version+"   직화토큰구이",13,"D9BFA6");
         }
         if(!root && noticeTime>0)CenterText(480,549,notice,17,"FFD594");

@@ -99,9 +99,9 @@ public sealed partial class GameClock {
             var outer=new Rect(view.x-6+Scroll.x,view.y-6+Scroll.y,view.width+12,view.height+12);
             // Repeat only the outermost terrain when a very wide display exceeds a small map.
             var tex=MapImage(key);
-            GUI.DrawTextureWithTexCoords(outer,tex,new Rect(u+(outer.x-rect.x)*w/rect.width,1-v-(outer.yMax-rect.y)*h/rect.height,w*outer.width/rect.width,h*outer.height/rect.height));
+            DrawLiving(outer,tex,new Rect(u+(outer.x-rect.x)*w/rect.width,1-v-(outer.yMax-rect.y)*h/rect.height,w*outer.width/rect.width,h*outer.height/rect.height));
         }
-        GUI.DrawTextureWithTexCoords(rect,MapImage(key),new Rect(u,1-v-h,w,h));
+        DrawLiving(rect,MapImage(key),new Rect(u,1-v-h,w,h),!drawingMini);
     }
     bool drawingMini;
     void DrawCompass(){
@@ -112,7 +112,14 @@ public sealed partial class GameClock {
         float scale=Mathf.Min(150/width,90/height);
         float w=width*scale,h=height*scale,x=ScreenRect.xMax-18-w,y=ScreenRect.yMax-17-h;
         var player=HeroPoint-Scroll;
-        if(player.x>x-36 && player.y>y-34)y=ScreenRect.y+104;
+        // Below the status bar, which stays at the top of the 600-unit frame on tall screens too.
+        const float upper=104;
+        float inset=HeroPad.RightInset;
+        if(inset>=0){
+            // The thumb buttons fill the lower right corner. Step aside when the hero walks underneath.
+            x-=inset*ScreenRect.width;y=upper;
+            if(player.x>x-36 && player.y<y+h+34)x-=w+90;
+        }else if(player.x>x-36 && player.y>y-34)y=upper;
         Box(x-4,y-4,w+8,h+8,"0D1020");
         Box(x-2,y-2,w+4,h+4,"C69A62");
         var original=GUI.matrix;

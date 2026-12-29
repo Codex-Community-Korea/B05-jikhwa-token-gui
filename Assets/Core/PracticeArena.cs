@@ -518,7 +518,7 @@ public sealed partial class PracticeArena
     static Vector2 ScreenPoint(Vector2 p)=>new Vector2(480+p.x*50,300-p.y*50);
     internal string EncounterTip(){
         string hint=Room==7?"수정 수호자   /   회전 베기로 탄막 제거":Room==2?$"슬라임   /   {Rules.splitEvery}년마다 분열 · 처치 시 연쇄 폭발":
-            Room==3?(Waiting?"계단을 따라 성루로 올라가세요":Count(3)==1?"마지막 궁수   /   세 갈래 화살 주의":$"성루의 궁수 {Count(3)}명   /   화살을 향해 Z로 반사"):
+            Room==3?(Waiting?"계단을 따라 성루로 올라가세요":Count(3)==1?"마지막 궁수   /   세 갈래 화살 주의":$"성루의 궁수 {Count(3)}명   /   화살을 향해 J로 반사"):
             Room==4?(Cracked?"골렘   /   붉은 원을 피해 지금 공격하세요":$"골렘   /   붉은 원은 구르기로 회피 · 균열까지 {Rules.crackYear-year}년"):
             Adult?"성체 드래곤   /   세 갈래 화염 · 회전 베기로 제거":Hatched?$"어린 용   /   화염 절단 가능 · 성체까지 {Rules.adultYear-year}년":$"용의 알   /   부화까지 {Rules.hatchYear-year}년";
         return Room==4 && Collapsed?"골렘 붕괴   ·   정문 개방":Count(Room)==0?"이곳의 적을 모두 처치했습니다.":hint;

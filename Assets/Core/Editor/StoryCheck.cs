@@ -20,6 +20,7 @@ public static class StoryCheck {
         const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
         var q=(Queue<string>)t.GetField("speech",flags).GetValue(g);
         void Call(string name,params object[] args)=>t.GetMethod(name,flags).Invoke(g,args);
+        string Get(string name)=>(string)t.GetProperty(name,flags).GetValue(g);
         void Check(bool ok,string id){
             if(!ok) throw new System.Exception("STORY_FAIL "+id+" "+string.Join("/",q));
             Debug.Log("STORY_PASS "+id);
@@ -27,6 +28,11 @@ public static class StoryCheck {
         Check(Resources.Load<Texture2D>("TownYears")!=null,"tree sheet");
         foreach(var key in new[]{"Hero","Walk0","Walk1","Walk2","Walk3","NpcGuard","Forge"})
             Check(WorldArt.Get(key).isReadable,"age palette "+key);
+        foreach(var (sheet,w,h) in new[]{("HeroSheet",520,480),("FolkSheet",440,480),("MillTower",114,118),("MillSails",684,118)}){
+            var tex=Resources.Load<Texture2D>("HeroUI/"+sheet);
+            Check(tex && tex.width==w && tex.height==h && tex.filterMode==FilterMode.Point,"animation sheet "+sheet);
+        }
+        Check(Resources.Load<Shader>("LivingField"),"moving map shader");
         Call("Start");
         foreach(int year in new[]{0,9,10,29,30,49,50}){
             g.Restart();var snapshot=g.CapturePlayer();snapshot.years=year;
@@ -50,11 +56,11 @@ public static class StoryCheck {
         Check(g.Years==0 && g.Progress==0,"cancel time choice");
         for(int i=1;i<=4;i++){
             Call("OpenJump");Call("PickTime",1,-1,true,false);
-            Call("StepJump",.4f);Call("StepJump",.016f);Call("StepJump",.5f);
+            Call("StepJump",3f);Call("StepJump",.016f);Call("StepJump",1f);
             Check(g.Years==i/4 && g.Season==i%4,"season "+i);
         }
         Call("OpenJump");Call("PickTime",2,8,true,false);
-        Call("StepJump",.4f);Call("StepJump",.016f);Call("StepJump",.5f);
+        Call("StepJump",3f);Call("StepJump",.016f);Call("StepJump",1f);
         Check(g.Years==10 && g.Season==2 && g.Reserve==10,"annual events during jump");
         g.Restart();
         Call("BeginStory");
@@ -62,21 +68,22 @@ public static class StoryCheck {
         g.Restart();
         Call("BeginStory");
         int Stage()=>(int)t.GetField("lesson",flags).GetValue(g);
-        Call("TickIntro",false,4.6f);Check(Stage()==2,"film confrontation");
-        Call("TickIntro",false,11.5f);Check(Stage()==3,"film discovery");
+        Call("TickIntro",false,4.6f);Check(Stage()==1 && Get("IntroSpeaker")=="용사","film shows the hourglass first");
+        Call("TickIntro",false,8f);Check(Stage()==2 && Get("IntroSpeaker")=="마왕","film confrontation");
+        Call("TickIntro",false,12.2f);Check(Stage()==3,"film idea");
         Call("TickIntro",false,5f);Check(Stage()==4,"film automatic end");
-        Call("BeginStory");Call("SeekIntro",5);Check(Stage()==4,"film skip");
+        Call("BeginStory");Call("SeekIntro",7);Check(Stage()==4,"film skip");
         Call("BeginStory");
-        for(int i=0;i<5;i++)Call("TickIntro",true,.02f);
+        for(int i=0;i<7;i++)Call("TickIntro",true,.02f);
         Check(Stage()==4 && g.Years==0,"hourglass");
         void Jump(){
             int before=g.Years;
             Call("OpenJump");
             Call("PickTime",0,10,true,false);
-            Call("StepJump",.4f);
-            Check(g.Years==before,"wait for full black");
+            Call("StepJump",3f);
+            Check(g.Years==before,"wait for full cover");
             Call("StepJump",.016f);
-            Call("StepJump",.5f);
+            Call("StepJump",1f);
         }
         Jump();
         Check(g.Years==1,"first year capped");
@@ -211,7 +218,7 @@ public static class StoryCheck {
         string Page()=>Member<object>("pausePage").ToString();
         void Skip(int years){
             Call("OpenJump");Call("PickTime",years==0?1:0,years-1,true,false);
-            Call("StepJump",.4f);Call("StepJump",.016f);Call("StepJump",.5f);
+            Call("StepJump",3f);Call("StepJump",.016f);Call("StepJump",1f);
         }
         g.Restart();g.hero.position=Vector2.zero;
         Call("OpenPause",false);

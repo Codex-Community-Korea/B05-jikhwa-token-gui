@@ -303,7 +303,7 @@ public sealed partial class GameClock {
             DrawCompanionBow(foot);
         }else if(Arena.Room==1){
             var p=Pixel(KnightSpot);
-            WorldArt.Center("NpcWoundedKnight",p.x,p.y-2,51);
+            Breathing("NpcWoundedKnight",p.x,p.y-2,51,.7f);
         }else if(Arena.Room==2 && !Herb){
             var p=Pixel(HerbSpot);
             DrawHerb(p.x,p.y+12,2);

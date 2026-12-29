@@ -52,3 +52,12 @@ pwsh Tools/publish-pages.ps1
 - 게임 주소의 경로가 바뀌면 이전 주소의 저장을 읽지 못합니다. 배포 주소는 처음부터 정해 두세요.
 - 웹 버전에는 WorldLab 시험 장면과 테스트용 실행 인자가 들어가지 않습니다.
 - 새 한글 문구에 드문 글자를 썼다면 `Tools/make_font.py`로 폰트를 다시 만드세요. 사용법은 파일 첫머리에 있습니다.
+
+## 캐릭터와 풍차 그림 다시 만들기
+
+걷기와 숨쉬기 동작, 주민, 풍차 날개는 도트 배열에서 만듭니다. 색이나 모양을 고친 뒤 아래 명령을 실행하면 `Assets/Core/Resources/HeroUI`의 그림이 바뀝니다. Python 표준 라이브러리만 사용합니다.
+
+```
+python Tools/make_hero.py
+python Tools/make_mill.py
+```

@@ -14,7 +14,7 @@ public sealed partial class GameClock {
     }
     static AudioClip FilmScore(){
         const int rate=22050;
-        float[] a=new float[21*rate];
+        float[] a=new float[(int)(shotEnds[LastShot-1]*rate)];
         void Note(float start,int pitch,float duration,float volume,bool bell=false){
             float hz=440*Mathf.Pow(2,(pitch-69)/12f);
             int first=(int)(start*rate);
@@ -24,19 +24,25 @@ public sealed partial class GameClock {
                 a[first+j]+=volume*Mathf.Min(1,t*(bell?200:24))*(1-u)*(1-u)*v;
             }
         }
+        // Morning tune and bell until the omen cuts them off.
         int[] morning={62,69,74,76,78,76,74,69,66,69,74,78};
-        for(int i=0;i<morning.Length;i++)Note(.1f+i*.265f,morning[i],1.05f,.12f);
-        Note(.16f,50,3.3f,.17f);Note(.3f,86,2,.11f,true);Note(2.2f,81,1.2f,.1f,true);
-        int[] bass={38,34,31,33,38,37,34,33};
+        for(int i=0;i<27;i++)Note(.1f+i*.305f,morning[i%12],1.05f,.115f);
+        Note(.16f,50,3.6f,.16f);Note(4.3f,55,3.6f,.13f);
+        Note(.3f,86,2,.11f,true);Note(2.6f,81,1.4f,.1f,true);Note(4.9f,90,1.6f,.07f,true);Note(6.6f,93,1.4f,.06f,true);
+        Note(8.75f,86,.35f,.13f,true);
+        for(int i=0;i<16;i++)Note(9.4f+i*.18f,45+i%2,.3f,.05f+i*.006f);
+        // The Demon King.
+        int[] bass={38,34,31,33,38,37,34,33,38,31};
         for(int i=0;i<bass.Length;i++){
-            float t=3.75f+i*1.1f;
-            Note(t,bass[i],2,.22f);Note(t,bass[i]+7,1.9f,.12f);
-            Note(t+.55f,bass[i]+12,.45f,.095f);
+            float t=12f+i*1.18f;
+            Note(t,bass[i],2,.22f);Note(t,bass[i]+7,1.9f,.12f);Note(t+.59f,bass[i]+12,.45f,.095f);
         }
-        Note(4.85f,29,2.5f,.26f);Note(8.05f,26,2.4f,.26f);
-        for(int i=0;i<7;i++)Note(12.6f+i*.44f,62+new[]{0,4,7,12,11,7,14}[i],1.1f,.14f);
-        for(int i=0;i<14;i++)Note(15.95f+i*.24f,new[]{74,81,86,90,93,90,86}[i%7],1.85f,.092f,true);
-        Note(17.5f,50,3.45f,.18f);Note(18,57,2.95f,.12f);Note(19,74,2,.16f);
+        Note(12.25f,29,2.5f,.26f);
+        for(int i=0;i<9;i++)Note(17.7f+i*.07f,74+i*3,1.4f,.1f,true);
+        Note(17.75f,26,2.4f,.26f);Note(20.2f,28,2.4f,.2f);
+        // The idea: the morning tune returns, faster and higher.
+        for(int i=0;i<18;i++)Note(24.6f+i*(.27f-i*.006f),morning[i%12]+(i>=8?12:0),1.5f,.1f,true);
+        Note(24.6f,50,3.4f,.18f);Note(26,57,3,.13f);Note(27.6f,62,1.9f,.17f);Note(27.7f,86,1.8f,.1f,true);
         for(int i=0;i<a.Length;i++)a[i]=Mathf.Clamp(a[i],-.94f,.94f)*.62f;
         var clip=AudioClip.Create("해뜰 마을의 아침",a.Length,1,rate,false);
         clip.SetData(a,0);return clip;
@@ -50,88 +56,129 @@ public sealed partial class GameClock {
     static void Spark(float x,float y,float s,string color){
         Box(x-s,y-1,s*2,2,color);Box(x-1,y-s,2,s*2,color);
     }
-    static void Relic(float x,float y,float size,float t){
+    static void Relic(float x,float y,float size,float t)=>Relic(x,y,size,t,6*Mathf.Sin(t*2),.1f+.35f*Mathf.Repeat(t*.1f,1));
+    // Sand runs from 0, all in the upper glass, to 1, all in the lower. Half a turn starts it again.
+    static void Relic(float x,float y,float size,float t,float angle,float sand){
+        if(size<=.02f)return;
         var old=GUI.matrix;
-        GUI.matrix=old*Matrix4x4.TRS(new Vector3(x,y),Quaternion.Euler(0,0,6*Mathf.Sin(t*2)),new Vector3(size,size,1));
+        var place=old*Matrix4x4.TRS(new Vector3(x,y),Quaternion.identity,new Vector3(size,size,1));
+        GUI.matrix=place;
         for(int i=0;i<36;i++){
             float u=i*Mathf.PI/18+t*.4f;
             float r=i%3==0?51:48;
             Box(Mathf.Round(Mathf.Cos(u)*r)-1,Mathf.Round(Mathf.Sin(u)*r)-1,3,3,"FFDF85");
         }
+        // Settled angles draw square to the screen so the dots stay crisp.
+        float half=Mathf.Repeat(angle,180);
+        if(half<1 || half>179)angle=0;
+        GUI.matrix=place*Matrix4x4.Rotate(Quaternion.Euler(0,0,angle));
+        int top=Mathf.RoundToInt(10*(1-sand)),bottom=Mathf.RoundToInt(10*sand);
         for(int i=-15;i<=15;i++){
             float w=3+Mathf.Floor(Mathf.Abs(i)*.8f);
             Box(-w-2,i*2,2*w+4,2,"231B34");Box(-w,i*2,2*w,2,"7CE6DE");Box(-w+2,i*2,2*w-4,2,"274660");
-            if(i<0 && i>-10 || i>10)Box(-w+3,i*2,2*w-6,2,i==-9 || i==11?"FFFBB4":"F9AD37");
+            if(i<0 && i>=-top || i>14-bottom)Box(-w+3,i*2,2*w-6,2,i==-top || i==15-bottom?"FFFBB4":"F9AD37");
         }
-        Box(-1,0,2,23,"FFDF66");
+        if(sand>.01f && sand<.99f)Box(-1,0,2,28-bottom*2,"FFDF66");
         foreach(int side in new[]{-1,1}){
             Box(-21,side*32-4,42,9,"251827");Box(-19,side*32-2,38,6,"A75530");Box(-19,side*32-3,38,3,"FFDF81");
             Box(side*18-1,-29,3,58,"E99A42");
         }
         GUI.matrix=old;
     }
+    // Piecewise camera: each shot eases from one framing to the next, and cuts jump.
+    static float Track(float t,params float[] keys){
+        for(int i=2;i<keys.Length;i+=2)if(t<keys[i])return Mathf.Lerp(keys[i-1],keys[i+1],Ease(t,keys[i-2],keys[i]));
+        return keys[keys.Length-1];
+    }
     void DrawFilm(float t,bool controls){
         if(Event.current.type!=EventType.Repaint)return;
         var old=GUI.matrix;var r=ScreenRect;
-        float fall=Ease(t,3.55f,4.92f), vanish=Ease(t,15.4f,16.6f);
-        float impact=Mathf.Max(0,1-Mathf.Abs(t-4.94f)*2.3f);
-        float zoom=t<4.5f?1.04f+.34f*Ease(t,0,4.5f):t<8?1.58f+.12f*(t-4.5f):t<12.5f?1.96f+.046f*(t-8):t<16?3.92f-.18f*(t-12.5f):1.65f+.3f*Ease(t,16,21);
-        float cx=t<4.5f?Mathf.Lerp(360,540,Ease(t,0,4.5f)):t<8?569:t<12.5f?602:t<16?491:555;
-        float cy=t<4.5f?Mathf.Lerp(228,278,Ease(t,0,4.5f)):t<8?254:t<12.5f?228:t<16?275:278;
+        // Beats: 8.8 the bell stops, 12.3 he lands, 17.7 the hourglass answers, 23.2 he leaves, 26.2 it spins.
+        float gloom=Ease(t,8.8f,11.6f)*(1-.62f*Ease(t,23f,25f)),fall=Ease(t,11.5f,12.5f),vanish=Ease(t,23.1f,24.3f);
+        float impact=Mathf.Max(0,1-Mathf.Abs(t-12.52f)*2.3f)+.8f*Mathf.Max(0,1-Mathf.Abs(t-17.75f)*2.6f);
+        float burst=Mathf.Clamp01((t-17.7f)/1.1f);
+        const float hx1=505;
+        float zoom=t<4.5f?1.04f+.34f*Ease(t,0,4.5f):t<8.8f?3.1f+.12f*(t-4.5f):t<12.3f?Track(t,8.8f,2.5f,11.4f,1.62f,12.3f,1.6f):t<16.6f?1.96f+.05f*(t-12.3f):t<19.8f?2.1f-.06f*(t-16.6f):t<24.4f?1.9f+.04f*(t-19.8f):2.5f+.5f*Ease(t,24.4f,28);
+        float cx=t<4.5f?Mathf.Lerp(360,520,Ease(t,0,4.5f)):t<8.8f?hx1:t<12.3f?545:t<16.6f?612:t<19.8f?572:t<24.4f?600:hx1;
+        float cy=t<4.5f?Mathf.Lerp(228,278,Ease(t,0,4.5f)):t<8.8f?250:t<12.3f?252:t<16.6f?230:t<19.8f?252:t<24.4f?230:246;
         GUI.matrix=old*Matrix4x4.TRS(new Vector3(480-cx*zoom+impact*8*Mathf.Sin(t*63),292-cy*zoom+impact*7*Mathf.Cos(t*48),0),Quaternion.identity,new Vector3(zoom,zoom,1));
         var scene=GUI.matrix;
-        Draw("Kingdom",-618,-456,2196,1516);
+        DrawLiving(new Rect(-618,-456,2196,1516),MapImage("Kingdom"),new Rect(0,0,1,1));
         foreach(var h in Current.houses){
-            var tex=Get(h.key);Center(h.key,-618+h.x*2196f/2840,-456+h.y*1516f/2048,Mathf.Round(tex.height*.74f));
+            var tex=Get(h.key);
+            float px=-618+h.x*2196f/2840,py=-456+h.y*1516f/2048,high=Mathf.Round(tex.height*.74f),wide=Mathf.Round(high*tex.width/tex.height);
+            var area=new Rect(Mathf.Round(px-wide/2),Mathf.Round(py-high/2),wide,high);
+            GUI.DrawTexture(area,h.key=="Mill"?MillImage():tex);
+            if(h.key=="Mill")DrawSails(area);
         }
-        float flee=Ease(t,3.2f,5);
-        Center("NpcChild",213-flee*230,248+2*Mathf.Sin(t*12),48,true);
-        Center("NpcBlacksmith",755+flee*200,283,58);
+        // Neighbours stroll in the morning and run when the sky darkens.
+        float flee=Ease(t,11.8f,14.2f);
+        for(int i=0;i<4;i++){
+            float[] at={330,318,610,322,700,300,405,352};
+            float dirx=i==0 || i==3?-1:1,x=at[i*2]+(t<8.8f?18*Mathf.Sin(t*.7f+i*2):0)+dirx*flee*420,y=at[i*2+1];
+            bool running=flee>0 && flee<1;
+            Center("Shadow",x,y+22,13);
+            DrawVillager(Around(x,y-6,62),i,running?new Vector2(dirx,0):t>8.8f?Vector2.up:new Vector2(Mathf.Cos(t*.7f+i*2),0),running || t<8.8f?WalkPose(t*(running?1.6f:.7f)):IdlePose(t+i));
+        }
         GUI.matrix=old;
-        Veil("FFB950",.11f*(1-fall));Veil("1C0E37",(.2f*Ease(t,3,4)+.51f*fall)*(1-.48f*vanish));
+        Veil("FFB950",.1f*(1-gloom));Veil("1C0E37",.66f*gloom);
         GUI.matrix=scene;
-        if(t>3.1f && (t<12.5f || t>=16f && t<16.6f)){
-            float y=233-300*(1-fall)-vanish*250+4*Mathf.Sin(t*3);
-            Center("Shadow",649,319,20+fall*14);
+        if(t>11.4f && vanish<1){
+            float y=233-300*(1-fall)-vanish*260+4*Mathf.Sin(t*3),push=34*Ease(t,17.7f,18.2f);
+            Center("Shadow",649+push,319,20+fall*14);
             for(int i=0;i<40;i++){
                 float k=Mathf.Repeat(t*.65f+i*.79f,1);
-                float x=649+(36+70*k)*Mathf.Sin(i*33+t);
-                Box(x,320-180*k,3,4,i%2==0?"FF6174":"DB84FF");
+                Box(649+push+(36+70*k)*Mathf.Sin(i*33+t),320-180*k,3,4,i%2==0?"FF6174":"DB84FF");
             }
-            Center(t>=8 && t<11.6f?"DemonKingAttack":"DemonKing",649,y,182);
+            bool reach=t>=13.2f && t<17.7f;
+            var king=Get(reach?"DemonKingAttack":"DemonKing");
+            float kw=182f*king.width/king.height;
+            Breathe(new Rect(Mathf.Round(649+push-kw/2),Mathf.Round(y-91),kw,182),king,182f*2/king.height,Mathf.Repeat(t*.8f,1)<.5f);
         }
-        float walk=Ease(t,1.1f,5.45f);
-        float hx=Mathf.Lerp(267,505,walk)+34*Ease(t,16.8f,18.8f);
-        bool moving=walk>0 && walk<1 || t>16.8f && t<18.8f;
-        float hy=338-63*Ease(walk,.72f,1);
+        float walk=Ease(t,.9f,4.3f);
+        float hx=Mathf.Lerp(267,hx1,walk),hy=338-63*Ease(walk,.72f,1);
+        bool moving=walk>0 && walk<1;
+        Vector2 look=moving?Vector2.right:t<8.8f?Vector2.down:t<24.4f?Vector2.right:Vector2.down;
+        // The last shot shows what the idea means: ten years pass over his face.
+        float spin=Ease(t,26.1f,28.3f);
+        int age=Rules.startAge+Mathf.FloorToInt(10*spin+.01f);
         Center("Shadow",hx,hy+34,16);
-        Center(moving?steps[(int)(t*9)%4]:"Hero",hx,hy+(moving?Mathf.Sin(t*17)*2:0),74);
-        GUI.matrix=old;
-        if(t>15.8f){
-            float u=Ease(t,15.8f,17),v=Ease(t,17.5f,19.5f);
-            Veil("091328",v*.86f);
-            float x=Mathf.Lerp(650,480,v),y=Mathf.Lerp(122+u*150,269,v)+Mathf.Sin(t*3)*5;
-            for(int i=0;i<26;i++){
-                float a=i*2.4f+t*.62f,dist=60+Mathf.Repeat(i*61-t*39,191);
-                Spark(x+Mathf.Cos(a)*dist,y+Mathf.Sin(a)*dist,2+i%5,i%2==0?"8EFEFF":"FFDA71");
+        DrawHero(Around(hx,hy,74),AgeLook(age),look,moving?WalkPose(t):IdlePose(t));
+        // The hourglass: in his hands, trembling, blazing, then turning by itself.
+        if(t>4.7f){
+            float shown=Ease(t,4.7f,5.5f),lift=t>=24.4f?1:Ease(t,16.7f,17.7f);
+            float shiver=t>8.8f && t<17.7f?Mathf.Round(2.2f*Mathf.Sin(t*55)*Ease(t,9f,11f)):0;
+            float x=hx+(t<8.8f || t>=24.4f?0:18)+shiver*.5f,y=hy-52-lift*12+2*Mathf.Sin(t*3);
+            bool alarm=t>9f && t<17.7f;
+            float glow=alarm?.5f+.5f*Mathf.Sin(t*11):.4f;
+            for(int i=0;i<12;i++){
+                float a=i*2.4f+t*(alarm?3.4f:.8f),d=20+Mathf.Repeat(i*13+t*(alarm?-26:9),20);
+                Spark(x+Mathf.Cos(a)*d,y+Mathf.Sin(a)*d,1+i%2+glow,alarm && i%2==0?"FF7A6A":i%2==0?"8EFEFF":"FFDA71");
             }
-            Relic(x,y,u*(.86f+v*1.38f),t);
+            // It will not run for him at first. He turns it over and nothing falls.
+            float angle=t<8.8f?180*Ease(t,6.3f,7.1f):spin*180*10;
+            Relic(x,y,(.36f+.06f*lift)*shown,t,angle,t<26.1f?0:Mathf.Repeat(spin*10,1));
+            if(burst>0 && burst<1)for(int i=0;i<48;i++){
+                float a=i*Mathf.PI/24,d=16+burst*190;
+                Spark(x+Mathf.Cos(a)*d,y+Mathf.Sin(a)*d*.8f,5*(1-burst)+1,i%2==0?"FFFBD0":"8EFEFF");
+            }
         }
-        for(int i=0;i<26 && t<15.8f;i++){
+        GUI.matrix=old;
+        for(int i=0;i<26;i++){
             float x=Mathf.Repeat(i*187+t*(29+i%6*12),1150)-95;
             float y=Mathf.Repeat(i*39+t*22+9*Mathf.Sin(t+i),600);
-            Box(x,y,3+i%4,3,t<3.7f?"FFEB9BB5":"EF88AD9F");
+            Box(x,y,3+i%4,3,gloom<.4f?"FFEB9BB5":"EF88AD9F");
         }
-        Veil("EBD3FF",Mathf.Max(0,1-Mathf.Abs(t-4.93f)*7)*.56f);
-        Veil("090813",1-Ease(t,0,.62f)+Ease(t,20.32f,21));
+        Veil("EBD3FF",Mathf.Max(0,1-Mathf.Abs(t-12.5f)*6)*.45f);
+        Veil("FFF3D2",Mathf.Max(0,1-Mathf.Abs(t-17.75f)*4)*.5f);
+        Veil("090813",1-Ease(t,0,.62f)+Ease(t,shotEnds[LastShot-1]-.7f,shotEnds[LastShot-1]));
         Box(r.x,r.y,r.width,66-r.y,"090813");Box(r.x,489,r.width,r.yMax-489,"090813");
-        if(t<4.1f){
-            CenterText(480,34,"해 뜰   마 을",20,"FFEDB4");
-        }
-        if(controls)Label(756,22,"Z   다음     X   건너뛰기",13,"CBBCD2");
-        if(t>.35f && t<20.65f){
-            CenterText(480,514,shot==0?"프롤로그":IntroSpeaker,16,shot==2?"FF929E":"FFCB72");
-            CenterText(480,551,IntroHint.Replace("   [Z]",""),22,"FFF5E0");
+        if(t<4.1f)CenterText(480,34,"해 뜰   마 을",20,"FFEDB4");
+        if(spin>0){CenterText(480,36,age+"세",30,"FFCB72");}
+        if(controls)Label(756,22,"J   다음     K   건너뛰기",13,"CBBCD2");
+        if(t>.35f && t<shotEnds[LastShot-1]-.35f){
+            CenterText(480,514,shot==0?"프롤로그":IntroSpeaker,16,IntroSpeaker=="마왕"?"FF929E":"FFCB72");
+            CenterText(480,551,IntroHint,22,"FFF5E0");
         }
     }
 }

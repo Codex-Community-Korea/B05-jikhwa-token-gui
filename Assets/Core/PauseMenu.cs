@@ -83,6 +83,6 @@ public sealed partial class GameClock {
             CenterText(480,y,name,21,selected?"FFCF74":"FFF1DC");
         }
         Box(306,600-top-52,348,1,"775349");
-        CenterText(480,600-top-27,"Z   선택          X   "+(pausePage==PausePage.Menu?"계속하기":"뒤로"),15,"BBD3DC");
+        CenterText(480,600-top-27,"J   선택          K   "+(pausePage==PausePage.Menu?"계속하기":"뒤로"),15,"BBD3DC");
     }
 }

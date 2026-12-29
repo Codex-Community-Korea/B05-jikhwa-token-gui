@@ -40,6 +40,7 @@ public sealed partial class GameClock {
             // Maps in Core/Art store one texel per dot. Other sheets use two.
             palette.SetFloat("_Grid",dotMap?1:.5f);
             palette.SetFloat("_House",house?1:0);
+            palette.SetFloat("_Marks",key=="Kingdom" || room!=0?1:0);
             palette.SetFloat("_WinterArt",key=="ForestMap" && Season==3?1:0);
             palette.SetFloat("_Tree",key=="TownYears"?1:0);
             var previous=RenderTexture.active;
@@ -55,6 +56,7 @@ public sealed partial class GameClock {
             landscapes.Add("TownYears",Resources.Load<Texture2D>("HeroUI/BareOak"));
             foreach(var p in WorldArt.Current.houses)Paint(p.key,WorldArt.Get(p.key),false,true);
             Paint("GardenTen",WorldArt.Get("GardenTen"),false,true);
+            Paint("MillTower",MillArt("MillTower"),true,true);
         }else{
             Paint("ForestMap",WorldArt.Get("ForestMap"),true);
             Paint("TownYears",Resources.Load<Texture2D>("TownYears"));

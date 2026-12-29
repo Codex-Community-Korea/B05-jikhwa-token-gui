@@ -56,7 +56,7 @@ public sealed partial class GameClock
         }else Notify("마을 왼쪽의 대장간이나 꼬마에게 가까이 다가가세요.");
     }
     string EncounterTip(){
-        if(Inside)return "위쪽 가구 앞에서 Z로 이용하고 아래쪽 문에서 Z로 나가세요.";
+        if(Inside)return "위쪽 가구 앞에서 J로 이용하고 아래쪽 문에서 J로 나가세요.";
         if(InYard)return $"수련장에서만 빨리감기로 해마다 공격력 +{Rules.attackPerYear}   ·   T  회피 훈련";
         if(FindDoor(out var d) && Locked(d))return LockHint(d);
         if(Arena.Room==1)return "서쪽은 수련장, 동쪽 길 끝은 이끼 숲입니다.";
@@ -68,5 +68,6 @@ public sealed partial class GameClock
         if(room==7) Cavern(); else WorldField(room);
         EraField(room);
         DrawPassages();
+        if(!drawingMini)DrawFolk();
     }
 }

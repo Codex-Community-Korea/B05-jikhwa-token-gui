@@ -344,9 +344,10 @@ public sealed partial class GameClock : MonoBehaviour
         Vector2 arrows=HeroInput.Move;
         int horizontal=HeroInput.StepX, vertical=HeroInput.StepY;
         bool accept=HeroInput.Accept, back=HeroInput.Back, strike=HeroInput.Strike;
-        bool dodge=Input.GetKeyDown(KeyCode.Space), fast=Input.GetKeyDown(KeyCode.Q), slow=HeroInput.Slow, reset=Input.GetKeyDown(KeyCode.R);
+        bool dodge=HeroInput.Roll, fast=Input.GetKeyDown(KeyCode.Q), slow=HeroInput.Slow, reset=Input.GetKeyDown(KeyCode.R);
         if(!hero) return;
-        // Only a fresh Z press in the field can start a series of attacks.
+        StepLife();
+        // Only a fresh attack press in the field can start a series of attacks.
         bool continued=attackHeld && strike;
         attackHeld=false;
         bool help=Input.GetKeyDown(KeyCode.F1);
@@ -355,8 +356,8 @@ public sealed partial class GameClock : MonoBehaviour
             return;
         }
         if(TimeSelecting){
-            if(jump==JumpMode.Choose)PickTime(horizontal,-vertical,accept,back);
-            else StepJump(Time.unscaledDeltaTime);
+            if(jump==JumpMode.Choose)StepChoice(Time.unscaledDeltaTime,horizontal,vertical,accept,back);
+            else StepJump(Time.unscaledDeltaTime*(jump==JumpMode.Out && strike && darkness>.12f?3.5f:1));
             return;
         }
         if(Defeated){
@@ -368,8 +369,8 @@ public sealed partial class GameClock : MonoBehaviour
             PauseInput(vertical,horizontal,accept,back || (help && pausePage==PausePage.Keys));
             return;
         }
-        if((back || help) && !title && !Ended && !Journal && !Slots.Open && speech.Count==0 && (lesson==0 || lesson==8)){
-            OpenPause(!back && help);return;
+        if((HeroInput.Pause || help) && !title && !Ended && !Journal && !Slots.Open && speech.Count==0 && (lesson==0 || lesson==8)){
+            OpenPause(!HeroInput.Pause && help);return;
         }
         if(Reading(accept,back))return;
 
@@ -385,8 +386,8 @@ public sealed partial class GameClock : MonoBehaviour
             arrows=Vector2.zero;accept=false;continued=false;
         }
         if(lesson>=1 && lesson<=7){
-            if(back && PlayingIntro){SeekIntro(5);return;}
-            if(back){
+            if(back && PlayingIntro){SeekIntro(LastShot);return;}
+            if(HeroInput.Pause){
                 if(InYard) SwitchHall();
                 lesson=8;waitForRelease=true;
             }else if(lesson<=4) TickIntro(accept,Time.unscaledDeltaTime);
@@ -542,6 +543,8 @@ public sealed partial class GameClock : MonoBehaviour
         }
 
         if(Arena.Room==1 && !Inside && !InYard)TownHouses(true);
+        DrawLifeAbove();
+        DrawArrival(a,b);
         EndField(view);
         Weather();
         if(ceremony==Ceremony.Return){WhiteCurtain(1-ceremonyTime/.65f);GUI.matrix=old;return;}

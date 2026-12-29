@@ -9,7 +9,7 @@ Shader "Hidden/Hero/SeasonPalette" {
    #include "UnityCG.cginc"
    sampler2D _MainTex;
    float4 _MainTex_TexelSize;
-   float _Season, _Grid, _House, _Tree, _WinterArt;
+   float _Season, _Grid, _House, _Tree, _WinterArt, _Marks;
    float hash(float2 p) {
       float3 a=frac(float3(p.xyx)*.1031);
       a+=dot(a,a.yzx+33.33);
@@ -23,8 +23,15 @@ Shader "Hidden/Hero/SeasonPalette" {
    }
    fixed4 frag(v2f_img i):SV_Target {
       float4 src=tex2D(_MainTex,i.uv);
-      if(_WinterArt>.5)return src;
       float3 c=src.rgb;
+      // Marks read by LivingField. One or two steps below opaque cannot be seen.
+      float alpha=src.a;
+      if(_Marks>.5){
+        bool water=c.g-c.r>.13 && c.b-c.r>.19 && c.b>c.g-.02;
+        bool green=c.g-c.b>.06 && c.g-c.r>-.05;
+        alpha=(water?253.0:green?254.0:255.0)/255.0;
+      }
+      if(_WinterArt>.5)return float4(c,alpha);
       float lum=dot(c,float3(.27,.58,.15));
       float grass=smoothstep(.04,.17,c.g-c.b)*smoothstep(-.075,.02,c.g-c.r);
       float canopy=saturate(grass + smoothstep(.025,.1,c.g-c.r)*smoothstep(-.05,.025,c.g-c.b));
@@ -54,7 +61,7 @@ Shader "Hidden/Hero/SeasonPalette" {
         }
         outcol=lerp(lerp(c,lum*float3(.74,.88,1.13),.52),ice,strength*.94);
       }
-      return float4(saturate(outcol),src.a);
+      return float4(saturate(outcol),alpha);
    }
    ENDCG
   }

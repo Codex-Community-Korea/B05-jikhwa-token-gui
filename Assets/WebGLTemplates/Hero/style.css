@@ -28,28 +28,38 @@ html, body {
 
 #pad { position: fixed; inset: 0; z-index: 1; pointer-events: none;
   --r: env(safe-area-inset-right, 0px); --l: env(safe-area-inset-left, 0px); --b: env(safe-area-inset-bottom, 0px); --t: env(safe-area-inset-top, 0px); --u: min(15vh, 64px); }
+#notch { position: absolute; width: var(--r); }
 #pad button, #stick { pointer-events: auto; touch-action: none; }
 #stick { position: absolute; left: 0; bottom: 0; width: calc(27% + var(--l)); height: 62%; }
-#stick::before { content: ""; position: absolute; left: var(--x, calc(var(--l) + 24px + var(--u))); top: var(--y, calc(100% - var(--b) - 20px - var(--u)));
-  width: calc(var(--u) * 2); height: calc(var(--u) * 2); margin: calc(var(--u) * -1); border-radius: 50%; background: #1b132659; border: 2px solid #fff1dc66; }
+/* A cross pad, like the one players know from Zombie High School. The thumb may still slide freely. */
+#stick b { position: absolute; left: var(--x, calc(var(--l) + 24px + var(--u))); top: var(--y, calc(100% - var(--b) - 20px - var(--u)));
+  width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); margin: calc(var(--u) * -1.1); }
+#stick b::before, #stick b::after { content: ""; position: absolute; border-radius: 12px; background: #1b132680; border: 2px solid #fff1dc66; }
+#stick b::before { left: 0; right: 0; top: 34%; bottom: 34%; }
+#stick b::after { top: 0; bottom: 0; left: 34%; right: 34%; }
 #knob { position: absolute; left: var(--x, calc(var(--l) + 24px + var(--u))); top: var(--y, calc(100% - var(--b) - 20px - var(--u)));
-  width: var(--u); height: var(--u); margin: calc(var(--u) / -2); border-radius: 50%; background: #fff1dc8c; transform: translate(var(--dx, 0px), var(--dy, 0px)); }
+  width: calc(var(--u) * .62); height: calc(var(--u) * .62); margin: calc(var(--u) * -.31); border-radius: 50%; background: #fff1dc8c; transform: translate(var(--dx, 0px), var(--dy, 0px)); }
+#stick.ArrowLeft b::before { box-shadow: inset calc(var(--u) * .7) 0 #ffcd6699; } #stick.ArrowRight b::before { box-shadow: inset calc(var(--u) * -.7) 0 #ffcd6699; }
+#stick.ArrowUp b::after { box-shadow: inset 0 calc(var(--u) * .7) #ffcd6699; } #stick.ArrowDown b::after { box-shadow: inset 0 calc(var(--u) * -.7) #ffcd6699; }
 #pad button {
   position: absolute; width: var(--u); height: var(--u); padding: 0; border-radius: 50%; border: 2px solid #fff1dc80;
   background: #1b13268c; color: var(--cream); font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 2px #000;
 }
 #pad small { display: block; font-size: 11px; font-weight: 400; }
 #pad button.on { background: #ffcd66d9; color: #452a40; text-shadow: none; }
-#pad .hit { width: calc(var(--u) * 1.5); height: calc(var(--u) * 1.5); right: calc(var(--r) + 16px); bottom: calc(var(--b) + 16px); font-size: 17px; }
-#pad .roll { width: calc(var(--u) * 1.15); height: calc(var(--u) * 1.15); right: calc(var(--r) + 26px + var(--u) * 1.5); bottom: calc(var(--b) + 12px); }
-#pad .slow { right: calc(var(--r) + 20px + var(--u) * 1.4); bottom: calc(var(--b) + 22px + var(--u) * 1.15); }
-#pad .time { right: calc(var(--r) + 20px + var(--u) * .3); bottom: calc(var(--b) + 26px + var(--u) * 1.5); }
-#pad .heal { right: calc(var(--r) + 16px); bottom: calc(var(--b) + 36px + var(--u) * 2.5); width: calc(var(--u) * .85); height: calc(var(--u) * .85); font-size: 13px; }
-/* The status bar is 600 units wide in the middle, so only wide phones have a free corner beside it. */
-#pad .top { left: calc(var(--l) + 12px); top: calc(var(--t) + var(--top) + var(--n) * 42px); height: 36px; width: 72px; border-radius: 8px; font-size: 13px; --top: 13.5vh; }
+/* Large main button on the inside, the second one at its right, small ones above. */
+#pad .hit { width: calc(var(--u) * 1.5); height: calc(var(--u) * 1.5); right: calc(var(--r) + 28px + var(--u) * 1.2); bottom: calc(var(--b) + 14px); font-size: 17px; border-color: #ff8f7acc; }
+#pad .roll { width: calc(var(--u) * 1.2); height: calc(var(--u) * 1.2); right: calc(var(--r) + 14px); bottom: calc(var(--b) + 20px); border-color: #ff8f7acc; }
+#pad .time { right: calc(var(--r) + 18px + var(--u) * .1); bottom: calc(var(--b) + 32px + var(--u) * 1.2); }
+#pad .slow { right: calc(var(--r) + 32px + var(--u) * 1.15); bottom: calc(var(--b) + 26px + var(--u) * 1.5); }
+#pad .heal { right: calc(var(--r) + 14px); bottom: calc(var(--b) + 44px + var(--u) * 2.2); width: calc(var(--u) * .85); height: calc(var(--u) * .85); font-size: 13px; }
+/* The game is a centred 960 x 600 frame whose status bar spans 16-944 across and 9-78 down.
+   Below 2:1 the buttons go under the bar: half the height, less 222 units (300 - 78). */
+#pad .top { left: calc(var(--l) + 12px); top: calc(50% - min(23.125vw, 37%) + 5px + var(--n) * 42px); height: 36px; width: 66px; border-radius: 8px; font-size: 13px; }
 #pad .top small { display: inline; margin-left: 4px; }
 #pad .menu { --n: 0; } #pad .book { --n: 1; } #pad .train { --n: 2; }
-@media (min-aspect-ratio: 2/1) { #pad .top { --top: 10px; } }
+/* Wider phones have a free corner beside it. The bar starts 464 units left of the centre. */
+@media (min-aspect-ratio: 2/1) { #pad .top { top: calc(var(--t) + 10px + var(--n) * 42px); left: min(var(--l) + 12px, max(4px, 50% - 77.34vh - 70px)); } }
 
 #rotate { display: none; position: fixed; inset: 0; z-index: 4; padding: 24px; background: var(--ink); text-align: center; align-content: center; }
 #rotate p { margin: 0 0 8px; font-size: 20px; font-weight: 700; color: var(--gold); }

@@ -14,7 +14,7 @@
   // ---- Touch pad: sends the same key events as a keyboard -------------------------------
   var codes = {
     ArrowLeft: ["ArrowLeft", 37], ArrowUp: ["ArrowUp", 38], ArrowRight: ["ArrowRight", 39], ArrowDown: ["ArrowDown", 40],
-    KeyZ: ["z", 90], KeyX: ["x", 88], KeyQ: ["q", 81], KeyE: ["e", 69], KeyH: ["h", 72], KeyT: ["t", 84], Space: [" ", 32], Tab: ["Tab", 9]
+    KeyJ: ["j", 74], KeyK: ["k", 75], KeyX: ["x", 88], KeyQ: ["q", 81], KeyE: ["e", 69], KeyH: ["h", 72], KeyT: ["t", 84], Tab: ["Tab", 9]
   };
   var held = {};
   function key(code, down) {
@@ -45,7 +45,8 @@
     var far = Math.hypot(dx, dy) > 14, a = Math.atan2(dy, dx) / (Math.PI / 8);
     // Eight equal sectors, so a slightly crooked thumb still walks straight.
     function near(center) { var d = Math.abs(a - center); return far && Math.min(d, 16 - d) < 3; }
-    key("ArrowRight", near(0)); key("ArrowDown", near(4)); key("ArrowLeft", near(8)); key("ArrowUp", near(-4));
+    var on = { ArrowRight: near(0), ArrowDown: near(4), ArrowLeft: near(8), ArrowUp: near(-4) };
+    Object.keys(on).forEach(function (code) { key(code, on[code]); stick.classList.toggle(code, on[code]); });
   }
   function place(dx, dy) {
     var most = 44, n = Math.max(1, Math.hypot(dx, dy) / most);
@@ -83,6 +84,14 @@
   var playing = false;
   addEventListener("pointerdown", function (e) { if (playing && e.pointerType === "touch") pad.hidden = false; }, true);
   addEventListener("keydown", function (e) { if (playing && e.isTrusted) pad.hidden = true; }, true);
+
+  // ---- Map placement, called from HeroShare.jslib every frame ---------------------------
+  // The notch at the right edge as a share of the width, or -1 while the pad is hidden.
+  var notch = 0, probe = document.getElementById("notch");
+  function measure() { if (!pad.hidden) notch = probe.offsetWidth / innerWidth; }
+  addEventListener("resize", measure);
+  new MutationObserver(measure).observe(pad, { attributes: true, attributeFilter: ["hidden"] });
+  window.heroPadInset = function () { return pad.hidden ? -1 : notch; };
 
   // ---- Sharing, called from HeroShare.jslib ---------------------------------------------
   window.heroShare = function (text) {

@@ -81,11 +81,11 @@ public sealed partial class GameClock
         if(mapOpen){DrawAtlas();return;}
         if(journalPage!=0){ DrawBadgePage(); return; }
         Box(32,511,896,40,"211E2B");
-        Label(252,518,"Z   마을 지도         좌우 방향키   업적 도감 보기",17,"FFE1A1");
+        Label(252,518,"J   마을 지도         A D   업적 도감 보기",17,"FFE1A1");
         Box(67,86,826,430,"111C30");
         Box(67,86,826,5,"F3CA78");
         Label(97,105,"모험 수첩    /    "+names[Arena.Room],23,"FFD077");
-        Label(678,112,"Tab 또는 X   닫기",16,"BDE4E2");
+        Label(678,112,"Tab 또는 K   닫기",16,"BDE4E2");
         Label(97,154,"해뜰 마을   >   이끼 숲   >   용의 둥지   >   무너진 성   >   마왕의 방",18,"FFFFFF");
         Label(97,186,"5년  마을 북동쪽 돌다리 → 둥지     /     30년  숲 서쪽 나무 → 성     /     마왕의 방은 귀환 불가",16,"A9CACF");
         Box(95,224,766,1,"355064");

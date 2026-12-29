@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public sealed partial class GameClock {
     static readonly Dictionary<string,string> scriptLines=new Dictionary<string,string>{
-        {"intro", "용사　내가 반드시 널 쓰러뜨리겠어!|마왕　하하하! 네가 나를 쓰러뜨리기엔 10년은 이르다!|용사　10년이라고?|이야기　마왕이 사라진 자리에서 작은 모래시계가 반짝였다.|용사　그럼… 10년을 빨리감으면 되는 거 아니야?|이야기　빨리감기 히어로"},
+        {"intro", "용사　할아버지가 물려주신 모래시계…|마왕　찾았다! 시간을 감는 모래시계. 그걸 내놓아라!|용사　이건 못 줘!|마왕　모래시계가 주인을 골랐군. 하지만 나를 쓰러뜨리기엔 10년은 이르다!|용사　그럼… 10년을 빨리 감으면 되잖아!|이야기　빨리감기 히어로"},
         {"practice", "용사　일단 저 녀석부터 이겨 보자.|빵집 주인　저 허수아비한테도 졌어?|용사　어제는 바람이 저쪽 편이었거든요.|용사　잠깐. 내가 한 살 더 먹으면…… 다들 한 살씩 더 먹는 건가?"},
         {"train", "용사　어라? 손이 먼저 움직이네.|용사　……이 굳은살은 언제 다 박였지?"},
         {"shop", "약사　마왕 잡으러 가는 길이면 외상은 안 돼.|용사　제가 질 것 같아요?|약사　지난번 용사는 이기고도 안 갚았어."},
@@ -139,7 +139,7 @@ public sealed partial class GameClock {
         bool typing=letters<words.Length;
         Box(601,410,314,34,"100F20E6");
         string action=typing?"전체 보기":pendingTrade && speech.Count==1?"확인":"다음";
-        Label(615,414,"Z   "+action+(pendingTrade?"       X   취소":"       X   건너뛰기"),15,"BFE6DD");
+        Label(615,414,"J   "+action+(pendingTrade?"       K   취소":"       K   건너뛰기"),15,"BFE6DD");
         Trim(tagX,446,896,138,"19192C","D69E57");
         var style=TextStyle(22,TextAnchor.UpperLeft,true);
         style.normal.textColor=new Color(1,.95f,.86f);
@@ -205,8 +205,8 @@ public sealed partial class GameClock {
     void DrawTalkPrompt(){
         DrawNearbyName();
         if(Inside || InYard || AtStall){
-            string action=Inside?IndoorHint():AtStudent?"Z   대화하기":!AtStall?null:
-                Years>=30?$"Z   회복약 2병   ·   금화 {Price+2}":"Z   체력 15 회복   ·   금화 2";
+            string action=Inside?IndoorHint():AtStudent?"J   대화하기":!AtStall?null:
+                Years>=30?$"J   회복약 2병   ·   금화 {Price+2}":"J   체력 15 회복   ·   금화 2";
             if(action!=null){
                 Trim(286,531,388,48,"211E2BF5","D6A05C");
                 CenterText(480,554,action,17,"FFE1A1");
@@ -219,13 +219,13 @@ public sealed partial class GameClock {
             string name=AtTrainingDoor?"수련장":buildings[door];
             Trim(342,531,276,48,"211E2BF5","D6A05C");
             CenterText(424,554,name,19,"FFE1A1");
-            CenterText(543,554,"Z  입장",15,"FFF1DC");
+            CenterText(543,554,"J  입장",15,"FFF1DC");
             return;
         }
         int visit=VisitIndex();
         if(visit>=0){
             Trim(330,531,300,48,"211E2BF5","D6A05C");
-            CenterText(480,554,residents[visit]+"    Z  문 두드리기",17,"FFE1A1");
+            CenterText(480,554,residents[visit]+"    J  문 두드리기",17,"FFE1A1");
             return;
         }
         if(!talk){
@@ -239,7 +239,7 @@ public sealed partial class GameClock {
             return;
         }
         Trim(392,551,176,39,"171E30","FFD074");
-        Label(407,557,AtHerb?"[Z]  채집하기":"[Z]  대화하기",16,"FFE29D");
+        Label(407,557,AtHerb?"[J]  채집하기":"[J]  대화하기",16,"FFE29D");
     }
     void StoryTalk(){
         if(Ended || Slots.Open || Journal || speech.Count>0)return;

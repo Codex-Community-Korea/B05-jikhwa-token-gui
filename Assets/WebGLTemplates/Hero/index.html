@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="빨리감기 히어로">
-<meta property="og:description" content="10년이라고? 그럼 시간을 빨리 감으면 되잖아! 설치 없이 바로 하는 2D 액션 RPG.">
+<meta property="og:description" content="10년이라고? 그럼 10년을 빨리 감으면 되잖아! 설치 없이 바로 하는 2D 액션 RPG.">
 <meta property="og:url" content="{{{ SITE_URL }}}">
 <meta property="og:image" content="{{{ SITE_URL }}}cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,15 +26,16 @@
 <canvas id="game" tabindex="-1" aria-label="빨리감기 히어로 게임 화면"></canvas>
 
 <div id="pad" hidden>
-  <div id="stick"><i id="knob"></i></div>
-  <button data-key="KeyX" class="top menu">메뉴<small>X 취소</small></button>
+  <i id="notch"></i>
+  <div id="stick"><b></b><i id="knob"></i></div>
+  <button data-key="KeyX" class="top menu">메뉴<small>X</small></button>
   <button data-key="Tab" class="top book">수첩<small>Tab</small></button>
   <button data-key="KeyT" class="top train">훈련<small>T</small></button>
   <button data-key="KeyH" class="heal">회복<small>H</small></button>
   <button data-key="KeyQ" class="time">시간<small>Q</small></button>
   <button data-key="KeyE" class="slow">감속<small>E</small></button>
-  <button data-key="Space" class="roll">구르기<small>Space</small></button>
-  <button data-key="KeyZ" class="hit">공격<small>Z 확인</small></button>
+  <button data-key="KeyK" class="roll">구르기<small>K 뒤로</small></button>
+  <button data-key="KeyJ" class="hit">공격<small>J 확인</small></button>
 </div>
 
 <main id="cover">

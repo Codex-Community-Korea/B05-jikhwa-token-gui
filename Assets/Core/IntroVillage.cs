@@ -3,37 +3,41 @@ using UnityEngine;
 
 public sealed partial class GameClock
 {
-    static readonly float[] shotEnds={4.5f,8f,12.5f,16f,21f};
-    int shot,introLine;
+    // Village, heirloom, omen, demand, refusal, taunt, idea. The hourglass comes first, so the
+    // Demon King has a reason to appear and ten years is an answer the player can already see.
+    static readonly float[] shotEnds={4.5f,8.8f,12.3f,16.6f,19.8f,24.4f,29.5f};
+    const int LastShot=7;
+    static int IntroStage(int index)=>index<3?1:index<6?2:index<LastShot?3:4;
+    int shot;
     float filmTime;
     internal bool PlayingIntro=>lesson>=1 && lesson<=3;
     void SeekIntro(int index){
         shot=index;
-        lesson=index==0?1:index<4?2:index==4?3:4;
-        introLine=Mathf.Clamp(index-1,0,2);
+        lesson=IntroStage(index);
         filmTime=index==0?0:shotEnds[index-1];
-
         if(filmMusic){
-            if(index==5)filmMusic.Stop();
+            if(index==LastShot)filmMusic.Stop();
             else if(filmMusic.clip){filmMusic.time=filmTime;if(!filmMusic.isPlaying)filmMusic.Play();}
         }
     }
 
-    string IntroSpeaker => lesson==1 ? "해뜰 마을" :
-        lesson==2 ? (introLine==1 ? "마왕" : "용사") :
-        lesson==3 ? "모래시계 획득" : "용사";
+    static readonly string[] filmSpeakers={"해뜰 마을","용사","해뜰 마을","마왕","용사","마왕","용사"};
+    static readonly string[] filmLines={
+        "해뜰 마을의 아침. 빵 굽는 냄새가 골목을 채운다.",
+        "할아버지가 물려주신 모래시계… 뒤집어도 모래가 안 떨어지네.",
+        "그때, 종소리가 뚝 끊기고 모래시계가 떨리기 시작했다.",
+        "찾았다! 시간을 감는 모래시계. 그걸 내놓아라!",
+        "이건 못 줘! 마을에도 손대지 마!",
+        "모래시계가 주인을 골랐군. 하지만 나를 쓰러뜨리기엔 10년은 이르다!",
+        "10년이라고? 그럼… 10년을 빨리 감으면 되잖아!"};
+    string IntroSpeaker => PlayingIntro ? filmSpeakers[Mathf.Min(shot,LastShot-1)] : "용사";
 
     string IntroHint {
         get {
             if(lesson==4)
-                return Years>0 ? $"{Age}살이 됐는데 공격력은 {Attack} 그대로네. 수련장으로 가 보자!   [Z]" :
-                    "마을에서 Q로 1년을 넘겨 보세요. 나이는 늘지만 공격력은 그대로입니다.";
-            string line=lesson==1 ? "빵 굽는 냄새가 골목을 채운다. 그때 종소리가 뚝 끊겼다." :
-                lesson==3 ? "마왕이 떠난 자리에 작은 모래시계가 남았다. 손에 쥐니 따뜻하다." :
-                introLine==0 ? "마왕! 이 마을은 내가 지키겠어!" :
-                introLine==1 ? "하하하! 네가 나를 쓰러뜨리기엔 10년은 이르다!" :
-                "10년이라고? 그럼… 시간을 빨리 감으면 되잖아!";
-            return line+"   [Z]";
+                return Years>0 ? $"{Age}살이 됐는데 공격력은 {Attack} 그대로네. 수련장으로 가 보자!   [J]" :
+                    "Q로 모래시계를 돌려 1년을 넘겨 보세요. 나이는 늘지만 공격력은 그대로입니다.";
+            return filmLines[Mathf.Min(shot,LastShot-1)];
         }
     }
     void TickIntro(bool next,float dt){
@@ -50,26 +54,17 @@ public sealed partial class GameClock
         else if(filmTime>=shotEnds[shot]){
             float elapsed=filmTime;
             int index=shot+1;
-            while(index<5 && elapsed>=shotEnds[index])index++;
-            shot=index;lesson=index==0?1:index<4?2:index==4?3:4;
-            introLine=Mathf.Clamp(index-1,0,2);
-            if(index==5)SeekIntro(5);
+            while(index<LastShot && elapsed>=shotEnds[index])index++;
+            shot=index;lesson=IntroStage(index);
+            if(index==LastShot)SeekIntro(LastShot);
         }
 
     }
     void DrawIntro(){
-        float x=480,y=220+4*Mathf.Sin(3*Time.unscaledTime);
-        Box(x-24,y-28,48,56,"25162BCC");
-        Box(x-18,y-24,36,48,"86E6EB");
-        Box(x-15,y-22,30,44,"213552");
-        float part=lesson==3?0:Years>0?1:(float)Progress;
-        for(int i=0;i<6;i++){
-            float width=4+i*4;
-            Box(x-width/2,y-4-i*3,width,3,i<6*(1-part)?"FFCD65":"43657E");
-            Box(x-width/2,y+1+i*3,width,3,i>=6*(1-part)?"FFCD65":"43657E");
-        }
-        if(part>0 && part<1)Box(x-1,y-2,2,20,"FFE38C");
-        Box(x-22,y-25,44,6,"FBC267");
-        Box(x-22,y+19,44,6,"FBC267");
+        // The hourglass floats above him until it is used, then settles upright again.
+        var p=HeroPoint-Scroll;
+        float t=Time.unscaledTime;
+        for(int i=0;i<10;i++)Spark(p.x+Mathf.Cos(i*.63f+t)*44,p.y-86+Mathf.Sin(i*.63f+t)*40,2+i%3,i%2==0?"8EFEFF":"FFDA71");
+        Relic(p.x,p.y-86+Mathf.Round(4*Mathf.Sin(3*t)),.62f,t,Years>0?180:0,Years>0?0:.02f);
     }
 }

@@ -41,8 +41,8 @@ public sealed partial class GameClock {
     string IndoorHint(){
         int i=Station();
         if(i<0)return null;
-        if(i==3)return "Z   마을로 나가기";
-        return "Z   "+(interior==1?SmithLabel(i):interior==2?MedicLabel(i):interior==3?BankLabel(i):places[4,i]);
+        if(i==3)return "J   마을로 나가기";
+        return "J   "+(interior==1?SmithLabel(i):interior==2?MedicLabel(i):interior==3?BankLabel(i):places[4,i]);
     }
     void UseInterior(){
         int i=Station();
@@ -132,16 +132,17 @@ public sealed partial class GameClock {
         "  ###################"
     };
     static readonly string[] clerkColors={"211527","E5B974","FFF1C6","714073","BD74B2","C97952","FFCF91","EC886B","468F61","FFCB54","302038","555071","363869"};
-    static void DrawClerk(int x,bool medic){
+    void DrawClerk(int x,bool medic){
         if(Event.current.type!=EventType.Repaint)return;
         var rows=medic?herbalist:teller;
+        int breath=InBreath(medic?.4f:.9f)?1:0;
         for(int j=0;j<rows.Length;j++){
             string row=rows[j];
             for(int k=0,end;k<row.Length;k=end){
                 end=k+1;
                 while(end<row.Length && row[end]==row[k])end++;
                 int index="#twplsfrgybdn".IndexOf(row[k]);
-                if(index>=0)Box(x-33+3*k,239+3*j,3*(end-k),3,clerkColors[index]);
+                if(index>=0)Box(x-33+3*k,239+3*(j+(j<13?breath:0)),3*(end-k),3,clerkColors[index]);
             }
         }
     }
@@ -160,9 +161,8 @@ public sealed partial class GameClock {
         if(!rooms)rooms=Resources.Load<Texture2D>("HeroUI/Rooms");
         int tile=tiles[interior];
         DrawRoomBase(80,80,800,452);
-        GUI.DrawTextureWithTexCoords(new Rect(80,80,800,451.2f),rooms,
-            new Rect(tile%2*.5f, tile<2?.5f:0,.5f,.5f));
-        if(interior==1 && !ForgeClosed) WorldArt.Center("NpcBlacksmith",ServiceX(0)+26,295,64);
+        DrawLiving(new Rect(80,80,800,451.2f),rooms,new Rect(tile%2*.5f, tile<2?.5f:0,.5f,.5f),true,true);
+        if(interior==1 && !ForgeClosed) Breathing("NpcBlacksmith",ServiceX(0)+26,295,64,0);
         if(interior==2 || interior==3)DrawClerk(ServiceX(1),interior==2);
         int selected=Station();
         for(int i=0;i<3;i++){

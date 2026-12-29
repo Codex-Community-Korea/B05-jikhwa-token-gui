@@ -11,7 +11,8 @@ public sealed partial class GameClock {
     RenderTexture feast;
     bool previewFeast;
     Vector2 guestPosition;
-    bool walking,walkingLeft;
+    bool walking;
+    Vector2 feastLook=Vector2.up;
     static readonly Vector2[] guests={
         new Vector2(315,302),new Vector2(650,321),new Vector2(279,437),
         new Vector2(754,431),new Vector2(190,266),new Vector2(480,159)
@@ -47,7 +48,7 @@ public sealed partial class GameClock {
     }
     void WalkFeast(float dt,Vector2 move){
         walking=move.sqrMagnitude>.001f;
-        if(move.x!=0)walkingLeft=move.x<0;
+        if(walking)feastLook=move;
         var step=move*210*Mathf.Min(.1f,dt);
         var right=guestPosition+Vector2.right*step.x;
         if(FeastFloor(right))guestPosition=right;
@@ -62,7 +63,7 @@ public sealed partial class GameClock {
     static readonly string[] petals={"FFC951","FF7976","F7EEE6","9DF3D2","FF9CB2"};
     void BeginCelebration(){
         ceremony=Ceremony.FadeOut;ceremonyTime=festivalTime=0;
-        guestPosition=new Vector2(480,365);walking=walkingLeft=false;
+        guestPosition=new Vector2(480,365);walking=false;feastLook=Vector2.up;
         Slowing=false;attackHeld=false;
         speech.Clear();lastPortrait=-1;
     }
@@ -201,7 +202,6 @@ public sealed partial class GameClock {
         float heroY=free?guestPosition.y:Mathf.Lerp(window.yMax+30,365,walk);
         float heroX=free?guestPosition.x:480;
         float kingY=Mathf.Lerp(94,159,walk);
-        int frame=(int)(festivalTime*9);
         Rect Sprite(float x,float y,int n)=>DotRect(new Rect(x,y,0,0),n,n);
         void Spark(float x,float y,int width,int height,string color){
             var box=DotRect(new Rect(x,y,0,0),width,height);
@@ -211,8 +211,7 @@ public sealed partial class GameClock {
         DrawFace(37,Sprite(480,kingY,KingDots));
         if(free)DrawGuests();
         WorldArt.Center("Shadow",heroX,heroY+22,14);
-        GUI.DrawTextureWithTexCoords(Sprite(heroX,heroY-4,40),WorldArt.Get(HeroLook(walk<1 || walking?steps[frame%4]:"Hero")),
-            walkingLeft?new Rect(1,0,-1,1):new Rect(0,0,1,1));
+        DrawHero(Sprite(heroX,heroY-4,40),AgeLook(Age),free?feastLook:Vector2.up,walk<1 || walking?WalkPose(festivalTime):IdlePose(festivalTime));
         if(ceremony==Ceremony.Present || ceremony==Ceremony.Open || free){
             bool open=ceremony!=Ceremony.Present;
             float giftY=Mathf.Lerp(205,277,open?1:Mathf.SmoothStep(0,1,ceremonyTime/.74f));
@@ -238,23 +237,23 @@ public sealed partial class GameClock {
             Label(258,444,"국왕",22,"FFCD73");
             Label(258,480,"용사여, 들리는가? 오늘 저 종은 그대를 위해 울리네.",18,"FFF1DC");
             Label(258,511,"왕실의 보물을 받아 주시오!",18,"FFF1DC");
-            Label(732,529,"Z  받기",16,"9DE7CF");
+            Label(732,529,"J  받기",16,"9DE7CF");
         }
         if(ceremony==Ceremony.Open){
             Trim(293,432,374,104,"211B2BF8","E3B35F");
             CenterText(480,463,"왕실의 보물",23,"FFCE6F");
             CenterText(480,499,previewFeast?"미리보기   ·   금화 +1,000":$"금화 +{KingsGift:N0}     ·     처치 보상 공격력 +0.1",16,"FFF1DC");
             Trim(390,542,180,39,"211B2BF8","BD9358");
-            CenterText(480,561,"Z   인사하러 가기",16,"FFF1DC");
+            CenterText(480,561,"J   인사하러 가기",16,"FFF1DC");
         }
         if(ceremony==Ceremony.Arrival)FadeCurtain(1-ceremonyTime/.8f);
         if(ceremony==Ceremony.Farewell){
             if(ReadingDialogue)DrawStory();
             else{
                 int guest=NearestGuest();
-                string hint=guest>=0?GuestName(guest)+"     Z  대화":guestPosition.y>=465 && Mathf.Abs(guestPosition.x-480)<92?
+                string hint=guest>=0?GuestName(guest)+"     J  대화":guestPosition.y>=465 && Mathf.Abs(guestPosition.x-480)<92?
                     (previewFeast?"아래로 나가면 플레이로 돌아갑니다.":"아래로 나가면 모험의 결과를 확인합니다."):
-                    ceremonyTime<4?"다가가서 Z로 인사하세요. 아래쪽 문으로 나갈 수 있어요.":null;
+                    ceremonyTime<4?"다가가서 J로 인사하세요. 아래쪽 문으로 나갈 수 있어요.":null;
                 if(hint!=null){
                     int w=guest>=0?250:462;
                     Trim(480-w/2,23,w,46,"211B2BF8","CC945A");

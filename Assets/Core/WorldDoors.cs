@@ -137,7 +137,7 @@ public sealed partial class GameClock {
     void TrainingGround(){
         if(!trainingRoom)trainingRoom=Resources.Load<Texture2D>("HeroUI/TrainingRoom");
         DrawRoomBase(80,380,800,452);
-        GUI.DrawTexture(new Rect(80,380,800,451.2f),trainingRoom);
+        DrawLiving(new Rect(80,380,800,451.2f),trainingRoom,new Rect(0,0,1,1),true,true);
         for(int i=0;i<3;i++) Box(119+i*5,627-i*5,5,6+i*10,"FFCE73");
         int x=558,y=600;
         Box(x-21,y+19,42,7,"65402D");Box(x-5,y-33,10,57,"45242B");Box(x-2,y-29,5,52,"BA7042");

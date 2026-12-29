@@ -30,11 +30,25 @@ public sealed class WorldArt : ScriptableObject {
         var tex=Get(key);float width=Mathf.Round(height*tex.width/tex.height);
         Draw(key,x-width/2,y-height/2,width,height,flip);
     }
+    // Seconds of visible world time, set by GameClock.
+    public static float Clock;
+    // The upper body sinks one dot while the feet stay where they are.
+    public static void Breathe(Rect area,Texture tex,float dot,bool down,bool flip=false){
+        var uv=flip?new Rect(1,0,-1,1):new Rect(0,0,1,1);
+        if(!down){GUI.DrawTextureWithTexCoords(area,tex,uv);return;}
+        int rows=Mathf.RoundToInt(area.height/dot),upper=Mathf.RoundToInt(rows*.62f);
+        float v=1-(float)upper/rows;
+        GUI.DrawTextureWithTexCoords(new Rect(area.x,area.y+(upper+1)*dot,area.width,(rows-upper-1)*dot),tex,new Rect(uv.x,0,uv.width,v-1f/rows));
+        GUI.DrawTextureWithTexCoords(new Rect(area.x,area.y+dot,area.width,upper*dot),tex,new Rect(uv.x,v,uv.width,1-v));
+    }
+    static bool Down(float x,float y,float rate=.75f)=>Mathf.Repeat(Clock*rate+x*.013f+y*.021f,1)<.5f;
     public static void CombatSprite(string key,float x,float y,bool flip=false){
         var tex=Get(key);
         int stride=key=="ForestSlime"?1:2;
         var rect=GameClock.DotRect(new Rect(x,y,0,0),tex.width/stride,tex.height/stride);
-        GUI.DrawTextureWithTexCoords(rect,tex,flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));
+        // Ruins and statues do not breathe.
+        bool alive=!key.StartsWith("RuinsGolem");
+        Breathe(rect,tex,rect.height*stride/tex.height*(key=="ForestSlime"?2:1),alive && Down(Mathf.Round(x/40)*40,0,key=="ForestSlime"?1.25f:.7f),flip);
     }
     public static void Monster(string key,Vector2 p,float height,bool flash,float health,bool flip=false){
         Center("Shadow",p.x,p.y+height*.36f,Mathf.Max(9,height*.19f));
@@ -42,7 +56,10 @@ public sealed class WorldArt : ScriptableObject {
         if(flash) GUI.color=new Color(1,.58f,.55f,.88f);
         if(key=="ForestSlime" || key=="SkeletonArcher" || key=="SkeletonArcherAttack" || key.StartsWith("RuinsGolem"))
             CombatSprite(key,p.x,p.y,flip);
-        else Center(key,p.x,p.y,height,flip);
+        else{
+            var tex=Get(key);float w=Mathf.Round(height*tex.width/tex.height);
+            Breathe(new Rect(Mathf.Round(p.x-w/2),Mathf.Round(p.y-height/2),w,height),tex,height*2/tex.height,key!="ForestEgg" && Down(0,0),flip);
+        }
         GUI.color=previous;
         float top=p.y-height/2-(key=="ForestSlime"?14:10);
         GameClock.Box(p.x-24,top,48,7,"171527");

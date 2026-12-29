@@ -65,13 +65,14 @@ public sealed partial class GameClock {
             default:return Arena.Waiting?"왕좌의 마왕에게 접근":"마왕 쓰러뜨리기";
         }
     }
-    static readonly string[] controlKeys={"방향키","Z","X","Space","구르기 직후 Z","Q","E  /  H","Tab  /  F  /  M","T"};
-    static readonly string[] controlActions={"이동 · 메뉴 선택","바라보는 방향으로 공격 · 대화 · 입장 · 확인","일시정지 · 뒤로 · 취소","바라보는 방향으로 구르기","0.25초 안에 누르면 지나온 길을 따라 베기","빨리감기 · 수련장 안에서만 수련 가능","감속 게이지 사용  /  회복약 사용","수첩과 지도  /  저장 슬롯  /  음소거","수련장에서 회피 훈련 시작 · 종료"};
+    static readonly string[] controlKeys={"W A S D","J","X","K","구르기 직후 J","Q","E  /  H","Tab  /  F  /  M","T"};
+    static readonly string[] controlActions={"이동 · 메뉴 선택","바라보는 방향으로 공격 · 대화 · 입장 · 확인","일시정지","바라보는 방향으로 구르기 · 메뉴에서 뒤로","0.25초 안에 누르면 지나온 길을 따라 베기","빨리감기 · 수련장 안에서만 수련 가능","감속 게이지 사용  /  회복약 사용","수첩과 지도  /  저장 슬롯  /  음소거","수련장에서 회피 훈련 시작 · 종료"};
     void DrawHelp(){
         Box(ScreenRect.x,ScreenRect.y,ScreenRect.width,ScreenRect.height,"080714B8");
         Trim(148,42,664,516,"211E2B");
         Label(186,65,"키 설명",25,"FFE1A1");
-        Label(699,73,"X   뒤로",16,"B8CFDC");
+        Label(699,73,"K   뒤로",16,"B8CFDC");
+        Label(300,75,"방향키 · Z · Space로도 조작할 수 있습니다",14,"B8CFDC");
         Box(186,115,588,2,"775947");
         for(int i=0;i<controlKeys.Length;i++){
             Label(195,130+i*35,controlKeys[i],17,"FFCC78");
@@ -108,6 +109,10 @@ public sealed partial class GameClock {
             CenterText(545,y,"공격력 +"+Tenths(lootKills),16,"98EDCD");
         }
     }
+    static void StatusPanel(int x,int w,bool glass){
+        if(glass)Box(x,9,w,69,"1C192C70");
+        else Trim(x,9,w,69,"1C192CED","80604D");
+    }
     void DrawStatus(){
         float hp=(float)HP/Rules.maxHP;
         if(hp<=.25f && !Ended && !Journal && !Slots.Open && !PauseOpen){
@@ -118,11 +123,13 @@ public sealed partial class GameClock {
             }
         }
         var anchor=GUI.matrix;
-        if((HeroPoint-Scroll).y<110 && speech.Count==0)
-            GUI.matrix=anchor*Matrix4x4.Translate(new Vector3(0,392,0));
-        Trim(16,9,435,69,"1C192CED","80604D");
-        Trim(460,9,225,69,"1C192CED","80604D");
-        Trim(694,9,250,69,"1C192CED","80604D");
+        bool under=(HeroPoint-Scroll).y<110 && speech.Count==0;
+        // Thumb buttons fill the lower part of a touch screen, so the bar stays up and turns to glass there.
+        bool glass=under && HeroPad.Shown;
+        if(under && !glass)GUI.matrix=anchor*Matrix4x4.Translate(new Vector3(0,392,0));
+        StatusPanel(16,435,glass);
+        StatusPanel(460,225,glass);
+        StatusPanel(694,250,glass);
         Heart();
         Label(68,15,$"{HP}/{Rules.maxHP}",18,hp<=.25f?"FF8879":"FFF1DC");
         Meter(34,54,138,hp,"D63448","FF9070");
