@@ -120,6 +120,8 @@ public sealed partial class GameClock {
         string words=line.Substring(split+1);
         int face=who=="용사" && Age>=58?11:System.Array.IndexOf(faceNames,who);
         const int left=68;
+        float edge=Mathf.Min(885,HeroPad.TextEnd);
+        int hint=Mathf.RoundToInt(Mathf.Min(601,edge-314));
         Box(32,94,896,355,"0B0A205C");
         if(lastPortrait!=face){
             lastPortrait=face;
@@ -137,9 +139,9 @@ public sealed partial class GameClock {
         Trim(tagX,405,who.Length*23+44,47,"292034","DBA765");
         Label(tagX+19,411,who,21,"FFE2A4");
         bool typing=letters<words.Length;
-        Box(601,410,314,34,"100F20E6");
+        Box(hint,410,314,34,"100F20E6");
         string action=typing?"전체 보기":pendingTrade && speech.Count==1?"확인":"다음";
-        Label(615,414,"J   "+action+(pendingTrade?"       K   취소":"       K   건너뛰기"),15,"BFE6DD");
+        Label(hint+14,414,"J   "+action+(pendingTrade?"       K   취소":"       K   건너뛰기"),15,"BFE6DD");
         Trim(tagX,446,896,138,"19192C","D69E57");
         var style=TextStyle(22,TextAnchor.UpperLeft,true);
         style.normal.textColor=new Color(1,.95f,.86f);
@@ -148,7 +150,7 @@ public sealed partial class GameClock {
         foreach(var word in words.Split(' ')){
             if(word.Length==0)continue;
             string candidate=row.Length==0?word:row+" "+word;
-            if(row.Length>0 && style.CalcSize(new GUIContent(candidate)).x>885-left){
+            if(row.Length>0 && style.CalcSize(new GUIContent(candidate)).x>edge-left){
                 wrapped+=row+"\n";row=word;
             }else row=candidate;
         }
@@ -156,7 +158,7 @@ public sealed partial class GameClock {
         GUI.Label(new Rect(left,470,898-left,101),typing?text.Substring(0,Mathf.Min((int)letters,text.Length)):text,style);
         if(!typing){
             int y=552+Mathf.RoundToInt(2*Mathf.Sin(Time.unscaledTime*4));
-            for(int i=0;i<4;i++)Box(874+i*2,y+i*2,16-i*4,2,"FFD07B");
+            for(int i=0;i<4;i++)Box(edge-11+i*2,y+i*2,16-i*4,2,"FFD07B");
         }
     }
     static Vector2 sideGuard=>Doors[10].point+Vector2.right*1.55f;

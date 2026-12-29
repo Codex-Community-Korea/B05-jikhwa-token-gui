@@ -237,7 +237,7 @@ public sealed partial class GameClock {
             Label(258,444,"국왕",22,"FFCD73");
             Label(258,480,"용사여, 들리는가? 오늘 저 종은 그대를 위해 울리네.",18,"FFF1DC");
             Label(258,511,"왕실의 보물을 받아 주시오!",18,"FFF1DC");
-            Label(732,529,"J  받기",16,"9DE7CF");
+            Label(Mathf.Min(732,HeroPad.TextEnd-90),529,"J  받기",16,"9DE7CF");
         }
         if(ceremony==Ceremony.Open){
             Trim(293,432,374,104,"211B2BF8","E3B35F");

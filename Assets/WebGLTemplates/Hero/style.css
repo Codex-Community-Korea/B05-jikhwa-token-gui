@@ -60,6 +60,7 @@ html, body {
 #pad .menu { --n: 0; } #pad .book { --n: 1; } #pad .train { --n: 2; }
 /* Wider phones have a free corner beside it. The bar starts 464 units left of the centre. */
 @media (min-aspect-ratio: 2/1) { #pad .top { top: calc(var(--t) + 10px + var(--n) * 42px); left: min(var(--l) + 12px, max(4px, 50% - 77.34vh - 70px)); } }
+#pad.talk > :not(.hit):not(.roll) { visibility: hidden; }
 
 #rotate { display: none; position: fixed; inset: 0; z-index: 4; padding: 24px; background: var(--ink); text-align: center; align-content: center; }
 #rotate p { margin: 0 0 8px; font-size: 20px; font-weight: 700; color: var(--gold); }

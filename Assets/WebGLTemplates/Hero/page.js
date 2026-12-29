@@ -92,6 +92,14 @@
   addEventListener("resize", measure);
   new MutationObserver(measure).observe(pad, { attributes: true, attributeFilter: ["hidden"] });
   window.heroPadInset = function () { return pad.hidden ? -1 : notch; };
+  // During a conversation style.css hides everything but the two answer buttons.
+  window.heroPadTextEnd = function () { return pad.hidden ? -1 : pad.querySelector(".hit").offsetLeft / innerWidth; };
+  window.heroPadTalk = function (on) {
+    pad.classList.toggle("talk", on);
+    if (!on) return;
+    letGo();
+    pad.querySelectorAll("button.on:not(.hit):not(.roll)").forEach(release);
+  };
 
   // ---- Sharing, called from HeroShare.jslib ---------------------------------------------
   window.heroShare = function (text) {

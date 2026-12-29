@@ -484,6 +484,8 @@ public sealed partial class GameClock : MonoBehaviour
         // Keys are read in Update. Only drawing and mouse presses need a pass here.
         if(Event.current.type!=EventType.Repaint && !Event.current.isMouse)return;
         var old=GUI.matrix;
+        if(Event.current.type==EventType.Repaint)
+            HeroPad.Talk(!title && (speech.Count>0 || Celebrating && ceremony is Ceremony.Present or Ceremony.Offer or Ceremony.Open));
         float scale=Mathf.Min(Screen.width/960f,Screen.height/600f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-960*scale)/2,(Screen.height-600*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         Box(0,0,960,600,"101D2D");
